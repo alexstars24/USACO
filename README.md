@@ -13,11 +13,14 @@ A self-paced programming course for desktop browsers. It starts after [PyForge S
 | 2 · Switching to C++ | [11.1](https://alexstars24.github.io/USACO/#learn/11.1) | Rebuild familiar ideas in C++17, starting with a complete program. Learn to compile, debug and submit it. |
 | 3 · Silver → Gold | [13.1](https://alexstars24.github.io/USACO/#learn/13.1) | Solve larger problems with range sums, two pointers, binary search, graphs, trees, event processing and bit operations. Finish with unfamiliar Silver problems. |
 
-Follow the 108 lessons in order. If you already know a topic, try its **Exercise** first. Before running your code, predict one result by hand. After passing, explain why your approach works on every valid input and how the running time grows.
+The 108 lessons are self-paced. If you already know a topic, try its **Exercise** first. Predict one result by hand before running your code. Once you pass, answer the question in **Tests** before opening the explanation beneath it.
 
-- **Run** beside an example executes it as written. **Try** copies it to the editor. The editor’s **Run** uses the **Input** tab. **Step** traces Python. **Check** uses the problem’s local tests. Click the filename to recover an earlier version or download your source.
-- **Syntax** illustrates the language on different data. A hint, explanation or reference solution used before solving marks the attempt as assisted. Come back later and retry from blank. **Reference** links unfamiliar terms to their first lessons.
-- **Practice** mixes past problems without sorting them by technique. The workbook includes 91 locally checked problems. Of 79 distinct USACO problems, 31 have local versions and 48 link to the archive with optional hints and review prompts.
+After [1.4](https://alexstars24.github.io/USACO/#learn/1.4), try one problem from [Practice](https://alexstars24.github.io/USACO/#practice) → **Bronze** → **Mixed practice**. These eight past problems have no chapter or technique labels. **Back to course** returns to the lesson or exercise you left. The last page of [0.9](https://alexstars24.github.io/USACO/#learn/0.9) links each common difficulty to a lesson.
+
+- **Run** beside an example executes it as written. **Try** copies it to the editor. The editor’s **Run** uses the **Input** tab. **Step** traces Python, including the steps leading to an exception.
+- **Check** runs the local tests. A failed test stays visible while you edit. Choose **Use failing input** to try it in **Run** or **Step**. Check again to grade your changes.
+- **Syntax** illustrates the language on different data. **Reference** links unfamiliar terms to their first lessons. Using a hint, explanation or reference solution before passing marks the attempt as assisted. Click the filename to download your source, recover earlier versions or **Start again**. Opening an earlier attempt’s code before passing a retry also counts as help.
+- **Practice** keeps the mock papers separate. There are 99 locally checked problems: 79 lesson exercises, 8 mixed problems and 12 mock problems. Of 85 distinct USACO problems, 39 have full local versions and 46 link to the archive with optional hints and review prompts.
 - **Timed mock** offers two Bronze papers (January 2025 and the 2026 Second Contest) and two Silver papers (December 2024 and the 2026 First Contest). Each has three problems and one continuous four-hour clock. Closing the page does not pause it. **Submit** records the current version locally. Review compares the final submission with any later draft.
 - **Progress** stores attempts, notes and mock reviews in the current browser. Use **Export** before changing browsers or clearing site data. **Import** replaces progress after confirmation. There is no account or cloud sync.
 
@@ -26,6 +29,8 @@ Follow the 108 lessons in order. If you already know a topic, try its **Exercise
 This is an independent educational project. The course draws on the [USACO Guide Bronze](https://usaco.guide/bronze) and [Silver](https://usaco.guide/silver) syllabi, [How to Practice](https://usaco.guide/general/practicing) and [Contest Strategy](https://usaco.guide/general/contest-strategy). Past problems come from the [USACO archive](https://usaco.org/index.php?page=training). The workbook uses its own restatements, explanations, code and tests. Original problem links are available in practice and after a mock.
 
 Use the original statement for exact requirements and the official practice judge to check your program on the full test data. The workbook uses standard input and output throughout; lesson 12.7 covers older file-based problems. Local test counts and timing do not predict an official score or promotion. Before competing, check the [current rules](https://usaco.org/index.php?page=instructions) and [schedule](https://usaco.org/). Close this workbook and other study aids during live contests.
+
+For a past problem in lessons or mixed practice, record the result manually under **My notes** → **USACO practice result**. Find it in **Progress** → **USACO practice log**. Mock results have their own review page. The workbook does not submit to USACO or retrieve scores.
 
 ## Running and testing
 

@@ -1,4 +1,5 @@
 # Changelog
 
+- 2026-12-13 (Codex): Added eight unlabeled Bronze problems, sample explanations and follow-up questions; kept failing tests available for debugging and corrected mock scoring groups.
 - 2026-12-12 (Codex): Built and tested the bilingual Bronze-to-Gold workbook, with Python and C++ editors, independent practice, four timed papers and local review.
 - 2026-12-11–12 (Codex): Mapped the Python prerequisites to a course that moves from guided reasoning to independent contest problems.

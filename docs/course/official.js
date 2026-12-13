@@ -23,14 +23,14 @@ yellow = 0
 for c in left:
     yellow += min(left[c], right.get(c, 0))
 print(green)
-print(yellow)`,{official:1179,season:'2022 年 1 月|January 2022'});
+print(yellow)`,{official:1179,season:'2022 年 1 月|January 2022',sample:'第一行的 C 位置正确，A 和 B 位置对调。答案里只有一个 A，第二行多猜的两个 A 都不能再计分。|In the first row C is in place, while A and B have traded places. There is only one A in the target, so neither extra A in row two can score.'});
 
 P('daisy','Daisy Chains',
  '一排花各自有一定数量的花瓣。每个非空连续段都会拍一张照片。若照片中有一朵花的花瓣数恰好等于这张照片里所有花的平均花瓣数，就保留这张照片。求保留的照片总数。|Take one photograph of every nonempty consecutive stretch of flowers. Keep a photograph if at least one flower in it has exactly the average petal count of the flowers in that photograph. Count the photographs kept.',
  '第一行 n，第二行依次给出 n 个花瓣数。1 ≤ n ≤ 100，每朵有 1 到 1000 片花瓣。输出一个整数。|Read n and then a line of n petal counts in order. There are 1 to 100 flowers with 1 to 1000 petals each. Print a single count.',
  [['4\n2 4 6 8',6],['1\n999',1],['4\n6 6 6 6',10],['2\n1 3',2],['2\n2 3',2],['4\n1 1 3 3',6],['5\n1 2 3 4 5',9]],
  ['只有一朵花的区间应该保留吗？同一段里有两朵符合时算几张照片？|What about one flower? Do two qualifying flowers in one stretch give two photos?', '能不能用乘法检查平均值，避免把非整数平均值取整？|Could multiplication test equality to the mean without rounding?'],
- '分别选择第一朵和最后一朵，每一张照片正好对应一对端点。段长为 m，花瓣和为 s。某朵花有 x 片花瓣，当且仅当 x × m = s 时它等于平均值。\n\n样例四张单花照片都保留，另有两张长度为 3 的照片合格。遇到第一朵符合的花就结束该段的检查。复制、求和、寻找都最多走 n 项，每段开销相加而非相乘，所以总时间 O(n³)。|Choose first and last flowers. Each endpoint pair denotes exactly one photo. If the segment length is m and its sum is s, a flower with x petals equals the mean exactly when x × m = s.\n\nThe sample keeps four singletons and two stretches of length three. Stop at the first matching flower in each stretch. Copying, summing and searching are separate scans, each at most n steps. They add rather than multiply, so the total is O(n³).',
+ '一张照片由第一朵和最后一朵花确定。下标从 l 到 r，包括 r，所以照片里的花是 `a[l:r + 1]`。允许 l 和 r 相等，就能包括单朵花的照片。\n\n**怎样精确比较平均数？** 例如 `2, 4, 6` 的和是 12。要检查 4 是不是平均数，可以问 `4 × 3 = 12` 吗？一般地，m 朵花的总数是 s。把 `x = s / m` 两边同乘 m，就得到 `x × m = s`，全程只用整数。\n\n**一张照片算几次？** 若照片中是 `4, 4`，两朵花都符合，但只有一张照片。找到第一朵符合的花就加一，用 `break` 结束对这张照片的检查。\n\n至多有 n² 对端点。每张照片先复制、再求和、再寻找，共至多 `n + n + n` 步。总时间为 O(n³)。n 最多为 100，这个方法可以直接试。|The first and last flowers determine a photo. Both endpoints count, so indices l through r give `a[l:r + 1]`. Allowing l and r to be equal includes photos of a single flower.\n\n**How can we compare with the exact average?** The numbers `2, 4, 6` sum to 12. To check whether 4 is the average, ask whether `4 × 3 = 12`. In general, let m flowers have a total of s petals. Multiply both sides of `x = s / m` by m to get `x × m = s`. We only need integers.\n\n**How many times does a photo count?** In `4, 4`, both flowers match, but this is one photo. Add one at the first match, then use `break` to stop checking this photo.\n\nAt most n² endpoint pairs are possible. Copying, summing and searching a photo happen in sequence, taking at most `n + n + n` steps. Total time is O(n³). Here n is at most 100, so this direct approach is practical.',
  `n = int(input())
 a = list(map(int, input().split()))
 photos = 0
@@ -42,7 +42,7 @@ for l in range(n):
             if x * len(section) == total:
                 photos += 1
                 break
-print(photos)`,{official:1060,season:'2020 年 12 月|December 2020'});
+print(photos)`,{official:1060,season:'2020 年 12 月|December 2020',sample:'四张单朵花的照片都保留。`2, 4, 6` 和 `4, 6, 8` 的平均数分别是 4、6，各在照片中出现，所以再加两张。|All four single-flower photos count. The averages of `2, 4, 6` and `4, 6, 8` are 4 and 6. Each appears in its photo, giving two more.'});
 
 P('college','Cow College',
  '每位申请人给出了愿意支付的最高学费。学校统一定一个价格。只要定价不超过自己的上限，申请人就会入学并支付这个价格。求最大总收入和对应学费。若有多种最高收入方案，选择最低学费。|Each applicant has a tuition limit. Set one tuition for everyone. Every applicant whose limit covers that tuition enrolls and pays that price. Maximize total revenue. If prices tie for best revenue, report the lowest such tuition.',
@@ -61,7 +61,7 @@ for i in range(n):
     if revenue > best:
         best = revenue
         price = a[i]
-print(best, price)`,{official:1251,season:'2022 年 12 月|December 2022'});
+print(best, price)`,{official:1251,season:'2022 年 12 月|December 2022',sample:'学费为 6 时，上限为 8、6、6 的三人会入学。总收入为 18，所以依次输出 `18 6`。|At tuition 6, the applicants with limits 8, 6 and 6 enroll. Revenue is 18, so the output is `18 6`, in that order.'});
 
 P('cheese',"Farmer John’s Cheese Block",
  '边长 n 的实心奶酪立方体由 n³ 个小方块组成。每次挖掉指定的一个小方块，它此前一定还在。其余方块不会移动。每次挖完后，求一根 1 × 1 × n 的长条能完整放入已挖空部分的摆放方式数。\n\n长条沿三个坐标轴之一摆放，必须在原立方体内，顶点坐标都是整数。占用相同一组格子的摆法只算一次。|A solid cube has n unit cells along each side. Remove one specified cell at a time, never twice. Other cells stay put. After each removal, count placements of a 1 × 1 × n bar lying entirely in empty cells inside the original cube.\n\nThe bar follows a coordinate axis and uses integer corners. Two placements occupying the same cells count once.',
@@ -81,7 +81,7 @@ for step in range(q):
         counts[key] = counts.get(key, 0) + 1
         if counts[key] == n:
             answer += 1
-    print(answer)`,{official:1444,season:'2024 年 12 月|December 2024'});
+    print(answer)`,{official:1444,season:'2024 年 12 月|December 2024',sample:'第四次移除后，底层四格全空。可以横放在任一行，也能竖着放在任一列，共四种放法。|After the fourth removal the entire bottom layer is empty. The bar fits in either of its two rows or either of its two columns, giving four placements.'});
 
 P('splits','COW Splits · k = 1',
  '字符串 s 由 n 块拼成，每块都是 `COW`、`OWC`、`WCO` 之一。一次操作可以挑出一个非空子序列并删除它，要求挑出的字符正好是同一串重复两遍，例如 `COCO` 或 `WW`。保留字符的先后次序不变，可以跳过中间的字符。\n\n要删空字符串。不能做到时输出 −1。能做到时，给出一份删除方案，操作次数最多比最少次数多一次。|The string s consists of n blocks, each `COW`, `OWC` or `WCO`. A move deletes a nonempty subsequence made of two identical halves, such as `COCO` or `WW`. You may skip characters but must preserve their original order.\n\nDelete everything, or report −1 if impossible. If possible, give a plan using at most one move more than the minimum.',
@@ -105,7 +105,7 @@ for case in range(tests):
         for c in s:
             answer.append(labels[c])
         print(3)
-        print(" ".join(answer))`,{subtask:1540,season:'2026 年第一场|2026 First Contest',scope:'这一题只练 k = 1 的子任务。下一课再挑战完整要求。|Practice the k = 1 subtask here. The next lesson covers the full problem.',validator:'splits'});
+        print(" ".join(answer))`,{subtask:1540,season:'2026 年第一场|2026 First Contest',scope:'这一题只练 k = 1 的子任务。下一课再挑战完整要求。|Practice the k = 1 subtask here. The next lesson covers the full problem.',validator:'splits',sample:'第二组的六个编号表示：第 1 步删掉两个 C，第 2 步删掉两个 O，第 3 步删掉两个 W。|In the second case, the six labels say to delete both C’s on move 1, both O’s on move 2 and both W’s on move 3.'});
 
 P('palin','Palindrome Game',
  '两人从同一堆取石子。Bessie 先手，之后和 Elsie 轮流。每次必须取一个不超过当前石子数的正整数，并且这个数的十进制表示正反读一样，例如 7、44、303。这种数叫回文数。不能写前导零。轮到某人时若已没有石子，此人输。双方都采用能让自己获胜的策略，判断胜者。|Bessie moves first, alternating with Elsie. On each turn, remove a positive number of stones from a single pile, never more than remain. That number must read the same forward and backward in decimal, such as 7, 44 or 303. Such a number is a palindrome. No leading zeros are allowed. Whoever faces an empty pile loses. Determine the winner under optimal play.',
@@ -119,7 +119,7 @@ for case in range(tests):
     if s[-1] == "0":
         print("E")
     else:
-        print("B")`,{official:1395,season:'2024 年 2 月|February 2024'});
+        print("B")`,{official:1395,season:'2024 年 2 月|February 2024',sample:'第一组只有一颗石子，Bessie 可以一次拿完。23 这一组，Bessie 可以先拿 3 颗，让 Elsie 面对 20 颗。|With one stone, Bessie can take it and win immediately. With 23 stones, she can take 3 and leave Elsie the pile of 20 from the previous case.'});
 
 P('dice','Non-Transitive Dice',
  '两枚四面骰子各掷一次，每个面等可能，点数大的获胜。点数相同则双方都不赢。如果 X 赢的概率大于 Y 赢的概率，就说 X 胜 Y。\n\n已知骰子 A 和 B。能否设计第三枚四面骰子 C，让三枚骰子各胜一枚，也各负一枚？所有面上的数都在 1 到 10 之间，可以重复。|Roll two fair four-sided dice. The higher roll wins. On a tie neither die wins. Say X beats Y when X wins more often than Y.\n\nGiven dice A and B, can you design a four-sided die C so that each die beats one other die and loses to the remaining die? All face values are integers from 1 to 10 and repetitions are allowed.',
@@ -156,7 +156,7 @@ for case in range(int(input())):
     if possible(faces[:4], faces[4:]):
         print("yes")
     else:
-        print("no")`,{official:1180,season:'2022 年 1 月|January 2022'});
+        print("no")`,{official:1180,season:'2022 年 1 月|January 2022',sample:'第一组可以选 `3 3 3 10`。忽略平局，A 对 B 以 8 比 6 胜出，B 对 C 是 6 比 4，C 对 A 是 7 比 6。|In the first case one choice for C is `3 3 3 10`. Ignoring ties, A beats B 8 to 6, B beats C 6 to 4, and C beats A 7 to 6.'});
 
 P('chips','Chip Exchange',
  '你有 A 枚甲筹码和 B 枚乙筹码。每次可以用 b 枚乙换 a 枚甲，次数不限。目标是至少有 f 枚甲。有人还会给你 x 枚筹码，每枚可能是甲也可能是乙。求最小的非负整数 x，使得无论收到哪种组合，都能通过兑换达到目标。|You have A chips of type A and B of type B. Each trade spends b type-B chips to obtain a type-A chips. Trade any number of times. Your goal is at least f type-A chips. You receive x extra chips, each of either type. Find the smallest nonnegative x that guarantees success for every possible mix.',
@@ -177,7 +177,7 @@ for case in range(tests):
         k = (d - 1) // a
     most_A = d - 1 - k * a
     most_B = (k + 1) * b - 1 - r
-    print(most_A + most_B + 1)`,{official:1539,season:'2026 年第一场|2026 First Contest'});
+    print(most_A + most_B + 1)`,{official:1539,season:'2026 年第一场|2026 First Contest',sample:'第一组多给 6 枚仍可能失败。若收到 1 甲 5 乙，手上有 2 甲 7 乙。只能换一次，最终仅有 5 甲。第二组一开始就达标了。|In case one, six extra chips can still fail. Receiving 1 A and 5 B leaves 2 A and 7 B. One trade gives just 5 A in total. In case two the goal is already met.'});
 
 P('splits-full','COW Splits',
  '字符串 s 由 n 块拼成，每块是 `COW`、`OWC`、`WCO` 之一。一次可选出一个非空子序列并删除，要求它的前后两半完全相同。选出的字符保持原先的顺序，中间可以跳过一些字符。\n\n目标是删空 s。若不可能则输出 −1。否则，设最少操作次数为 m，要求用至多 m+k 次给出一个方案。k=0 时必须最优。|The string s consists of n blocks, each `COW`, `OWC` or `WCO`. One move deletes a nonempty subsequence made of two identical halves. Keep the original order of chosen letters; skipping letters is allowed.\n\nClear the string, or report −1 if impossible. If the minimum is m moves, give a plan with at most m+k moves. When k=0 it must be optimal.',

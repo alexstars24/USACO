@@ -176,3 +176,39 @@ example('splits-full',`word = "PEN"
 print(word.index("E"))
 print(word.replace("E", ""))`,'1\nPN',
  '已知字母存在时，`index` 给出它第一次出现的下标。`replace` 返回替换后的新字符串，原字符串不变。|For a letter known to be present, `index` returns its first position. `replace` returns a modified string without changing the original.');
+
+example('uddered',`word = "sky"
+print(word.index("k"))`,1,
+  '`index` 从 0 开始数，返回第一次找到的位置。这里已经知道字符一定存在。|`index` returns the first matching position, counting from zero. Here we know the character exists.');
+example('abcs',`items = [6, 2, 6]
+items.sort()
+print(items[0], items[-1])`,'2 6',
+  '`sort()` 把原列表从小到大排列。下标 `-1` 取最后一项。|`sort()` puts the original list in increasing order. Index `-1` reads the last item.');
+example('liars',`label, size = "S 12".split()
+items = [(label, int(size)), ("M", 15)]
+for _, number in items:
+    print(number)`,'12\n15',
+  '`split()` 得到的两项都是文本。只把第二项转成整数。循环中的 `_` 是普通变量名，表示这次用不到第一项。|`split()` gives two strings. Convert just the second one to an integer. The loop uses `_` as a name for the first item, which we do not need here.');
+example('hungry',`hours = [4, 6]
+for h in hours:
+    print(min(h, 5))`,'4\n5',
+  '`min` 返回两个参数中较小的值。如果两者相等，就返回这个共同的值。|`min` returns the smaller of two values. If they are equal, it returns that shared value.');
+example('productive',`scores = [5, 8, 5, 2]
+scores.sort(reverse=True)
+print(scores)`,'[8, 5, 5, 2]',
+  '`reverse=True` 让 `sort` 按降序排列。两个 5 都保留。|`reverse=True` requests descending order. Both copies of 5 remain.');
+example('mex',`bins = [0] * 4
+for item in [3, 1, 3]:
+    bins[item] += 1
+print(bins)`,'[0, 1, 0, 2]',
+  '四个位置的下标是 0、1、2、3。每次只修改 `item` 指定的那个位置。|Four positions have indices 0, 1, 2 and 3. Each update changes only the position named by `item`.');
+example('stamp-grid',`points = {(2, 0)}
+points.update([(1, 3), (2, 0)])
+print(len(points))`,2,
+  '`update` 把列表里的各个坐标加入集合。已有坐标再次加入时不会增加集合大小。|`update` adds the coordinates from the list to the set. A repeated coordinate does not increase its size.');
+example('lonely',`text = "item42"
+j = len(text) - 1
+while j >= 0 and text[j].isdigit():
+    j -= 1
+print(text[:j + 1])`,'item',
+  '`isdigit()` 判断一个字符是不是数字。先检查下标，`j` 小于零时 `and` 右边就不会求值。|`isdigit()` tests for a digit. Check the index first. Once `j` is negative, Python skips the right side of `and`.');

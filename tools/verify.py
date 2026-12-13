@@ -88,7 +88,11 @@ for l in lessons:
             check(f['type'] in ('walk','table') and len(f['rows'])>=1,name,'bad figure')
             for row in [f['heading'],*f['rows']]:
                 check(len(row)==len(f['heading']),name,row)
-                for entry in row: bilingual(name,entry)
+                for entry in row:
+                    if isinstance(entry,dict):
+                        check(entry.get('lesson') in ids and entry.get('label'),name,'broken lesson link')
+                        entry=entry.get('label')
+                    bilingual(name,entry)
 for term,definition,example,link in course['glossary']:
     bilingual(term,term); bilingual(term,definition)
     check(not link or link in ids,term,link)
@@ -98,10 +102,18 @@ for term,definition,example,link in course['glossary']:
 exam_ids=[ident for p in course['papers'] for ident in p['ids']]
 check(len(set(exam_ids))==len(exam_ids),'mock overlap')
 check(set(exam_ids)=={t['id'] for t in tasks if t.get('exam')},'orphan mock')
-check(set(course['scoring'])=={str(by_id[i]['official']) for i in exam_ids}, 'missing scoring conditions')
+mixed_ids = {t['id'] for t in tasks if t.get('mixed')}
+exercises = {l['task'] for l in lessons if l['task']}
+check(not mixed_ids.intersection(exercises|set(exam_ids)), 'mixed practice overlap')
+check({str(by_id[i]['official']) for i in exam_ids} <= set(course['scoring']), 'missing scoring conditions')
 for problem, groups in course['scoring'].items():
+    check(any(str(t.get('official'))==problem for t in tasks),'unknown scoring ID',problem)
+    last=None
     for label, condition in groups:
-        check(label and condition,'empty scoring row',problem)
+        numbers = list(map(int, label.split('–')))
+        check(len(numbers) in (1,2) and numbers[-1]>=numbers[0] and condition and
+              (last is None or numbers[0]==last+1), 'invalid scoring row', (problem,label))
+        last=numbers[-1]
         bilingual(problem,condition)
 for division in ('Bronze','Silver'):
     check(sum(p['division']==division for p in course['papers'])>=2,division,'missing mock')
@@ -109,7 +121,7 @@ for paper in course['papers']:
     bilingual('paper',paper['name'])
     check(all(by_id[i]['division']==paper['division'] and by_id[i]['season']==paper['name'] and by_id[i].get('official') for i in paper['ids']),'mock division or season',paper)
     check(len(set(paper['ids']))==3 and all(by_id[i]['exam'] for i in paper['ids']),'mock',paper)
-check(set(t['id'] for t in tasks if not t.get('exam'))=={l['task'] for l in lessons if l['task']},'unlinked exercises')
+check(set(by_id)==exercises|mixed_ids|set(exam_ids) and not exercises.intersection(exam_ids),'unlinked exercises')
 for ident,title,hint,recap,*division in course['library']:
     bilingual(title,hint);bilingual(title,recap)
 cpids=[t['official'] for t in tasks if t.get('official')]+[p[0] for p in course['library']]
@@ -124,6 +136,15 @@ for task in tasks:
         check(task.get('season') and task.get('official',task.get('subtask')) in cpids,ident,'credit')
     check(task['syntax']!=task['solution'] and task['syntax'] not in examples_in_lessons,ident,'separate syntax example')
     check(all(isinstance(x,str) for row in task['cases'] for x in row),ident,'input type')
+    for field in ('question','answer'):
+        s=task.get('reflection',{}).get(field,'')
+        check('|' in s,ident,'missing follow-up translation')
+        bilingual(ident,s)
+    if task.get('division')=='Bronze':
+        check('|' in task.get('sample',''),ident,'missing sample explanation')
+    if task.get('mixed'):
+        check(all(task.get(field) for field in ('official','sample')),ident,'missing mixed practice material')
+        check(all(len(part.split('\n\n'))>=3 for part in task['explain'].split('|')),ident,'short explanation')
     for field in ['title','statement','io','sample','scope','explain','season']:
         bilingual(ident,task.get(field,''))
     for h in task['hints']: bilingual(ident,h)

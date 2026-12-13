@@ -31,13 +31,13 @@ export const glossary=[
  ['网格 · 行和列|Grid · rows and columns','`grid[r][c]` 先选行 r，再选列 c。在访问前检查两个下标，尤其注意 −1 在 Python 里表示最后一项。|`grid[r][c]` selects row r, then column c. Check both indices first. In Python, −1 refers to the last item.', 'grid = ["abc", "xyz"]\nprint(grid[1][0])  # x','7.1'],
  ['构造|Construction','有的题要你给出一个合法答案。先写清怎样检查候选答案，再决定怎样生成。|Some problems ask for one valid answer. Define how to check a candidate before deciding how to build it.','','8.1'],
  ['子序列|Subsequence','按原顺序选一些位置，允许跳过字符。`ace` 是 `abcde` 的子序列，`ca` 就不是。|Select positions in order, possibly skipping some. `ace` is a subsequence of `abcde`. `ca` is not.','','8.4'],
- ['对拍|Comparing two solutions','对同一批小输入，比较简单算法和快速算法的输出。遇到分歧，先手算这一例，再找哪一步出错。|Run both a simple and a fast algorithm on small inputs. When they disagree, solve that case by hand before blaming either one.','','9.3']
+ ['对拍|Comparing two solutions','对同一批小输入，比较简单算法和快速算法的输出。遇到分歧，先手算这一例，再找哪一步出错。|Run both a simple and a fast algorithm on small inputs. When they disagree, solve that case by hand before blaming either one.','','9.3'],
+ ['一份输入中的多组数据 · T|Multiple test cases · T','第一行的 T 表示本次运行要解几组。每组所需的计数器要在该组开始时重新设置。打印一个答案后，继续读下一组。|A leading T gives the number of cases in one run. Reset each case’s counters inside the outer loop. Print its answer before reading the next case.','','0.8'],
+ ['官方评测 · X T ! E M|Judge results · X T ! E M','`X` 表示答案错误。`T` 表示超时。`!` 表示运行出错或内存超限。`E` 是输出为空，`M` 是找不到输出文件。第 10.4 课解释每种结果该先检查什么。|`X` means wrong answer. `T` means time limit exceeded. `!` means a runtime error or memory limit exceeded. `E` means empty output and `M` means a missing output file. Lesson 10.4 explains what to check first.','','10.4']
 ];
 
 // Mixed, not labeled by technique. The mock papers never appear here.
 export const library=[
- [1083,'Uddered but not Herd', '给每个字母记下它在字母表里的位置。读到哪个位置时，当前这遍字母表已经不够用了？|Write the alphabet position of each heard letter. When is the current pass through the alphabet no longer enough?', '连续听到同一个字母两次时，第二次能来自同一遍吗？|Can two consecutive copies of the same letter belong to one pass?'],
- [1228,'Counting Liars','固定一个藏身位置。哪几句话与这个位置矛盾？|Fix one hiding position. Which claims contradict it?', '在两个相邻的给定数字之间移动，有哪些说法会改变真假？恰好到达端点呢？|Which claims change truth value between consecutive listed values? What about at an endpoint?'],
  [1108,'Comfortable Cows','放一头新牛后，先列出相邻牛数可能变动的位置。|After placing one cow, list the cells whose occupied neighbor counts could change.', '原先有三个邻居的牛现在有四个。总数应该怎样变？|A cow with three neighbors now has four. How should your total change?'],
  [1277,'Moo Operations','最后留下的三个字符在原串里可以有间隔吗？最终位于中间的字母曾经当过端点吗？|Can the three surviving characters have gaps in the original? Could the surviving middle letter ever have been an endpoint?', '一旦选定留下哪三个位置，删除次数还会变化吗？|After choosing three surviving positions, can the number of deletions vary?'],
  [1107,'Year of the Cow','把一个已知年份定为 0，向前和向后各写十二年。相同生肖的“下一个”相差几年？|Set one known year to zero. List twelve years on either side. How far away is the next occurrence of the same zodiac sign?', '向前数跨过 0 时，代码和你写出的年份是否一致？|Does the program agree with your table when counting backward past zero?'],

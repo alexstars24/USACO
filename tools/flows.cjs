@@ -11,10 +11,17 @@ async function flows(p){
   const paper=async id=>{await p.click(`[data-paper="${id}"]`);await p.click('[data-ok]');await p.waitForSelector('#time')};
   const grade=async()=>{await p.click('#check');await p.waitForSelector('.check-title');await p.waitForSelector('#check:enabled')};
   const task=async id=>{await go('task/'+id);await p.waitForFunction(async id=>document.title.startsWith((await import('./course/index.js')).byTask(id).title.split('|').pop()+' ·'),id)};
+  const solve=async id=>{await edit(await solution(id));await grade();await p.waitForSelector('.check-title.good')};
+  const again=async()=>{await p.click('#more-code');await p.click('#again');await p.click('[data-ok]');assert.equal(await code(),'')};
+  const toggle=async lang=>{await p.click('#lang');await p.click('[data-lang='+lang+']')};
   p.setDefaultTimeout(20000);
   await p.goto(new URL('#learn/0.1',p.url()).href);
   await p.click('[data-try]');await p.click('#step');await p.waitForSelector('#next-step');
   await p.click('#next-step');await p.click('#previous-step');
+  await edit('x = 0\nprint(7)\nprint(1/x)');await p.click('#step');await p.waitForSelector('#next-step');
+  for(let i=0;i<3;i++)await p.click('#next-step');
+  assert.match(await p.innerText('#result'),/ZeroDivisionError/);assert.equal((await p.innerText('#result .sample pre')).trim(),'7');
+  await p.click('#previous-step');assert.match(await p.innerText('#result'),/x = 0/);
   await edit('while True:\n    pass');await p.click('#run');await p.click('#stop');await p.waitForSelector('#result:text-matches("Stopped")');
   await edit('if x\n    print(2)');await p.click('#run');await p.click('#result .where');
   await edit('print(87)');await p.click('#clear');await p.reload();await p.waitForSelector('#more-code');
@@ -29,12 +36,53 @@ async function flows(p){
   await task('rain');await p.click('.fold:last-of-type summary');await p.click('[data-help=syntax]');await close();
   assert(!(await store()).drafts.rain.assisted);
   await p.click('[data-help=hint]');await p.click('#more');await close();assert((await store()).drafts.rain.assisted);
-  await edit('print(-4)');await grade();await p.waitForSelector('#reuse');await p.reload();await p.click('#reuse');
+  await edit('print(-4)');await grade();await p.waitForSelector('#reuse');
+  await edit('print(2)');assert.match(await p.innerText('#tests'),/Previous check/);
+  await p.reload();await p.waitForSelector('.check-title.previous');assert.match(await p.innerText('#tests'),/-4/);await p.click('#reuse');
   assert.equal(await p.inputValue('#stdin'),await p.evaluate(async()=>(await import('./course/index.js')).byTask('rain').cases[0][0]));
-  await edit(await solution('rain'));await grade();assert((await store()).drafts.rain.passed);
-  await p.click('#more-code');await p.click('#again');await p.click('[data-ok]');assert.equal(await code(),'');
-  await p.click('#more-code');await p.locator('[data-history]').first().click();await p.click('#restore');
+  await solve('rain');assert((await store()).drafts.rain.passed);
+  assert.equal(await p.locator('.reflection p:visible').count(),0);await p.click('.reflection summary');assert.match(await p.innerText('.reflection p'),/third/);
+  await edit('# not checked');assert.equal(await p.locator('.reflection,.check-title.good,#after:visible').count(),0);
+  await edit(await solution('rain'));await p.click('details:has(#notes)>summary');await p.fill('#notes','Keep my notes.');await again();
+  assert.equal(await p.locator('#read .fold[open],#reuse,.reflection').count(),0);assert.equal(await p.inputValue('#notes'),'Keep my notes.');
+  assert(!(await store()).drafts.rain.assisted);
+  await p.click('#more-code');await p.locator('[data-history]').first().click();assert((await store()).drafts.rain.assisted);await p.click('#restore');
   assert.equal(await code(),await solution('rain'));assert((await store()).drafts.rain.assisted);
+
+  // Transfer from the course, preserving old archive results and the return route.
+  await go('learn/0.9');await p.click('.page-step-pill[data-page="4"]');
+  assert.deepEqual(await p.locator('table a').allTextContents(),['1.1–1.4','2.1–2.2','3.1–3.2','4.1–4.2','10.4']);
+  await p.click('table a[href="#learn/1.1"]');await p.waitForSelector('.lesson-chapter-tag:has-text("1.1")');
+  await task('marker');await solve('marker');assert.equal(await p.locator('#tests .result-links a[href="#task/uddered"]').count(),1);
+  await go('learn/1.4');await p.waitForSelector('.lesson-chapter-tag:has-text("1.4")');
+  await p.evaluate(async()=>{const {state,save}=await import('./js/common.js');state.archive[1228]={used:true,result:2,note:'Old note'};save()});
+  await p.click('#practice');assert.equal(await p.locator('.mixed-list .listitem').count(),8);
+  assert.equal(await p.locator('.mixed-list a[href="#task/liars"] span').innerText(),'Assisted');
+  assert(!/Simulation|Greedy|Astral Superposition|Lesson|Chapter/.test(await p.innerText('.mixed-list')));
+  await p.click('.mixed-list a[href="#task/uddered"]');await p.waitForSelector('.problem');
+  assert.deepEqual(Object.keys((await store()).archive),['1228']);assert.equal(await p.locator('#tests .reflection').count(),0);
+  await solve('uddered');await p.click('details:has(#notes)>summary');await p.selectOption('#official-result','1');
+  await p.click('.fold:last-of-type summary');await p.click('[data-help=hint]');await close();
+  assert(!(await store()).drafts.uddered.assisted);assert.equal((await store()).archive[1083].result,1);
+  await p.reload();await p.waitForSelector('#tests .reflection');await toggle('zh');await p.click('.reflection summary');
+  assert.match(await p.innerText('.reflection p'),/两遍/);await toggle('en');
+  assert.equal(await p.getAttribute('.foot .back','href'),'#learn/1.4');
+  await p.click('#tests [href="#task/abcs"]');await p.waitForSelector('h1:has-text("ABCs")');
+  await solve('abcs');assert.equal(await p.getAttribute('#tests .result-links a.primary','href'),'#task/hungry');
+  await p.click('#tests [href="#learn/1.4"]');await p.waitForSelector('.lesson-chapter-tag:has-text("1.4")');
+  await task('liars');assert.equal(await p.inputValue('#notes'),'Old note');assert((await store()).drafts.liars.assisted);
+  await p.click('details:has(#notes)>summary');await p.selectOption('#official-result','1');assert.equal(await p.inputValue('#official-result'),'2');
+  await again();assert(!(await store()).drafts.liars.assisted);
+  await edit('print(5)');await grade();await p.click('#more-code');await p.locator('[data-history]').first().click();await close();
+  assert(!(await store()).drafts.liars.assisted); // this round’s own submission
+  await task('productive');await edit('print("YES\\nYES")');await grade();await edit('print("YES\\nNO")');await p.reload();
+  await p.waitForSelector('.check-title.previous');assert.match(await p.innerText('#tests'),/First difference on output line 2/);
+  assert.deepEqual((await p.locator('.diff pre').allTextContents()).slice(1),['NO','YES']);
+  await grade();assert.match(await p.innerText('#tests'),/line 3/);
+  await p.click('#reuse');assert.match(await p.inputValue('#stdin'),/^4 4\n10 11/);
+  await p.click('#practice');await p.click('[data-tab=progress]');await p.click('summary:has-text("USACO practice log")');
+  assert.equal(await p.locator('dialog a[href*="cpid=1083"]').count(),1);await close();
+
   await task('ledger');await p.click('#more-code');await p.click('#starter');assert((await code()).includes('int main()'));
   await edit('#include <iostream>\nint main(){ std::cout << 3 }');await p.click('#run');await p.waitForSelector('#result .where');
   await p.click('#reference');assert((await p.innerText('.entry:first-child summary')).includes('main'));
@@ -46,8 +94,8 @@ async function flows(p){
   await p.click('#mock');assert.equal(await p.locator('[data-paper]').first().getAttribute('data-paper'),'dec24-silver');
   await paper('dec24-silver');assert.equal((await store()).active.focus,'cake');
   assert.equal(await p.locator('#step,[data-help],#menu,#practice,#reference,[href="#home"],#read a[href^="https:"]').count(),0);
-  await p.click('.scoring summary');assert.equal(await p.locator('.scoring tbody tr:visible').count(),4);
-  await edit(await solution('cake'));await grade();assert((await store()).active.drafts.cake.passed);
+  await p.click('.scoring summary');assert.deepEqual(await p.locator('.scoring tbody tr:visible td:first-child').allTextContents(),['2','3','4–7','8–11']);
+  await solve('cake');assert((await store()).active.drafts.cake.passed);assert.equal(await p.locator('#tests .reflection').count(),0);
   await p.click('[href="#exam/forest"]');await p.waitForSelector('.question-nav [href="#exam/forest"].current');
   await edit('#include <iostream>\nint main(){std::cout << 0;}');await grade();assert.equal(await p.locator('#reuse,.diff').count(),0);
   await edit('// draft');await p.reload();await p.waitForSelector('#time');assert.equal(await code(),'// draft');
@@ -56,11 +104,28 @@ async function flows(p){
   const e=(await store()).exams[0];assert.notEqual(e.drafts.forest.checked,e.drafts.forest.code);
   assert.equal(await p.locator('.recap a[href*="cpid=1446"]').count(),1);
   await p.fill('[data-note=cake]','trace 6');await p.fill('[data-mark=cake]','practice');
+  const forest=p.locator('.recap').nth(1);await forest.locator('>summary').click();await forest.locator('.first-failure>summary').click();
+  assert.deepEqual((await forest.locator('.diff pre').allTextContents()).slice(1),['3','0']);
+  await forest.locator('a[href^="#task/forest/"]').click();await p.waitForSelector('#reuse');
+  assert.match(await p.innerText('#tests'),/Mock submission/);assert.equal(await code(),e.drafts.forest.checked);
+  await p.click('#reuse');assert.match(await p.inputValue('#stdin'),/7 1 6 4 8/);
+  await edit('// keep separately');await p.click('.foot .back');await p.waitForSelector('.recap');
+  assert.equal((await store()).exams[0].drafts.forest.code,'// draft');
+  await p.click('a[href^="#task/cake/"]');await p.waitForSelector('.reflection');await p.click('.fold:last-of-type summary');
+  await p.click('[data-help=hint]');await close();assert(!(await store()).drafts['review-'+e.start+'-cake'].assisted);
+  await p.click('.foot .back');await p.waitForSelector('.recap');
   await p.click('[data-retry=cake]');await p.click('[data-ok]');await p.waitForFunction(()=>document.title.startsWith('Cake Game')&&location.hash.startsWith('#task/cake/'));assert.equal(await code(),'');
+  assert.equal(await p.locator('#tests .reflection,#tests .check-title').count(),0);
   await p.click('.foot .back');await p.waitForSelector('.recap');await p.click('[href="#progress"]');await p.waitForSelector('#export');
   const download=p.waitForEvent('download');await p.click('#export');
   const backup=await require('node:fs/promises').readFile(await (await download).path());
   const data=JSON.parse(backup.toString()).data;assert.equal(data.exams[0].review.cake.note,'trace 6');
+  assert.deepEqual(await p.evaluate(async()=>{
+    const {fresh}=await import('./js/common.js'),{restoreBackup}=await import('./js/backup.js');
+    const old=fresh();delete old.course;delete old.pageLayout;old.pages={'0.7':2,'0.8':3,'0.9':4,'1.4':2,'10.4':1};
+    const read=data=>restoreBackup(JSON.stringify({app:'usaco-bronze',data}));
+    return read(read(old)).pages;
+  }),{'0.7':2,'0.8':5,'0.9':5,'1.4':3,'10.4':2});
   assert(await p.evaluate(async()=>{
     const {restoreBackup}=await import('./js/backup.js');
     try{restoreBackup('{"app":"other","data":null}');return false}catch{return true}
@@ -69,17 +134,19 @@ async function flows(p){
   await Promise.all([p.waitForEvent('load'),p.click('[data-ok]')]);await p.waitForSelector('#menu');
   assert.deepEqual((await store()).exams,data.exams);
   await p.click('#practice');await p.click('#mock');await paper('jan25');
+  await edit('raise ValueError("private text")');await grade();assert.doesNotMatch(await p.innerText('#tests'),/private text/);
   await p.evaluate(async()=>{const {state,save}=await import('./js/common.js');state.active.end=Date.now()-1;save()});
   await p.reload();await p.waitForSelector('.recap');assert.equal((await store()).active,null);assert.equal((await store()).exams.length,2);
-  console.log('Trace, stop, errors, walkthrough, quiz, hints, retry, history, archive, mock, export/import and expiry passed.');
+  await p.click('.first-failure>summary');assert.match(await p.innerText('.first-failure'),/private text/);assert.match(await p.innerText('.first-failure'),/Failing input/);
+  console.log('Trace, errors, retained failures, quiz, mixed practice, retry, history, archive, mocks, review, backups and expiry passed.');
 }
 
 async function pages(p){
   await p.setViewportSize({width:1280,height:770});
   const stats=await p.evaluate(async()=>{
-    const {state}=await import('./js/common.js');
+    const {state,reviewKey}=await import('./js/common.js');
     const {lessons,tasks,papers}=await import('./course/index.js');
-    const errors=[],overflow=[];let count=0;
+    const errors=[],overflow=[];let count=0,reflections=0;
     const show=path=>{history.replaceState(null,'','#'+path);window.dispatchEvent(new Event('refresh'))};
     for(const [i,paper] of papers.entries())state.exams.push({paper:paper.id,ids:paper.ids,start:1000+i,end:2000+i,finished:1900+i,drafts:{},review:{}});
     function inspect(label){
@@ -100,13 +167,24 @@ async function pages(p){
         }
       }
       for(const m of tasks){
-        const paper=papers.findIndex(p=>p.ids.includes(m.id));show('task/'+m.id+(m.exam?'/'+(1000+paper):''));
+        const stamp=1000+papers.findIndex(p=>p.ids.includes(m.id));
+        // Render the post-pass controls as well as the statement in this disposable profile.
+        state.drafts[m.exam?reviewKey(stamp,m.id):m.id]={started:true,checked:m.solution,code:m.solution,passed:true,lastScore:m.cases.length};
+        show('task/'+m.id+(m.exam?'/'+stamp:''));
         for(const el of document.querySelectorAll('details.fold'))el.open=true;
         inspect(lang+' '+m.id);
         if(!document.querySelector('#check')||!document.querySelector('[data-help=syntax]'))errors.push([m.id,'missing controls']);
+        const detail=document.querySelector('#tests .reflection');
+        if(!detail||detail.open)errors.push([m.id,'missing or revealed answer']);
+        else{
+          detail.open=true;reflections++;
+          const text=detail.innerText,zh=/[\u4e00-\u9fff]/.test(text);
+          if(zh!==(lang==='zh')||/undefined|`/.test(text)||!detail.querySelector('p')?.innerText)errors.push([m.id,text]);
+          if(detail.scrollWidth>detail.clientWidth+1)overflow.push(lang+' reflection '+m.id);
+        }
       }
     }
-    return {count,errors,overflow};
+    return {count,reflections,errors,overflow};
   });
   console.log('Page checks:',JSON.stringify(stats).slice(0,1400));assert.equal(stats.errors.length+stats.overflow.length,0);
 }

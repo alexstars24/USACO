@@ -1,4 +1,4 @@
-import {$,$$,t,fmt,prose,esc,icon,action,retry,modal,ext,state,save,status,download,confirmBox,stamp,reviewKey} from './common.js';
+import {$,$$,t,fmt,prose,esc,icon,action,retry,modal,ext,state,save,status,download,confirmBox,stamp,reviewKey,archiveResults as results} from './common.js';
 import {chapters,lessons,tasks,byLesson,byTask,sourceURL,stages,library,papers} from '../course/index.js';
 import {mockList} from './contest.js';
 import {restoreBackup} from './backup.js';
@@ -6,17 +6,18 @@ const tabs={menu:'课程|Lessons',practice:'练习|Practice',progress:'进度|Pr
 const item=(link,label,side='',cls='')=>`<a class="listitem ${cls}" href="#${link}">${label}${side?`<span>${side}</span>`:''}</a>`;
 function lessonItem(id){
   const l=byLesson(id);if(!l)return '';
-  return item('learn/'+id,`<div><span class="number">${id}</span>${fmt(l.title)}</div>`,state.done[id]?icon('check',15):'',state.last.endsWith('learn/'+id)?'current':'');
+  return item('learn/'+id,`<div><span class="number">${id}</span>${fmt(l.title)}</div>`,state.done[id]?icon('check',15):'',state.course==='learn/'+id?'current':'');
 }
 function taskItem(m){
-  const d=state.drafts[m.id];
-  return item('task/'+m.id,fmt(m.title),d?.started?fmt(status(m.id)):'');
+  const d=state.drafts[m.id],old=m.official&&state.archive[m.official];
+  const label=d?.started?status(m.id):old?.result?results[old.result]:old?.used||old?.note?'练习中|In progress':'';
+  return item('task/'+m.id,fmt(m.title),fmt(label));
 }
 function curriculum(index=false){
   const stage=c=>`<h3>${c}</h3>`;
   const chapterLinks=chapters.map(({id,name})=>{
-    const list=lessons.filter(l=>l.ch===id),current=list.some(l=>state.last.endsWith('learn/'+l.id)||l.task&&state.last.endsWith('task/'+l.task));
-    const rows=list.map(l=>lessonItem(l.id)+(l.task&&byTask(l.task)?item('task/'+l.task,`<div>${fmt(byTask(l.task).title)}</div>`,state.drafts[l.task]?.best?icon('check',15):t('本课练习|Exercise'),state.last.split('/')[1]===l.task?'nested current':'nested'):'')).join('');
+    const list=lessons.filter(l=>l.ch===id),current=list.some(l=>state.course==='learn/'+l.id||l.task&&state.course==='task/'+l.task);
+    const rows=list.map(l=>lessonItem(l.id)+(l.task&&byTask(l.task)?item('task/'+l.task,`<div>${fmt(byTask(l.task).title)}</div>`,state.drafts[l.task]?.best?icon('check',15):t('本课练习|Exercise'),state.course==='task/'+l.task?'nested current':'nested'):'')).join('');
     if(!rows)return '';
     const head=id?`${id}. ${fmt(name)}`:t('读题、写程序与测试|Reading, coding and testing');
     if(index&&!id)return rows;
@@ -28,7 +29,6 @@ function curriculum(index=false){
   }).join('');
 }
 const paperTitle=e=>{const p=papers.find(p=>p.id===e.paper);return p.division+' · '+t(p.name)};
-const results=['未完成|Unsolved','独立完成|Independent','辅助完成|Assisted','部分通过|Partial'];
 function externalEntry([id,title,hint,review]){
   const a=state.archive[id]||{};
   return `<details class="entry" data-entry="${id}"><summary>${esc(title)} <span>${a.result?fmt(results[a.result]):''}</span></summary>
@@ -44,16 +44,19 @@ function practice(){
   const current=lessons.find(l=>state.last.endsWith('learn/'+l.id)||l.task&&state.last.endsWith('task/'+l.task));
   const advanced=current?.ch>=13||byTask(state.last.split('/')[1])?.division==='Silver';
   const group=(division,open)=>{
-    const problems=tasks.filter(m=>m.division===division&&!m.exam&&m.official);
+    const problems=tasks.filter(m=>m.division===division&&!m.exam&&m.official&&!m.mixed);
+    const mixed=tasks.filter(m=>m.division===division&&m.mixed);
     const more=library.filter(row=>(row[4]||'Bronze')===division);
+    const linked=problems.map(taskItem).join('');
     return `<details class="problems" ${open?'open':''}><summary>${division}</summary>
-      ${problems.map(m=>taskItem(m)).join('')}
+      ${mixed.length?`<div class="mixed-list"><h3>${t('独立练习|Mixed practice')}</h3>${mixed.map(taskItem).join('')}</div>
+        <details><summary>${t('课程中的真题|From the lessons')} <span>${problems.length}</span></summary>${linked}</details>`:linked}
       <details class="external"><summary>${t('更多官方练习|More problems on USACO')} <span>${more.length}</span></summary>
         <p>${t('到官方题库读题并提交，回来记录结果。较早的原题可能要求文件输入和输出。|Read and submit on USACO. Record your result here. Older statements may require file input and output.')}</p>
         ${more.map(externalEntry).join('')}</details></details>`;
   };
   return `<button class="listitem" id="mock">${t('限时模拟|Timed mock')} <span>${t('三题 · 4 小时|3 problems · 4 hours')}</span></button>
-    <h3>${t('往届真题|Past problems')}</h3>${group('Bronze',!advanced)}${group('Silver',advanced)}
+    ${group('Bronze',!advanced)}${group('Silver',advanced)}
     <details><summary>${t('课内练习|Lesson exercises')}</summary>${stages.map((label,i)=>{
       const exercises=chapters.filter(c=>c.stage===i).flatMap(c=>lessons.filter(l=>l.ch===c.id).map(l=>byTask(l.task))).filter(m=>m&&!m.official);
       return `<details><summary>${fmt(label)}</summary>${exercises.map(m=>taskItem(m)).join('')}</details>`;
@@ -63,12 +66,13 @@ function practice(){
 function wirePractice(dlg){
   $('#mock').onclick=mockList;
   for(const row of $$('[data-entry]',dlg)){
-    const id=row.dataset.entry,select=$('select',row),a=state.archive[id]??={};
+    const id=row.dataset.entry,select=$('select',row),a=state.archive[id]||{};
+    const persist=()=>{state.archive[id]=a;save()};
     const update=()=>{
       if(a.used&&a.result===1)a.result=2;
       select.value=String(a.result||0);
       $('summary span',row).textContent=a.result?t(results[a.result]):'';
-      $('.assisted',row).hidden=!a.used;save();
+      $('.assisted',row).hidden=!a.used;persist();
     };
     select.onchange=()=>{a.result=Number(select.value);update()};
     $('[data-hint]',row).ontoggle=e=>{if(e.target.open&&!a.used&&a.result!==1){a.used=true;update()}};
@@ -76,19 +80,20 @@ function wirePractice(dlg){
       for(const detail of $$('details',row))detail.open=false;
       a.used=false;a.result=0;update();
     };
-    $('textarea',row).oninput=e=>{a.note=e.target.value;save()};
+    $('textarea',row).oninput=e=>{a.note=e.target.value;persist()};
   }
 }
 function progress(){
   const list=tasks.filter(m=>!m.exam&&state.drafts[m.id]?.started);
   const solved=list.filter(m=>state.drafts[m.id].best).length;
   const count=lessons.filter(l=>state.done[l.id]).length;
-  const official=library.filter(([id])=>state.archive[id]?.result);
+  const onSite=tasks.filter(m=>m.official&&!m.exam).map(m=>[m.official,m.title]);
+  const official=[...onSite,...library].filter(([id])=>state.archive[id]?.result);
   return `<p>${t(`答对了 ${count} / ${lessons.length} 课的自测，${solved} 道练习通过了本地检查。|${count} of ${lessons.length} lesson checks correct. ${solved} problems passed local tests.`)}</p>
     ${state.exams.length?`<h3>${t('模拟复盘|Mock reviews')}</h3>${state.exams.map(e=>item('review/'+e.start,fmt(paperTitle(e)),stamp(e.start))).join('')}`:''}
     ${list.length||state.exams.length?item('retry',t('选一道题从头重做|Retry a problem from blank'),'→'):''}
-    ${list.length?`<h3>${t('练习记录|Attempts')}</h3>${list.sort((a,b)=>(state.drafts[b.id].lastTime||0)-(state.drafts[a.id].lastTime||0)).map(m=>taskItem(m)).join('')}`:''}
     ${official.length?`<details><summary>${t('官方练习记录|USACO practice log')}</summary>${official.map(([id,title])=>`<div class="listitem">${ext(sourceURL(id),title)}<span>${fmt(results[state.archive[id].result])}</span></div>`).join('')}</details>`:''}
+    ${list.length?`<h3>${t('练习记录|Attempts')}</h3>${list.sort((a,b)=>(state.drafts[b.id].lastTime||0)-(state.drafts[a.id].lastTime||0)).map(taskItem).join('')}`:''}
     <h3>${t('备份|Backup')}</h3><p>${t('进度、代码和笔记只保存在这个浏览器。换设备或清除网站数据前，请先导出。|Progress, code and notes live in this browser. Export before switching devices or clearing site data.')}</p>
     <div class="actions"><button class="btn ghost" id="export">${t('导出|Export')}</button><button class="btn ghost" id="import">${t('导入|Import')}</button><input type="file" id="file" accept=".json" hidden></div>
     <details class="entry"><summary>${t('课程来源|Course sources')}</summary>${[['https://usaco.guide/bronze','USACO Guide · Bronze'],['https://usaco.guide/silver','USACO Guide · Silver'],['https://usaco.guide/general/practicing','How to Practice'],['https://usaco.guide/general/contest-strategy','Contest Strategy'],['https://usaco.org/index.php?page=training','USACO · Archive'],['https://usaco.org/','USACO · Schedule'],['https://usaco.org/index.php?page=instructions','USACO · Rules']].map(([url,s])=>`<p>${ext(url,s)}</p>`).join('')}</details>`;

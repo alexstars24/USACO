@@ -40,3 +40,29 @@ export function judge(task,results){
     return {input,expected,result,ok:!!result&&!result.error&&accepts(task,input,expected,result.out)};
   });
 }
+
+// Keep a small diagnostic, never an unbounded copy of a student's output.
+export function excerpt(value){
+  const text=String(value);
+  return text.length>1400?text.slice(0,650)+'\n…\n'+text.slice(-120):text;
+}
+export function issueFor(task,failed){
+  if(!failed)return;
+  const {expected,result={}}=failed;
+  if(result.error){
+    const issue={error:result.error,message:String(result.message||'').slice(0,3600)};
+    if(Number.isSafeInteger(result.line)&&result.line>0)issue.line=result.line;
+    return issue;
+  }
+  const out=result.out||'';
+  // An alternative correct construction can differ from the example on every line.
+  if(!task.validator){
+    const want=clean(expected).split('\n'), got=clean(out).split('\n');
+    if(want.length>1||got.length>1){
+      let i=0;
+      while(i<want.length&&want[i]===got[i])i++;
+      return {diff:i+1,out:excerpt(got[i]??'')};
+    }
+  }
+  return {out:excerpt(out)};
+}

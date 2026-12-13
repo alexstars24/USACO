@@ -51,7 +51,7 @@ count = 0
 for value in values:
     if value < t:
         count += 1
-print(count)`);
+print(count)`,{sample:'`5 3` 表示有 5 次读数，警戒值为 3。只有 2 和 1 低于 3，两个恰好等于 3 的读数都不算。|`5 3` means five readings and a threshold of 3. Only 2 and 1 are below 3. Neither copy of 3 counts.'});
 
 L('0.3','把手算写成算法|Turn a hand calculation into an algorithm',[
   S('先解决一小件事|Start with a small case',
@@ -77,7 +77,7 @@ best = 0
 for i in range(1, n):
     if levels[i] < levels[best]:
         best = i
-print(best + 1)`);
+print(best + 1)`,{sample:'水位 3 在第 2 天、第 4 天各出现一次。题目问最早是哪一天，所以输出 2。|The lowest reading, 3, occurs on days 2 and 4. The question asks for the earlier day, so print 2.'});
 
 L('0.4','程序要做多少次计算？|How much work is there?',[
  S('用次数比较两种方法|Count work before measuring time',
@@ -138,7 +138,11 @@ L('0.7','用一个反例找到漏洞|Find a counterexample',[
  '程序打印了 True，因为根本没看中间的 4。这样就把问题定位到了判断条件，而非读入。|The program prints True because it never looked at the 4. That locates the fault in the condition rather than the input.'),
  S('再检查边界|Check the edges',
  '**边界情况**指规则刚好发生变化，或数据刚好取到允许极限的情况。每一道题都可以从自己的条件中找测试。|A **boundary case** sits where a rule changes or an allowed limit is reached. Derive tests from the statement itself.',
- T(['条件|Condition','值得检查|Useful tests'],[['至少 3|At least 3','2, 3, 4'],['允许相等|Ties allowed','[2, 2]'],['至少一项|At least one entry','[7]']]))
+ T(['条件|Condition','值得检查|Useful tests'],[['至少 3|At least 3','2, 3, 4'],['允许相等|Ties allowed','[2, 2]'],['至少一项|At least one entry','[7]']])),
+ S('哪一行做错了决定？|Which line makes the wrong decision?',
+ '分数至少为 7 就算通过。这段程序有一个错误。我们只给它一份成绩 7，正确的通过人数应该是 1。\n\n点 **试一试**，再点编辑器上方的 **逐行**。高亮表示这一行还没执行。点 **下一步**，直到第 4 行高亮。对照 `score` 和 `limit`，先猜下一步会不会进入第 5 行。|A score of at least 7 passes. This program has a bug. We give it just one score, 7, so the correct count is 1.\n\nChoose **Try**, then **Step** above the editor. The highlighted line is about to run. Click **Next** until line 4 is highlighted. Look at `score` and `limit`. Will line 5 run next?',
+ C('limit = 7\ncount = 0\nfor score in [7]:\n    if score > limit:\n        count += 1\nprint(count)','','0'),
+ '程序跳过了第 5 行，因为 `7 > 7` 不成立。把条件改成 `>=`，再运行。做练习时，若 **检查** 失败，可以点 **用这个输入再试**，用同样的方法定位分歧。|Line 5 is skipped because `7 > 7` is false. Change the comparison to `>=` and run again. When **Check** fails on an exercise, choose **Use failing input** and trace that case the same way.')
 ],Q('要求严格递增，即每一项都大于前一项。哪个例子能区分 `<` 与 `<=`？|For strictly increasing values, which test separates `<` from `<=`?', ['[2, 4]','[4, 2]','[4, 4]'],2,'只有相等时这两个比较才给出不同结果。|Only equality makes these comparisons disagree.'),'order');
 P('order','上坡记录|Uphill','一条线路有 n 个高度记录。若从第二个位置开始，每个位置都不低于前一个位置，输出 YES，否则输出 NO。|A route has n recorded heights. Print YES if every height after the first is at least the previous height. Otherwise print NO.',
  '第一行是 n（1 到 10000），第二行是 n 个整数，高度在 0 到 9000 之间。仅输出 YES 或 NO。|Line one is n (1 to 10000); line two has n integer heights from 0 to 9000. Output YES or NO.',
@@ -152,11 +156,11 @@ for i in range(1, n):
     if heights[i] < heights[i - 1]:
         answer = 'NO'
         break
-print(answer)`);
+print(answer)`,{sample:'开头两个高度都是 2，接着升到 5 和 9。相等也符合要求。|The first two heights are both 2. Ties are allowed, and the heights then rise to 5 and 9.'});
 
 L('0.8','先拿到一部分分数|Solve a smaller case first',[
  S('一道题会运行很多次|One problem, many runs',
- '评测时，同一份程序会收到多组不同的输入。每一组用来单独检查的输入叫一个**测试点**。题目的 Scoring 部分有时会说明，某些测试点会额外满足更简单的条件。|A judge runs the same program on many different inputs. Each separately evaluated input is a **test case**. A Scoring section may promise easier conditions for certain cases.',
+ '评测程序会用不同的输入分别运行你的代码。一次单独评测的输入叫一个**测试点**。题目的 **Scoring** 部分有时会保证，某几个测试点的条件比完整题目更简单。|A judge runs your program several times with different inputs. Each run is graded separately. The **Scoring** section may promise simpler conditions for certain numbered inputs.',
  T(['假设的评分说明|Illustrative scoring','保证|Guarantee'],[['测试点 1–3|Tests 1–3','n ≤ 100'],['测试点 4–10|Tests 4–10','n ≤ 100,000']]),
  '假设各点分值相同，通过前三个就能拿到这道题的 30%。这就是部分分。真实比赛要读当题的评分说明。|With equal weights, the first three earn 30% of this problem. This is partial credit. Always read the actual scoring notes.'),
  S('给较小的输入一个完整办法|Make the smaller version correct',
@@ -165,9 +169,18 @@ L('0.8','先拿到一部分分数|Solve a smaller case first',[
  '这份算法也能得到大数据的正确答案，但可能来不及算完。小数据分来自真正解对了受限问题。|This algorithm is correct on larger inputs too, but may take too long. The smaller cases are earned by solving a real restricted problem.'),
  S('再决定是否继续优化|Decide whether to improve it',
  '把当前能工作的版本保存好。问自己：限制放宽之后，最先变得昂贵的是哪一步？这里，给每个数再扫一遍列表很费时。以后会学怎样记住查过的信息。|Save the working version. Which step becomes expensive when the limit increases? Here it is scanning the entire list for every price. Later we will learn how to remember what we saw.',
- T(['剩余时间内|With time left','可选行动|Possible action'],[['已经想到怎样改快|You have a faster plan','先在小例子上与旧版核对|Compare it to the old version on small inputs'],['另一题有把握|Another problem is within reach','先去做另一题|Work on the other problem first']]))
+ T(['剩余时间内|With time left','可选行动|Possible action'],[['已经想到怎样改快|You have a faster plan','先在小例子上与旧版核对|Compare it to the old version on small inputs'],['另一题有把握|Another problem is within reach','先去做另一题|Work on the other problem first']])),
+ S('同一次运行要算几组？|How many answers in one run?',
+ '有些题的第一行会写 `T`，表示这一次输入里有几组独立的数据。比如每组给出一行分数，问其中有几人达到 7 分。下面的表就是一次运行收到的全部输入。|Some problems start with a number `T`. It tells you how many separate cases to solve **in this run**. Suppose each case gives a row of scores. Count how many reach 7 in each row. The table shows the entire input for one run.',
+ W(['输入行|Input line','含义|Meaning','打印什么？|What to print'],[['2','接下来有两组|Two cases follow','—'],['7 6 8','第一组|First case','2'],['4 5','第二组|Second case','0']]),
+ '第一行的 2 只告诉你要处理几组。第二行和第三行各要一个答案。两行都对，这次运行才算通过。|The first 2 tells you how many cases to process. Each of the next two lines needs its own answer. Both answers must be correct for this input to pass.'),
+ S('第二组从哪里开始计数？|Where does the second count start?',
+ '第一组有两人通过。到了第二组，还没看任何分数，所以计数要回到 0。外层循环每次读一组；内层循环逐个查看这一组的分数。|Two people pass in the first case. At the start of the second, we have checked none of its scores. Reset the count to zero. The outer loop reads one case at a time. The inner loop visits the scores in that case.',
+ C('t = int(input())\nfor case in range(t):\n    scores = list(map(int, input().split()))\n    count = 0\n    for score in scores:\n        if score >= 7:\n            count += 1\n    print(count)','2\n7 6 8\n4 5','2\n0'),
+ '为什么 `print` 和 `count = 0` 对齐？这一组的分数全部看完，就打印一次。点 **试一试**，把 `count = 0` 移到外层循环之前，预测第二个答案再运行。|Why does `print` line up with `count = 0`? Each case needs exactly one answer, after all its scores have been checked. Choose **Try**. Move `count = 0` before the outer loop. Predict the second answer, then run.')
 ],Q('12 个等分测试点中有 4 个保证 n ≤ 50。你的程序只通过这 4 个，拿到本题的多少？|Of 12 equal tests, four guarantee n ≤ 50. If only those four pass, what fraction do you earn?', ['1/4','1/3','全部|All'],1,'4 ÷ 12 = 1/3。知道小数据组的范围有助于合理分配时间。|4 ÷ 12 = 1/3. Knowing the smaller group helps you budget time.'));
 
+const study=(lesson,end)=>({lesson,label:end?`${lesson}–${end}`:lesson});
 L('0.9','在限时内安排三道题|Plan a timed contest',[
  S('先看一圈，再决定从哪题开始|Read before choosing a starting point',
  '模拟时会同时看到三道题。先用自己的话各说一遍“给我什么，要我求什么”，再看数据范围。下面是一份假想的草稿。|A mock presents three problems together. Restate the inputs and goals, then inspect the constraints. Here is one possible set of notes.',
@@ -184,5 +197,14 @@ L('0.9','在限时内安排三道题|Plan a timed contest',[
  S('做完一道题后，怎样决定下一步？|When are you ready to move on?',
  '接下来按章节顺序学。遇到已经熟悉的内容，可以先点 **本课练习**，关掉示例，从空白写起。想一想：换一组输入，我能解释每一步为什么仍然成立吗？|Follow the chapters in order. When a topic looks familiar, open **Exercise** first. Start with a blank editor and keep the example closed. Could you explain why each step still works on different inputs?',
  T(['这次做题时|On this attempt','接下来|Next step'],[['能独立写出并解释|You solved it and can explain why','继续下一课|Continue to the next lesson'],['知道怎么做，卡在语法上|You know the plan but lack the syntax','只查那条语法，再接着写|Look up just that syntax and keep writing'],['看过提示才想到办法|You needed a hint for the key idea','隔一段时间从空白重做|Return later and solve it from blank']]),
- '如果比赛临近，给一套陌生题和一次复盘留出时间。可以先去 10.4 做 Bronze 模拟，再回来补最影响解题的那一课。|If a contest is near, leave time for an unseen paper and a review. You can go to 10.4 for a Bronze mock, then return to the lesson that would help most.')
+ '只要还能想到一个值得检验的新例子，就先试它。如果一直在重复同一个想法，打开第一条提示。看出下一步就关掉提示，自己写下去。|If you can still think of a new example to test, try it. If you keep repeating the same idea, open one hint. Close it as soon as you see a next step and continue on your own.'),
+ S('首场比赛前，先练什么？|What should you practice first?',
+ '通过 1.4 的练习后，点 **试一道新题**。这次没有章节名提示你用哪种方法。先自己编一组输入，手算答案，再写程序。做完后，用下表找出值得回去补的课。|After passing the exercise in 1.4, choose **Try an unseen problem**. This time no chapter title suggests a method. Work out an input of your own by hand before coding. Use the table to decide what to study next.',
+ T(['我想弄清楚|My question','从这里开始|Start here'],[
+   ['每一步之后，哪些量变了？|What changes after each action?',study('1.1','1.4')],
+   ['怎样保证每一种选择都试过？|Have I tried every choice?',study('2.1','2.2')],
+   ['相同的东西出现多次，怎样计数？|How do I count repeated values?',study('3.1','3.2')],
+   ['哪些数值值得检查？|Which values are worth checking?',study('4.1','4.2')],
+   ['怎样提交和复盘？|How do I submit and review?',study('10.4')]]),
+ '时间有限时，先练表中这些课。可以在 **练习** 里的 Bronze **独立练习** 中穿插新题。留出连续四小时做一套没见过的 Bronze 模拟卷，再单独留时间订正。|If time is short, prioritize these lessons. Between topics, try a problem from **Practice** → Bronze → **Mixed practice**. Save four uninterrupted hours for an unseen Bronze mock and separate time for review.')
 ],Q('某题通过样例但一个自测失败。首先做什么？|A sample passes but a custom test fails. What should you do first?', ['手算并缩小失败输入|Check by hand and shrink the failure','换一门语言|Change language','重复提交同一份代码|Submit the same code again'],0,'先确认预期结果本身正确，再找第一次偏离手算的位置。|Check the expected result itself, then find the first point where the program goes wrong.'));

@@ -50,3 +50,14 @@ dialog .modal-body>p:not(.fine),.reading p{font:17px/1.6 var(--serif)}
 .code-block-pre{padding-right:16px}.code-block-pre::first-line{line-height:1.65}
 dialog:not(.drawer,.small):has(pre.source){width:min(830px,90vw)}
 .reading code,.modal-body p code{font:0.88em/1.45 var(--mono)}
+.drawer .mixed-list h3{margin:5px 7px 6px}.drawer .mixed-list{margin-bottom:5px}
+.drawer #mock{margin:5px 0;border-bottom:1px solid var(--line);border-radius:0}
+.judge-result{margin:10px 0 16px;flex-wrap:wrap}.judge-result select{padding:5px 9px}
+.output-panel .previous{color:var(--muted)}.output-panel p.previous{margin:1px 0 9px}
+.check-title:has(#reuse){display:flex;justify-content:space-between;align-items:baseline;gap:3px 12px;flex-wrap:wrap}
+.table-scroll th,.table-scroll td{overflow-wrap:normal}
+.first-failure .diff{margin:12px 0}.first-failure .sample pre{font:13px/1.45 var(--mono)}
+.output-panel .reflection code{font:13px/1.5 var(--mono)}
+.reflection{margin:4px 0 12px}.reflection summary{padding:4px 0;color:var(--text);font:16px/1.55 var(--serif)}
+.reflection p{font:16px/1.55 var(--serif);color:var(--muted);margin:4px 0 12px 13px}
+.result-links{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px}

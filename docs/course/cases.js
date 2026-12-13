@@ -46,3 +46,11 @@ add('reactor',`1\n5 5\n${repeat(-1000000000,5)}\n${repeat(1000000000,5)}
 3 4 1000000000
 4 5 -1000000000`,2);
 add('window-sum',`1\n1002 3\n${'0'.repeat(1000)}`,'0 668');
+
+// Mixed practice: input limits that separate a working idea from a small-case one.
+add('liars',`1000\n${repeat('L 0',500,'\n')}\n${repeat('G 1000000000',500,'\n')}`,500);
+add('productive',`5000 5000\n${repeat(20,5000)}\n${repeat(10,5000)}\n${repeat('5000 9\n1 10',2500,'\n')}`,repeat('YES\nNO',2500,'\n'));
+add('mex',`6000\n${repeat(0,6000)}`,'6000\n'+sequence(6000,i=>i,'\n'));
+add('stamp-grid',`1\n\n20\n${repeat('*'.repeat(20),20,'\n')}\n10\n${repeat('*'.repeat(10),10,'\n')}`,'YES');
+// A single H with m >= 2 Gs on either side gives m² + 2(m−1) photos.
+add('lonely',`100001\n${'G'.repeat(50000)}H${'G'.repeat(50000)}`,2500099998);

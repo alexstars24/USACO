@@ -38,7 +38,11 @@ L('1.4','起点未知时怎么办？|Try an unknown starting position',[
  S('每种起点都重新模拟|Simulate each start from scratch',
  '只知道最后在 2？把表格最后一列等于 2 的那一行找出来。代码里每次给 `pos` 赋一个新起点，再重复相同的交换。|What if we know only that it ended at 2? Find the row whose last entry is 2. In code we give `pos` a fresh start for each row and repeat the same swaps.',
  C('swaps = [(1, 3), (2, 3)]\nfor start in range(1, 4):\n    pos = start\n    for a, b in swaps:\n        if pos == a:\n            pos = b\n        elif pos == b:\n            pos = a\n    if pos == 2:\n        print(start)','','1'),
- '这里用 `elif` 是因为一次交换最多移动标记一次。两个独立的 `if` 会让刚从 a 到 b 的标记立刻又回到 a。|`elif` matters: one swap moves the marker at most once. Two separate `if` statements could move it straight from a to b and back again.')
+ '这里用 `elif` 是因为一次交换最多移动标记一次。两个独立的 `if` 会让刚从 a 到 b 的标记立刻又回到 a。|`elif` matters: one swap moves the marker at most once. Two separate `if` statements could move it straight from a to b and back again.'),
+ S('怎样把相同的交换再做一遍？|How can we replay the same swaps?',
+ '如果交换记录来自输入，试完第一个起点，`input()` 就已经读到最后一行了。要让第二个起点也用上这些记录，我们可以先把每一行存成一对数。|Suppose the swaps come from the input. After trying the first start, `input()` would already be at the end. To replay the moves for a second start, first save each line as a pair of numbers.',
+ C('n = int(input())\nswaps = []\nfor i in range(n):\n    a, b = map(int, input().split())\n    swaps.append((a, b))\n\nprint(swaps)\nfor a, b in swaps:\n    print(a, b)','2\n1 3\n2 3','[(1, 3), (2, 3)]\n1 3\n2 3'),
+ '在 `append((a, b))` 中，内层括号把两个位置组成一个元组，外层括号用来调用 `append`。下面的循环每次取出一对，依次交给 a 和 b。列表还在，所以可以再走一遍。|In `append((a, b))`, the inner parentheses group two positions into a tuple. The outer ones call `append`. The last loop takes one pair at a time and assigns its values to a and b. The list is still there for another pass.')
 ],Q('有 s 个起点，每个要模拟 m 次交换。共检查几次交换？|For s starts and m swaps per start, how many swaps are examined?', ['s + m','s × m','m'],1,'表格有 s 行，每行做 m 步。|There are s rows and m steps per row.'),'marker');
 
 // 2. Complete search
@@ -132,13 +136,13 @@ L('3.1','相同的东西出现了几次？|Count repeated values',[
 ],Q('有 4 张 B，只有 2 个请求要 B。可以用掉几张 B？|Four B tickets, two B requests. How many B tickets can be used?', ['2','4','6'],0,'每成功一次，消耗一张票和一个请求。能匹配的对数正好是两边数目中较小的那个。|Each success consumes one ticket and one request. The smaller of the two counts is exactly the number of matches.'),'herdle');
 
 L('3.2','区分“出现过”和“出现几次”|Track what you have seen',[
- S('第几步第一次回到旧地点？|When do you first return?',
- '依次到访 7、3、7、4 号站。到第三站时要知道“7 去过吗？”这次只关心有没有出现过。用**集合**保存已经去过的站号，重复加入同一个站号，集合不变。|Visit stops 7, 3, 7 and 4. At the third visit, ask “Have I visited 7 before?” Here we need only presence. A **set** stores distinct stop numbers. Adding the same stop again leaves the set unchanged.',
- T(['到达|Arrival','到达前的集合|Set before arrival','来过吗？|Seen?'],[[7,'set()','否|No'],[3,'{7}','否|No'],[7,'{3, 7}','是|Yes']])),
- S('先问，再加入|Ask before adding',
- '如果先加入，连第一次到访也会被当成重复。`set()` 创建空集合；`{}` 在 Python 中创建的是空字典。|Adding first would make even the first visit look like a repeat. `set()` makes an empty set; `{}` makes an empty dictionary in Python.',
- C('seen = set()\nroute = [7, 3, 7, 4]\nfor i in range(len(route)):\n    stop = route[i]\n    if stop in seen:\n        print(i + 1)\n        break\n    seen.add(stop)','','3'),
- '`break` 立刻退出当前循环。用列表查一次可能逐项比较。集合和字典的查询通常平均只需 O(1)，因为它们会用键算出该从哪里查找。要问上次在哪一步，改用字典存步数。|`break` exits the current loop. A list search may compare every entry. Set and dictionary lookups normally take O(1) time on average because they use the key to calculate where to look. To remember the last visit number, store it in a dictionary instead.')
+ S('这个标签已经印过了吗？|Have we printed this label?',
+ '打印机依次收到 `B`、`R`、`B`、`G` 四个请求。每种标签只印一张。收到第二个 `B` 时，只需知道以前印过 B，不必记录它来过几次。\n\n用一个**集合**保存已经印过的字母。集合中的每个值只保留一份。先猜这一次要不要印，再看表的下一行。|A printer receives four requests: `B`, `R`, `B`, `G`. Print each label only once. When the second `B` arrives, it is enough to know whether we have printed B. We do not need its count.\n\nA **set** keeps one copy of each distinct value. Use it to remember the printed letters. Predict each decision before revealing the next row.',
+ W(['请求|Request','之前印过的字母|Letters already printed','要印吗？|Print?'],[['B','空集合|Empty set','是|Yes'],['R','B','是|Yes'],['B','B, R','否|No'],['G','B, R','是|Yes']])),
+ S('先查看集合，再添加字母|Check the set before adding',
+ '`set()` 创建空集合。`letter not in printed` 问这个字母是否还没印过。如果确实没印过，就打印它，再用 `add` 把它加入集合。|`set()` creates an empty set. `letter not in printed` asks whether the letter is missing from that set. If so, print it. Then use `add` to put it in the set.',
+ C('printed = set()\nfor letter in "BRBG":\n    if letter not in printed:\n        print(letter)\n        printed.add(letter)','','B\nR\nG'),
+ '如果要统计每种标签收到了几次请求，就需要上一课的字典。用 `{}` 创建空字典，用 `set()` 创建空集合。两者通常都能在平均 O(1) 时间内查到一个值是否存在。|If you need the number of requests per label, use the dictionary from the previous lesson. Remember that `{}` creates an empty dictionary. For both sets and dictionaries, testing membership normally takes O(1) time on average.')
 ],Q('`[3, 1, 3, 3]` 里有几个不同的数？|How many distinct values are in `[3, 1, 3, 3]`?', ['1','2','3'],1,'集合只有 1 和 3。|The set contains only 1 and 3.'),'visits');
 
 L('3.3','只改受影响的计数|Update only the affected counts',[

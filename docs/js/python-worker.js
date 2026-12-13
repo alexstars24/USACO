@@ -54,7 +54,10 @@ def _run_task(source, cases, trace):
                     sys.settrace(None)
             results.append({'out': out.getvalue(), 'err': err.getvalue(), 'steps': steps})
         except BaseException as ex:
-            results.append(_failure(ex))
+            failure = _failure(ex)
+            if trace:
+                failure.update(steps=steps, out=out.getvalue()[-512:])
+            results.append(failure)
         finally:
             sys.stdin = old
     return json.dumps(results, ensure_ascii=True)

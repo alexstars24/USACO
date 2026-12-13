@@ -1,5 +1,5 @@
-import {byLesson,byTask,papers} from '../course/index.js';
-import {fresh} from './common.js';
+import {byLesson,byTask,lessonOf,papers} from '../course/index.js';
+import {alignPages,fresh} from './common.js';
 
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const entries=(obj,valid)=>record(obj)&&Object.values(obj).every(valid);
@@ -8,10 +8,12 @@ const integer=Number.isSafeInteger;
 const optional=(x,keys,fn)=>keys.every(k=>x[k]===undefined||fn(x[k]));
 function draftData(d){
   return record(d)&&optional(d,['code','checked','input','notes'],text)&&
+    optional(d,['issue'],x=>record(x)&&optional(x,['out','error','message'],text)&&optional(x,['line','diff'],integer))&&
+    optional(d,['round'],integer)&&
     optional(d,['hint'],v=>integer(v)&&v>=0&&v<=2)&&optional(d,['lastScore','failure','firstTime','lastTime'],integer)&&
     optional(d,['started','retry','assisted','best','passed'],b=>typeof b==='boolean')&&
     (d.history===undefined||Array.isArray(d.history)&&d.history.every(h=>
-      record(h)&&integer(h.time)&&text(h.code)&&(h.saved===true||integer(h.count))));
+      record(h)&&integer(h.time)&&text(h.code)&&optional(h,['round'],integer)&&(h.saved===true||integer(h.count))));
 }
 function sessionData(e){
   const paper=papers.find(p=>p.id===e?.paper);
@@ -32,6 +34,11 @@ export function restoreBackup(json){
   const route=s.last.match(/^(learn|task)\/([\w.-]+)(?:\/(\d+))?$/);
   const m=byTask(route?.[2]);
   if(!route||!(route[1]==='learn'?byLesson(route[2]):m)||m?.exam&&!s.exams.some(e=>e.start===Number(route[3])&&e.ids.includes(m.id)))throw Error('Unknown route');
+  if(s.course!==undefined&&s.course!==''){
+    const c=text(s.course)&&s.course.match(/^(learn|task)\/([\w.-]+)$/);
+    if(!c||!(c[1]==='learn'?byLesson(c[2]):lessonOf(c[2])))throw Error('Unknown lesson');
+  }
+  alignPages(s);
   const next=fresh();
   for(const key of Object.keys(next))if(Object.hasOwn(s,key))next[key]=s[key];
   return next;

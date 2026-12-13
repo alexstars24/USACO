@@ -1,5 +1,5 @@
-import {$,$$,t,fmt,prose,esc,icon,action,modal,preview,state,save,table,ext,confirmBox} from './common.js';
-import {chapters,lessons,byLesson,byTask,glossary,sourceURL,lessonOf,scoring} from '../course/index.js';
+import {$,$$,t,fmt,prose,esc,icon,action,modal,preview,state,save,table,ext,confirmBox,archiveResults,toast} from './common.js';
+import {chapters,lessons,tasks,byLesson,byTask,glossary,sourceURL,lessonOf,scoring} from '../course/index.js';
 import {workbench} from './studio.js';
 
 export function reference(){
@@ -94,13 +94,25 @@ function explanation(m){
 }
 export function problem(m,exam=null,afterMock=null){
   const linked=lessonOf(m.id), next=linked&&lessons[lessons.indexOf(linked)+1];
-  const path=afterMock?`review/${afterMock.start}`:linked?`learn/${linked.id}`:'practice';
-  const prevLabel=afterMock?'模考复盘|Mock review':linked?'返回课程|Lesson':'练习|Practice';
-  const nextStep=afterMock?forward(path,prevLabel):next?forward('learn/'+next.id,'下一课|Next lesson'):forward('practice','更多练习|More practice');
+  const path=afterMock?`review/${afterMock.start}`:linked?`learn/${linked.id}`:state.course||'practice';
+  const prevLabel=afterMock?'模拟复盘|Mock review':linked?'返回课程|Lesson':state.course?'返回课程|Back to course':'练习|Practice';
+  // The four stopping points in 0.9 offer a single unlabeled transfer problem.
+  const checkpoint=['1.4','2.2','3.2','4.2'].includes(linked?.id);
+  const fresh=(m.mixed||checkpoint)&&tasks.find(other=>{
+    const old=state.archive[other.official];
+    return other.mixed&&other.id!==m.id&&!state.drafts[other.id]?.started&&!old?.used&&!old?.result&&!old?.note;
+  });
+  const nextStep=afterMock?forward(path,prevLabel):next?forward('learn/'+next.id,'下一课|Next lesson'):
+    fresh?forward('task/'+fresh.id,'下一道新题|Next unseen problem'):forward('practice','更多练习|More practice');
+  const alternative=checkpoint&&fresh?`<a class="textlink" href="#task/${fresh.id}">${t('试一道新题|Try an unseen problem')}</a>`:
+    m.mixed&&state.course?`<a class="textlink" href="#${path}">${t(prevLabel)}</a>`:'';
   const article=$('#read');
   article.classList.add('problem','prose');
   const source=m.official||m.subtask;
   const problemLink=source&&!exam?` &nbsp; ${ext(sourceURL(source),'官方原题|Official problem')}`:'';
+  const log=m.official&&!m.exam;
+  const entry=log&&state.archive[m.official];
+  const result=log?`<label class="row judge-result">${t('官方评测结果|USACO practice result')}<select id="official-result">${archiveResults.map((label,i)=>`<option value="${i}" ${entry?.result===i?'selected':''}>${t(label)}</option>`).join('')}</select></label>`:'';
   const groups=scoring[source];
   article.innerHTML=`<h1 class="lesson-title">${fmt(m.title)}</h1>
     ${source?`<div class="credit">USACO · ${fmt(m.season)} · ${m.division}${problemLink}</div>`:''}
@@ -109,14 +121,26 @@ export function problem(m,exam=null,afterMock=null){
     ${groups?`<details class="fold scoring"><summary>${t('原题评分条件|Scoring')}</summary>
       ${table(['原题测试编号|Official inputs','额外条件|Extra condition'],groups)}
       <p>${t('左栏是当年比赛的测试编号。本站使用另一组测试。|These numbers refer to the original contest. Local tests are different.')}</p></details>`:''}
-    ${exam?'':`<details class="fold"><summary>${t('我的思路|My notes')}</summary><textarea id="notes" rows="5" aria-label="${t('我的思路|My notes')}" placeholder="${t('打算怎么做？为什么成立？哪个输入值得测？|How will it work? Why? What input might break it?')}"></textarea></details>
-      <details class="fold"><summary>${t('提示与题解|Hints and solution')}</summary><div class="helps actions">${m.syntax?`<button data-help="syntax">${t('语法|Syntax')}</button>`:''}<button data-help="hint">${t('提示|Hint')}</button><button data-help="explain">${t('解题思路|Explanation')}</button><button data-help="solution">${t('查看代码|Show solution')}</button></div><p>${t('查看思路提示、讲解或代码后，本次练习会标为辅助完成。|Hints, explanations and solutions mark this attempt as assisted.')}</p></details>
+    ${exam?'':`<details class="fold"><summary>${t('我的思路|My notes')}</summary><textarea id="notes" rows="5" aria-label="${t('我的思路|My notes')}" placeholder="${t('打算怎么做？为什么成立？哪个输入值得测？|How will it work? Why? What input might break it?')}"></textarea>${result}</details>
+      <details class="fold"><summary>${t('提示与题解|Hints and solution')}</summary><div class="helps actions">${m.syntax?`<button data-help="syntax">${t('语法|Syntax')}</button>`:''}<button data-help="hint">${t('提示|Hint')}</button><button data-help="explain">${t('解题思路|Explanation')}</button><button data-help="solution">${t('查看代码|Show solution')}</button></div><p>${t('通过前查看提示、思路或参考代码，本次练习会记为辅助完成。|Using a hint, explanation or solution before passing marks this attempt as assisted.')}</p></details>
       <nav class="row foot">${back(path,prevLabel)}<span id="after" hidden>${nextStep}</span></nav>`}`;
-  const bench=workbench({id:m.id,m,exam,afterMock,lang:m.lang});
+  // Preserve notes and help use from problems previously listed as archive links.
+  if(m.mixed&&entry&&!state.drafts[m.id]?.started){
+    state.drafts[m.id]={notes:entry.note||'',assisted:!!entry.used||entry.result===2,retry:!!entry.result};
+  }
+  const bench=workbench({id:m.id,m,exam,afterMock,lang:m.lang,nextSteps:nextStep+alternative});
   if(exam)return bench.dispose;
   const d=bench.draft;
   $('#notes').value=d.notes||'';$('#notes').oninput=e=>{d.notes=e.target.value;save()};
-  const reveal=()=>{if(!d.passed){d.assisted=true;save()}};
+  if(log)$('#official-result').onchange=e=>{
+    const a=state.archive[m.official]??={};
+    const selected=Number(e.target.value);
+    a.result=d.assisted&&selected===1?2:selected;
+    if(selected!==a.result)toast(t('本次用过帮助，已记录为辅助完成。|This attempt used help. Recorded as Assisted.'));
+    e.target.value=String(a.result);save();
+  };
+  const solved=()=>d.passed??afterMock?.drafts[m.id]?.passed;
+  const reveal=()=>{if(!solved()){d.assisted=true;save()}};
   function help(key){
     if(key==='syntax'){
       modal('语法示例|Syntax example',prose(m.syntaxNote)+preview(m.syntax)+`<div class="samples">${m.syntaxInput?pair('输入|Input',m.syntaxInput):''}${pair('输出|Output',m.syntaxOutput)}</div>`);return;
@@ -128,7 +152,7 @@ export function problem(m,exam=null,afterMock=null){
     }else if(key==='explain'){reveal();explanation(m)}
     else{
       const show=()=>{reveal();modal('参考代码|Solution',preview(m.solution)+prose('关掉参考代码，自己重写，再解释每一步。|Close the solution, write it in your own words and explain each step.'))};
-      if(d.passed||d.assisted)show();else confirmBox('查看代码？|Show solution?', '本次练习会记为使用过帮助。编辑器里的代码会保留。|This attempt will be marked assisted. Your editor stays unchanged.', '查看代码|Show solution',show);
+      if(solved()||d.assisted)show();else confirmBox('查看代码？|Show solution?', '本次练习会记为使用过帮助。编辑器里的代码会保留。|This attempt will be marked assisted. Your editor stays unchanged.', '查看代码|Show solution',show);
     }
   }
   action(article,'help',help);

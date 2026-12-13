@@ -3,9 +3,19 @@ export {icon};
 export const $=(selector,root=document)=>root.querySelector(selector);
 export const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
 export const KEY='usaco.bronze.v1';
-export const fresh=()=>({version:1,lang:'en',dark:false,width:48,deck:36,done:{},pages:{},walks:{},quiz:{},drafts:{},exams:[],last:'learn/0.1',active:null,scroll:{},archive:{}});
+export const fresh=()=>({version:1,pageLayout:2,lang:'en',dark:false,width:48,deck:36,done:{},pages:{},walks:{},quiz:{},drafts:{},exams:[],last:'learn/0.1',course:'',active:null,scroll:{},archive:{}});
+// In the original release each quiz followed the last numbered page. Preserve
+// its position when inserting pages, both on site updates and old JSON imports.
+export function alignPages(data){
+  if(!data?.pages||data.pageLayout===2)return data;
+  for(const [id,at,n] of [['0.7',3,1],['0.8',3,2],['0.9',4,1],['1.4',2,1],['10.4',1,1]]){
+    if(data.pages[id]>=at)data.pages[id]+=n;
+  }
+  data.pageLayout=2;
+  return data;
+}
 export function load() {
-  try {return Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'null'));}
+  try {return Object.assign(fresh(),alignPages(JSON.parse(localStorage.getItem(KEY)||'null')));}
   catch{return fresh()}
 }
 export const state=load();
@@ -25,8 +35,9 @@ export const prose=text=>t(text).split('\n\n').map(p=>`<p>${fmt(p)}</p>`).join('
 export const ext=(url,label)=>`<a class="textlink" href="${esc(url)}" rel="noopener noreferrer" target="_blank">${fmt(label)} ${icon('external',14)}</a>`;
 export function draft(id){return state.drafts[id]??={}}
 export const reviewKey=(time,id)=>`review-${time}-${id}`;
+export const archiveResults=['未记录|Not recorded','独立完成|Independent','辅助完成|Assisted','部分通过|Partial'];
 export function record(d,version){
-  (d.history??=[]).push(version);
+  (d.history??=[]).push({...version,round:d.round||0});
   if(d.history.length>24)d.history.shift();
 }
 // Keep a recoverable copy when replacing text, even when it has never been checked.
@@ -37,7 +48,7 @@ export function keepDraft(d){
 }
 export function resetAttempt(d,input){
   keepDraft(d);
-  Object.assign(d,{code:'',input,passed:false,retry:true,assisted:false,checked:undefined,hint:0,lastScore:undefined,firstTime:undefined,lastTime:undefined,failure:undefined,started:true});
+  Object.assign(d,{code:'',input,passed:false,retry:true,round:(d.round||0)+1,assisted:false,checked:undefined,hint:0,lastScore:undefined,firstTime:undefined,lastTime:undefined,failure:undefined,issue:undefined,started:true});
 }
 export function retry(m,exam=null){
   const id=m.id,key=exam?reviewKey(exam.start,id):id;
@@ -50,7 +61,16 @@ export function retry(m,exam=null){
     });
 }
 export function passed(id){const d=draft(id);return !!(d.best)}
-export function status(id){const d=draft(id);if(d.retry&&!d.passed)return '重做中|Retrying';if(d.passed)return d.assisted?'辅助完成|Assisted':d.retry?'独立重做|Re-solved':'独立完成|Independent';return d.started?'练习中|In progress':'未开始|New'}
+export function status(id){
+  const d=state.drafts[id]||{};
+  if(d.retry&&!d.passed)return '重做中|Retrying';
+  if(d.passed){
+    if(d.assisted)return '辅助完成|Assisted';
+    if(d.retry)return '独立重做|Re-solved';
+    return id.startsWith('review-')?'已订正|Reviewed':'独立完成|Independent';
+  }
+  return d.started?'练习中|In progress':'未开始|New';
+}
 export function duration(ms){const sec=Math.ceil(ms/1000);return [Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(n=>String(n).padStart(2,'0')).join(':')}
 export function stamp(ms){return new Date(ms).toLocaleDateString(state.lang==='zh'?'zh-CN':'en-US',{month:'short',day:'numeric'})}
 export function toast(text){const box=$('#toast');box.textContent=text;box.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>box.classList.remove('show'),3300)}
@@ -68,7 +88,10 @@ export function download(name,text,type='text/plain'){
   const blob=new Blob([text],{type:`${type};charset=utf-8`}); const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
-export function table(headers,rows){return `<div class="table-scroll"><table><thead><tr>${headers.map(h=>`<th>${fmt(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(v=>`<td>${fmt(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+export function table(headers,rows){
+  const cell=v=>v?.lesson?`<a href="#learn/${encodeURIComponent(v.lesson)}">${fmt(v.label)}</a>`:fmt(v);
+  return `<div class="table-scroll"><table><thead><tr>${headers.map(h=>`<th>${fmt(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(v=>`<td>${cell(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
 export const route=(...args)=>location.hash=args.map(encodeURIComponent).join('/');
 export function action(root,attr,fn){root.querySelectorAll(`[data-${attr}]`).forEach(el=>el.onclick=()=>fn(el.getAttribute(`data-${attr}`),el))}
 export function preview(code){return `<pre class="source"><code>${esc(code)}</code></pre>`}

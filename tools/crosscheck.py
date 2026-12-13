@@ -12,7 +12,7 @@ import sys
 from collections import Counter
 from contextlib import redirect_stdout
 from functools import cache
-from itertools import combinations, permutations, product
+from itertools import combinations, combinations_with_replacement, permutations, product
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -69,6 +69,86 @@ def batch(key, instances, limit=10):
         block = instances[i:i+limit]
         check(key, str(len(block))+'\n'+'\n'.join(a for a,b in block),
               '\n'.join(str(b) for a,b in block),len(block))
+
+
+def mixed():
+    rng = random.Random(4921)
+    # Search for the record as a subsequence of complete performances.
+    for order in ('abcdefghijklmnopqrstuvwxyz', 'bacdefghijklmnopqrstuvwxyz'):
+        for size in range(1, 6):
+            for seq in product('abc', repeat=size):
+                for times in range(1, size+1):
+                    stream = iter(order * times)
+                    if all(letter in stream for letter in seq):
+                        break
+                check('uddered', order+'\n'+''.join(seq), times)
+
+    for a,b,c in combinations_with_replacement(range(1, 9), 3):
+        values = [a,b,c,a+b,b+c,a+c,a+b+c]
+        rng.shuffle(values)
+        check('abcs', line(values), line((a,b,c)))
+
+    for _ in range(150):
+        n = rng.randint(1, 9)
+        claims = [(rng.choice('GL'),rng.randrange(11)) for i in range(n)]
+        # Check every integer and half-integer, including beyond both extremes.
+        best = min(sum(x>2*p if side=='L' else x<2*p for side,p in claims)
+                   for x in range(-1,22))
+        check('liars', f'{n}\n'+rows(claims), best)
+
+        end = rng.randint(n, 50)
+        days = sorted(rng.sample(range(1,end+1),n))
+        loads = {day:rng.randint(1,6) for day in days}
+        stock = eaten = 0
+        for day in range(1,end+1):
+            stock += loads.get(day,0)
+            if stock:
+                stock -= 1
+                eaten += 1
+        check('hungry', f'{n} {end}\n'+rows(loads.items()), eaten)
+
+        closing, travel = [[rng.randint(1,20) for i in range(n)] for _ in range(2)]
+        qs = [(rng.randint(1,n),rng.randint(1,20)) for i in range(15)]
+        ok = ['YES' if sum(s+t<c for t,c in zip(travel,closing))>=v else 'NO' for v,s in qs]
+        check('productive', f'{n} {len(qs)}\n{line(closing)}\n{line(travel)}\n'+rows(qs),line(ok),len(qs))
+
+    # Generate all small target lists and count changed positions directly.
+    for n in range(1,5):
+        variants = list(product(range(n+1),repeat=n))
+        goals = [next(i for i in range(n+1) if i not in row) for row in variants]
+        for a in variants:
+            cost = [n]*(n+1)
+            for b,i in zip(variants, goals):
+                cost[i] = min(cost[i],sum(x!=y for x,y in zip(a,b)))
+            check('mex', f'{n}\n'+line(a), line(cost), n+1)
+
+    # Enumerate reachable paintings without consulting the target. Each
+    # placement either contributes its entire impression or is left unused.
+    stamps = []
+    for n,k in [(2,1),(2,2),(3,2),(3,3)]:
+        patterns = list(product('.*',repeat=k*k))
+        targets = list(product('.*',repeat=n*n))
+        if n==3:
+            patterns = rng.sample(patterns,min(35,len(patterns)))
+            targets = rng.sample(targets,35)
+        for stamp in patterns:
+            shape = [''.join(stamp[i:i+k]) for i in range(0,k*k,k)]
+            original = '\n'.join(shape)
+            outcomes = {frozenset()}
+            for _ in range(4):
+                for r,c in product(range(n-k+1),repeat=2):
+                    mark = {(r+i)*n+c+j for i,j in product(range(k),repeat=2) if shape[i][j]=='*'}
+                    outcomes |= {s.union(mark) for s in outcomes}
+                shape = list(zip(*shape[::-1]))
+            for target in targets:
+                black = frozenset(i for i,x in enumerate(target) if x=='*')
+                grid = '\n'.join(''.join(target[i:i+n]) for i in range(0,n*n,n))
+                stamps.append((f'\n{n}\n{grid}\n{k}\n{original}', 'YES' if black in outcomes else 'NO'))
+    batch('stamp-grid', stamps, 100)
+    for n in range(3,11):
+        for s in map(''.join,product('GH',repeat=n)):
+            count = sum(s[i:j].count('G') in (1,j-i-1) for i in range(n) for j in range(i+3,n+1))
+            check('lonely', f'{n}\n{s}', count)
 
 
 def bronze():
@@ -179,8 +259,16 @@ def silver():
             check('paired',str(len(freq))+'\n'+rows((num,t) for t,num in freq.items()),match_pairs(a))
         n=rand(2,7)
         dest=[RAND.choice([j for j in range(n) if j!=i]) for i in range(n)]
-        v=[rand(1,15) for i in range(n)]
-        best=max(sum(v[i] for i in range(n) if order[i]<order[dest[i]]) for order in permutations(range(n)))
+        v=[rand(0,15) for i in range(n)]
+        def visits(order):
+            left=set()
+            score=0
+            for i in order:
+                if dest[i] not in left:
+                    left.add(i)
+                    score+=v[i]
+            return score
+        best=max(map(visits,permutations(range(n))))
         check('visits-silver',str(n)+'\n'+rows((u+1,w) for u,w in zip(dest,v)),best)
     lineups=[]
     for n in range(1,8):
@@ -267,5 +355,5 @@ def papers():
 
 if __name__=='__main__':
     with TemporaryDirectory(prefix='usaco-oracles-') as temp:
-        bronze();silver();papers()
+        mixed();bronze();silver();papers()
     print(f'{sum(checked.values())} small-case comparisons across {len(checked)} problems passed.')

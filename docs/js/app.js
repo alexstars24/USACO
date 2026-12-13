@@ -78,7 +78,7 @@ function render(){
   }
   const [type,id,time]=path.split('/');
   const l=type==='learn'&&byLesson(id),m=['task','exam'].includes(type)&&byTask(id);
-  const past=!exam&&m?.exam&&state.exams.find(p=>p.start===Number(time)&&p.ids.includes(id));
+  const past=!exam&&m?.exam?state.exams.find(p=>p.start===Number(time)&&p.ids.includes(id)):null;
   const overview=path==='home';
   if(!exam&&type==='exam'&&state.exams[0]?.ids.includes(id)){
     history.replaceState(null,'',`#review/${state.exams[0].start}`);return render();
@@ -89,7 +89,8 @@ function render(){
   if(!exam&&!overview)state.last=path;
   if(location.hash!=='#'+path)history.replaceState(null,'','#'+path);
   const parent=m&&lessonOf(m.id);
-  const title=overview?t('主页|Home'):l?`${l.id} ${fmt(l.title)}`:parent?`${parent.id} · ${t('本课练习|Exercise')}`:t('模拟复盘|Mock review');
+  if(l||parent)state.course=type+'/'+id;
+  const title=overview?t('主页|Home'):l?`${l.id} ${fmt(l.title)}`:parent?`${parent.id} · ${t('本课练习|Exercise')}`:m.mixed?t('独立练习|Mixed practice'):t('模拟复盘|Mock review');
   document.title=overview?'USACO · Bronze to Gold':t((l||m).title)+' · USACO';
   const wordmark='<span class="brand-mark">US</span><span class="brand-name">ACO</span>';
   $('#mast').innerHTML=`<div class="topbar-left">${exam?`<span class="brand">${wordmark}</span>`:`<button id="menu" class="icon-btn" aria-label="${t('课程目录|Lessons')}" title="${t('课程目录|Lessons')}">${icon('menu')}</button><a href="#home" class="brand" aria-label="${t('USACO 主页|USACO Home')}">${wordmark}</a>`}<span class="topbar-sep">/</span>${exam?examHead(exam):`<div class="topbar-crumb"><strong>${title}</strong></div>`}</div>

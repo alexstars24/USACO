@@ -1,5 +1,6 @@
 import {$,$$,action,confirmBox,download,duration,esc,ext,fmt,modal,preview,prose,retry,save,stamp,state,t} from './common.js';
 import {byLesson,byTask,papers,sourceURL} from '../course/index.js';
+import {failureDetails} from './feedback.js';
 
 const length=4*60*60*1000;
 const paperOf=session=>papers.find(p=>p.id===session.paper);
@@ -87,7 +88,7 @@ function resultRow(e,id,i){
     ${submission?`<p class="fine">${t('首次提交用时|Time to first submission')}: ${duration(d.firstTime-e.start)}</p>`:''}
     ${submission?`<details><summary>${t('最后一次提交|Final submission')}</summary>${preview(d.checked)}<button data-download="${id}" class="textlink">${t('下载|Download')} ${m.lang==='cpp'?'main.cpp':'main.py'}</button></details>`:''}
     ${d.code&&d.code!==d.checked?`<details><summary>${t('未提交的草稿|Unsubmitted draft')}</summary>${preview(d.code)}</details>`:''}
-    ${diff?`<details><summary>${t('第一个失败的测试|First failing test')}</summary><div class="samples"><div class="sample"><span>${t('输入|Input')}</span><pre>${esc(diff[0])}</pre></div><div class="sample"><span>${t('预期输出|Expected')}</span><pre>${esc(diff[1])}</pre></div></div></details>`:''}
+    ${diff?`<details class="first-failure"><summary>${t('第一个失败的测试|First failing test')}</summary>${failureDetails(m,d)}</details>`:''}
     <div class="row">${ext(sourceURL(m.official),'官方练习评测|USACO practice judge')}<input data-mark="${id}" aria-label="${t('官方结果|Official result')}" value="${esc(notes.mark)}" maxlength="60" placeholder="${t('官方结果（选填）|Official result (optional)')}"></div>
     <textarea data-note="${id}" rows="3" aria-label="${t('复盘|Review notes')}" placeholder="${t('最先卡在哪一步？用哪个小例子可以检验？|Where did you first get stuck? What small case would test that step?')}">${esc(notes.note)}</textarea>
     <div class="row"><a class="textlink" href="#task/${id}/${e.start}">${t('回看与订正|Review and edit')} →</a><button class="btn ghost" data-retry="${id}">${t('从头重做|Retry from blank')}</button></div>
