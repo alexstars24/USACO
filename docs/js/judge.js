@@ -1,0 +1,42 @@
+const clean=s=>String(s).replace(/\r/g,'').trim().split('\n').map(line=>line.trim().replace(/[ \t]+/g,' ')).join('\n');
+// Multiple correct answers are checked for their properties, not compared to a sample.
+export function accepts(task,input,expected,out){
+  const text=clean(out);
+  if(task.validator==='arrange'){
+    if(!/^\d+( \d+)*$/.test(text))return false;
+    const n=Number(input),a=text.split(' ').map(Number);
+    return a.length===n&&new Set(a).size===n&&a.every((v,i)=>v>=1&&v<=n&&(!i||Math.abs(v-a[i-1])!==1));
+  }
+  if(task.validator==='colors'){
+    const [n,k]=input.split(' ').map(Number);
+    return text.length===n&&/^[AB]+$/.test(text)&&!text.includes('AA')&&text.split('A').length===k+1;
+  }
+  if(task.validator==='splits'){
+    // An even number of blocks needs one group if already square,
+    // otherwise exactly two suffice: pair corresponding blocks in the halves.
+    // Each pair of rotations has a common two-letter subsequence; the remaining
+    // letters also match. Gather the two subsequences across all pairs in order.
+    const [count,k,...data]=input.trim().split(/\s+/), lines=text.split('\n');
+    if(!['0','1'].includes(k)||data.length!==Number(count)*2)return false;
+    const square=s=>s.length>0&&s.length%2===0&&s.slice(0,s.length/2)===s.slice(s.length/2);
+    let j=0;
+    for(let i=0;i<data.length;i+=2){
+      const s=data[i+1];
+      if(Number(data[i])%2){if(lines[j++]!=='-1')return false;continue}
+      const size=lines[j++];if(!/^[1-3]$/.test(size)||Number(size)>(square(s)?1:2)+Number(k))return false;
+      const ids=lines[j++]?.split(' ');
+      if(ids?.length!==s.length||ids.some(x=>!/^[1-3]$/.test(x)||Number(x)>Number(size)))return false;
+      const groups=Array.from({length:Number(size)},()=>[]);
+      ids.forEach((x,a)=>groups[Number(x)-1].push(s[a]));
+      if(!groups.every(g=>square(g.join(''))))return false;
+    }
+    return j===lines.length;
+  }
+  return text===clean(expected);
+}
+export function judge(task,results){
+  return task.cases.map(([input,expected],i)=>{
+    const result=results[i];
+    return {input,expected,result,ok:!!result&&!result.error&&accepts(task,input,expected,result.out)};
+  });
+}

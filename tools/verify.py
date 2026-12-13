@@ -1,0 +1,154 @@
+"""Exercise the shipped course with Python, C++17 and the same JS validators as the site."""
+from contextlib import redirect_stdout
+from tempfile import TemporaryDirectory
+from functools import cache
+import os
+from pathlib import Path
+import io
+import json
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+
+def node(script, payload=None):
+    return subprocess.run(['node', '--input-type=module', '-e', script], cwd=ROOT,
+                          check=True, text=True, input=payload, stdout=subprocess.PIPE).stdout
+
+course = json.loads(node('import * as c from "./docs/course/index.js";console.log(JSON.stringify(c))'))
+lessons, tasks = course['lessons'], course['tasks']
+by_id = {x['id']: x for x in tasks}
+errors = []
+
+def check(ok, name, info=''):
+    if not ok:
+        errors.append(f'{name}: {str(info)[:200]}')
+
+build = TemporaryDirectory(prefix='usaco-check-')
+
+@cache
+def binary(src):
+    exe = Path(build.name) / str(binary.cache_info().misses)
+    subprocess.run([os.environ.get('CXX','c++'),'-std=c++17','-x','c++','-','-o',exe],
+                   text=True,input=src,timeout=35,check=True)
+    return exe
+
+def run(src, data, lang='py'):
+    if lang=='cpp':
+        return subprocess.run([binary(src)],text=True,input=data+'\n',timeout=5,
+                              capture_output=True,check=True).stdout.strip()
+    output = io.StringIO()
+    old = sys.stdin
+    try:
+        sys.stdin = io.StringIO(data + ('\n' if data and not data.endswith('\n') else ''))
+        with redirect_stdout(output):
+            exec(src, {'__name__': '__main__'})
+    finally:
+        sys.stdin = old
+    return output.getvalue().strip()
+
+def bilingual(label, s):
+    if not isinstance(s,str): return
+    parts = s.split('|')
+    if re.search(r'[\u4e00-\u9fff]', s):
+        check(len(parts)==2 and all(parts) and not re.search(r'[\u4e00-\u9fff]',parts[-1]), label, s)
+    check(len(parts)<=2 and all(p.count('`')%2==0 and re.sub(r'`[^`]*`','',p).count('**')%2==0 for p in parts),label,s)
+
+ids = {l['id'] for l in lessons}
+check(len(ids)==len(lessons),'duplicate lesson')
+check(len(tasks)==len(by_id),'duplicate task')
+check(len(course['stages'])==4 and len(course['chapters'])==21,'course outline')
+for text in course['stages']+[c['name'] for c in course['chapters']]: bilingual('outline',text)
+check({l['ch'] for l in lessons}==set(range(21)),'chapters')
+for i in range(21):
+    numbers=[int(l['id'].split('.')[1]) for l in lessons if l['ch']==i]
+    check(numbers==list(range(1,len(numbers)+1)),'chapter sequence',i)
+
+check([tuple(map(int,l['id'].split('.'))) for l in lessons]==sorted(tuple(map(int,s.split('.'))) for s in ids),'sequence')
+examples=0
+for l in lessons:
+    name = l['id']
+    check(not l['task'] or l['task'] in by_id,name,l['task'])
+    if l['task']:
+        check(l['lang']==by_id[l['task']]['lang'],name,'editor mismatch')
+    check(len(l['pages'])>=2,name,'short lesson')
+    q=l['quiz']
+    check(0<=q['correct']<len(q['options']) and len(q['options'])>=2,name,'quiz')
+    for s in [l['title'], q['ask'], *q['options'], q['explain']]: bilingual(name,s)
+    for page in l['pages']:
+        for key in ('title','body','after'): bilingual(name,page[key])
+        f=page['figure']
+        if not f: continue
+        if f['type']=='code':
+            examples+=1
+            out=run(f['code'], f['input'],l['lang'])
+            check(out==str(f['output']),name,(out,f['output']))
+        else:
+            check(f['type'] in ('walk','table') and len(f['rows'])>=1,name,'bad figure')
+            for row in [f['heading'],*f['rows']]:
+                check(len(row)==len(f['heading']),name,row)
+                for entry in row: bilingual(name,entry)
+for term,definition,example,link in course['glossary']:
+    bilingual(term,term); bilingual(term,definition)
+    check(not link or link in ids,term,link)
+    if example:
+        if int(link.split('.')[0])<11: run(example,'')
+        else: check(any((p.get('figure') or {}).get('code')==example for l in lessons if l['id']==link for p in l['pages']),term,'example source')
+exam_ids=[ident for p in course['papers'] for ident in p['ids']]
+check(len(set(exam_ids))==len(exam_ids),'mock overlap')
+check(set(exam_ids)=={t['id'] for t in tasks if t.get('exam')},'orphan mock')
+check(set(course['scoring'])=={str(by_id[i]['official']) for i in exam_ids}, 'missing scoring conditions')
+for problem, groups in course['scoring'].items():
+    for label, condition in groups:
+        check(label and condition,'empty scoring row',problem)
+        bilingual(problem,condition)
+for division in ('Bronze','Silver'):
+    check(sum(p['division']==division for p in course['papers'])>=2,division,'missing mock')
+for paper in course['papers']:
+    bilingual('paper',paper['name'])
+    check(all(by_id[i]['division']==paper['division'] and by_id[i]['season']==paper['name'] and by_id[i].get('official') for i in paper['ids']),'mock division or season',paper)
+    check(len(set(paper['ids']))==3 and all(by_id[i]['exam'] for i in paper['ids']),'mock',paper)
+check(set(t['id'] for t in tasks if not t.get('exam'))=={l['task'] for l in lessons if l['task']},'unlinked exercises')
+for ident,title,hint,recap,*division in course['library']:
+    bilingual(title,hint);bilingual(title,recap)
+cpids=[t['official'] for t in tasks if t.get('official')]+[p[0] for p in course['library']]
+check(len(set(cpids))==len(cpids),'duplicate official links')
+examples_in_lessons={p['figure']['code'] for l in lessons for p in l['pages'] if (p.get('figure') or {}).get('type')=='code'}
+check(len({task['syntax'] for task in tasks})==len(tasks),'duplicated syntax example')
+answers={}
+for task in tasks:
+    ident=task['id']
+    check(len(task['cases'])>=4 and len(task['hints'])==2,ident,'test/hint count')
+    if task.get('official') or task.get('subtask'):
+        check(task.get('season') and task.get('official',task.get('subtask')) in cpids,ident,'credit')
+    check(task['syntax']!=task['solution'] and task['syntax'] not in examples_in_lessons,ident,'separate syntax example')
+    check(all(isinstance(x,str) for row in task['cases'] for x in row),ident,'input type')
+    for field in ['title','statement','io','sample','scope','explain','season']:
+        bilingual(ident,task.get(field,''))
+    for h in task['hints']: bilingual(ident,h)
+    bilingual(ident,task['syntaxNote'])
+    out=run(task['syntax'],task.get('syntaxInput',''),task['lang'])
+    check(out==task['syntaxOutput'],ident+' syntax',(out,task['syntaxOutput']))
+    answers[ident]=[run(task['solution'],inp,task['lang']) for inp,_ in task['cases']]
+errors.extend(json.loads(node('''
+import {tasks} from './docs/course/index.js';
+import {accepts} from './docs/js/judge.js';
+import {readFileSync} from 'node:fs';
+const out=JSON.parse(readFileSync(0,'utf8')),errors=[];
+for(const t of tasks) t.cases.forEach(([input,want],i)=>{
+ const got=out[t.id][i];
+ if(!accepts(t,input,want,got))errors.push(`${t.id} #${i+1} expected ${want.slice(0,100)} got ${got.slice(0,100)}`);
+ if(!accepts(t,input,want,want)||accepts(t,input,want,'')||accepts(t,input,want,'garbage'))errors.push(`${t.id} #${i+1} validator`);
+});
+for (const [id,data,value,ok] of [
+ ['arrange','4','3 1 4 2',true],['arrange','4','3 1 4 1',false],['arrange','4','1 2 3 4',false],
+ ['colors','5 2','ABBAB',true],['colors','5 2','BAABB',false],
+ ['splits','1 1\\n2\\nCOWOWC','2\\n1 2 2 2 2 1',true],['splits','1 1\\n2\\nCOWOWC','1\\n1 1 1 1 1 1',false],
+ ['splits','1 0\\n2\\nCOWOWC','3\\n1 2 3 2 3 1',false],['splits','1 0\\n2\\nCOWOWC','2\\n1 2 2 2 2 1',true],
+ ['splits','1 1\\n2\\nCOWCOW','3\\n1 2 3 1 2 3',false],['splits','1 1\\n1\\nOWC','-1',true]
+]) if(accepts({validator:id},data,'',value)!==ok)errors.push('validator '+id+': '+value);
+console.log(JSON.stringify(errors));''',json.dumps(answers))))
+print(f'{len(lessons)} lessons; {examples} runnable examples; {len(tasks)} tasks; {sum(map(len,answers.values()))} local cases; {len(cpids)} official problems; {len(course["papers"])} mocks')
+build.cleanup()
+if errors: print(*errors,sep='\n');sys.exit(1)

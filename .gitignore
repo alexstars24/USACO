@@ -1,0 +1,10 @@
+# Local notes and settings
+/AGENTS.md
+/CLAUDE.md
+*.local.md
+.private/
+.env
+.env.*
+.DS_Store
+__pycache__/
+node_modules/

@@ -1,0 +1,75 @@
+import {icon} from './icons.js';
+export {icon};
+export const $=(selector,root=document)=>root.querySelector(selector);
+export const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
+export const KEY='usaco.bronze.v1';
+export const fresh=()=>({version:1,lang:'en',dark:false,width:48,deck:36,done:{},pages:{},walks:{},quiz:{},drafts:{},exams:[],last:'learn/0.1',active:null,scroll:{},archive:{}});
+export function load() {
+  try {return Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'null'));}
+  catch{return fresh()}
+}
+export const state=load();
+let stale=false;
+export function freeze(){stale=true}
+export function save(){
+  if(stale)return;
+  try {localStorage.setItem(KEY,JSON.stringify(state));return true;}
+  catch {toast(t('本机存储空间不足或被关闭，请在进度页导出备份。|Storage unavailable. Export a backup from Progress.'))}
+}
+export const t=text=>{
+  const [zh,en]=String(text??'').split('|');return state.lang==='en' ? en??zh : zh;
+};
+export const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const fmt=text=>esc(t(text)).replace(/`([^`]+)`|\*\*(.+?)\*\*/g,(_,code,bold)=>code?`<code>${code}</code>`:`<strong>${bold}</strong>`).replaceAll('\n','<br>');
+export const prose=text=>t(text).split('\n\n').map(p=>`<p>${fmt(p)}</p>`).join('');
+export const ext=(url,label)=>`<a class="textlink" href="${esc(url)}" rel="noopener noreferrer" target="_blank">${fmt(label)} ${icon('external',14)}</a>`;
+export function draft(id){return state.drafts[id]??={}}
+export const reviewKey=(time,id)=>`review-${time}-${id}`;
+export function record(d,version){
+  (d.history??=[]).push(version);
+  if(d.history.length>24)d.history.shift();
+}
+// Keep a recoverable copy when replacing text, even when it has never been checked.
+export function keepDraft(d){
+  if(d.code?.trim()&&d.history?.at(-1)?.code!==d.code){
+    record(d,{time:Date.now(),code:d.code,saved:true,assisted:!!d.assisted});
+  }
+}
+export function resetAttempt(d,input){
+  keepDraft(d);
+  Object.assign(d,{code:'',input,passed:false,retry:true,assisted:false,checked:undefined,hint:0,lastScore:undefined,firstTime:undefined,lastTime:undefined,failure:undefined,started:true});
+}
+export function retry(m,exam=null){
+  const id=m.id,key=exam?reviewKey(exam.start,id):id;
+  confirmBox('从空白开始？|Retry from blank?',
+    '这次会从空白编辑器开始。点击编辑器顶部的文件名可以找回旧代码。|Start with a blank editor. Click the filename above the editor to find earlier code.',
+    '重做|Retry',()=>{
+      resetAttempt(draft(key),m.cases[0][0]);save();
+      const dest=`#task/${id}${exam?'/'+exam.start:''}`;
+      if(location.hash===dest)window.dispatchEvent(new Event('refresh'));else location.hash=dest;
+    });
+}
+export function passed(id){const d=draft(id);return !!(d.best)}
+export function status(id){const d=draft(id);if(d.retry&&!d.passed)return '重做中|Retrying';if(d.passed)return d.assisted?'辅助完成|Assisted':d.retry?'独立重做|Re-solved':'独立完成|Independent';return d.started?'练习中|In progress':'未开始|New'}
+export function duration(ms){const sec=Math.ceil(ms/1000);return [Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(n=>String(n).padStart(2,'0')).join(':')}
+export function stamp(ms){return new Date(ms).toLocaleDateString(state.lang==='zh'?'zh-CN':'en-US',{month:'short',day:'numeric'})}
+export function toast(text){const box=$('#toast');box.textContent=text;box.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>box.classList.remove('show'),3300)}
+export function modal(title,content,cls='') {
+  const d=$('#dialog');d.className=cls;d.innerHTML=`<div class="row modal-title"><h2>${fmt(title)}</h2><button aria-label="${t('关闭|Close')}" class="plain" data-close>${icon('close',21)}</button></div><div class="modal-body">${content}</div>`;
+  d.setAttribute('aria-label',t(title));if(!d.open)d.showModal(); $('.modal-body',d).scrollTop=0;
+  d.querySelector('[data-close]').onclick=()=>d.close();d.onclick=e=>{if(e.target.closest('a[href^="#"]')||e.target===d&&(e.clientX<d.getBoundingClientRect().left||e.clientX>d.getBoundingClientRect().right||e.clientY<d.getBoundingClientRect().top||e.clientY>d.getBoundingClientRect().bottom))d.close()};
+  return d;
+}
+export function confirmBox(title,body,label,onOk){
+  const d=modal(title,prose(body)+`<div class="actions"><button class="btn ghost" data-no>${t('取消|Cancel')}</button><button class="btn" data-ok>${fmt(label)}</button></div>`,'small');
+  $('[data-no]',d).onclick=()=>d.close();$('[data-ok]',d).onclick=()=>{d.close();onOk()};$('[data-no]',d).focus();
+}
+export function download(name,text,type='text/plain'){
+  const blob=new Blob([text],{type:`${type};charset=utf-8`}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+export function table(headers,rows){return `<div class="table-scroll"><table><thead><tr>${headers.map(h=>`<th>${fmt(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(v=>`<td>${fmt(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+export const route=(...args)=>location.hash=args.map(encodeURIComponent).join('/');
+export function action(root,attr,fn){root.querySelectorAll(`[data-${attr}]`).forEach(el=>el.onclick=()=>fn(el.getAttribute(`data-${attr}`),el))}
+export function preview(code){return `<pre class="source"><code>${esc(code)}</code></pre>`}
+export const safety='正式比赛中请关闭本站，遵守当场规则。|Close this site during a live contest and follow the official rules.';
