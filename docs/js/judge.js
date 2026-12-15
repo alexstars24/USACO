@@ -1,6 +1,7 @@
 const clean=s=>String(s).replace(/\r/g,'').trim().split('\n').map(line=>line.trim().replace(/[ \t]+/g,' ')).join('\n');
 // Multiple correct answers are checked for their properties, not compared to a sample.
 export function accepts(task,input,expected,out){
+  if(task.validator==='sentences')return sentences(input,expected,out);
   const text=clean(out);
   if(task.validator==='arrange'){
     if(!/^\d+( \d+)*$/.test(text))return false;
@@ -33,6 +34,51 @@ export function accepts(task,input,expected,out){
     return j===lines.length;
   }
   return text===clean(expected);
+}
+
+// Moo Language: check each sentence, not the particular wording of the example.
+function sentences(input,expected,out){
+  const tokens=input.trim().split(/\s+/);
+  const lines=out.replace(/\r/g,'').split('\n');
+  const targets=expected.split('\n');
+  let pos=1, row=0;
+  for(let t=0;t<Number(tokens[0]);t++){
+    const n=Number(tokens[pos++]);
+    let commas=Number(tokens[pos++]),periods=Number(tokens[pos++]);
+    const stock=new Map();
+    for(let i=0;i<n;i++){
+      const word=tokens[pos++],kind=tokens[pos++];
+      stock.set(word,{kind,count:(stock.get(word)?.count||0)+1});
+    }
+    if(lines[row++]!==targets[2*t])return false;
+    const count=Number(targets[2*t]);
+    const sentence=lines[row++]??'';
+    if(!count){if(sentence)return false;continue}
+    if(!/^[a-z]+[,.]?( [a-z]+[,.]?)*$/.test(sentence))return false;
+    const words=sentence.match(/[a-z]+|[.,]/g);
+    let k=0,used=0;
+    function take(kind){
+      const entry=stock.get(words[k]);
+      if(!entry?.count||entry.kind!==kind)return false;
+      entry.count--;used++;k++;return true;
+    }
+    function clause(){
+      if(!take('noun'))return false;
+      if(take('intransitive-verb'))return true;
+      if(!take('transitive-verb')||!take('noun'))return false;
+      while(words[k]===','){
+        k++;
+        if(--commas<0||!take('noun'))return false;
+      }
+      return true;
+    }
+    while(k<words.length){
+      if(!clause()||(take('conjunction')&&!clause()))return false;
+      if(words[k++]!=='.'||--periods<0)return false;
+    }
+    if(used!==count)return false;
+  }
+  return lines.slice(row).every(line=>line==='');
 }
 export function judge(task,results){
   return task.cases.map(([input,expected],i)=>{

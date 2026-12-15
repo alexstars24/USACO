@@ -57,26 +57,11 @@ dialog:not(.drawer,.small):has(pre.source){width:min(830px,90vw)}
 .divisions button{font:500 15px var(--sans);padding:13px 0;color:var(--muted);border-bottom:2px solid transparent}
 .divisions [aria-pressed=true]{color:var(--link);border-color:var(--rust)}
 .choices p{font:17px/1.5 var(--serif);margin:17px 0}
-.choices h3,.external>summary{font:500 15px/1.4 var(--sans);margin:0;color:var(--muted)}
-.choices h3{padding-bottom:6px}
-.choices .listitem,.archive-row>.textlink{font:17px/1.4 var(--serif);color:var(--text);padding:8px 10px}
+.mixed-list{padding-top:12px}
+.choices .listitem{font:17px/1.4 var(--serif);color:var(--text);padding:8px 10px}
 .choices .listitem{width:calc(100% + 20px);margin:0 -10px}
-.choices .suggested,.choices .suggested span,.choices .listitem:hover,.archive-row>.textlink:hover{color:var(--link)}
+.choices .suggested,.choices .suggested span,.choices .listitem:hover{color:var(--link)}
 .choices .listitem span{font:14px/1.4 var(--sans)}
-.external{border-top:1px solid var(--line);margin-top:12px}
-.external>summary{padding:15px 0 0}
-.archive-row{border-top:1px solid var(--line);display:flow-root}
-.archive-row>.textlink{float:left;padding-left:0;max-width:70%;min-height:42px;gap:9px}
-.archive-row svg{color:var(--dim);flex:none}
-.external:not([open])>summary span{display:none}
-.external[open]>summary{padding-bottom:7px}
-.choices h3 span,.external>summary span{color:var(--muted);font:14px/1.5 var(--sans)}
-.record>summary{list-style:none;text-align:right;min-height:42px}
-.record>summary span{float:none;color:var(--muted)}
-.record>summary::after{content:"";display:inline-block;height:6px;width:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 5px 3px 14px}
-.record[open]>summary::after{transform:rotate(225deg);margin-bottom:0}
-.record[open]{padding-bottom:14px}.record details{clear:both}
-.record select{margin-top:10px}.record .assisted{display:inline;margin-left:12px;font:14px var(--sans)}
 .judge-result{margin:10px 0 16px;flex-wrap:wrap}.judge-result select{padding:5px 9px}
 .output-panel .previous{color:var(--muted)}.output-panel p.previous{margin:1px 0 9px}
 .check-title:has(#reuse){display:flex;justify-content:space-between;align-items:baseline;gap:3px 12px;flex-wrap:wrap}

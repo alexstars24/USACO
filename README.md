@@ -18,7 +18,7 @@ The 108 lessons are self-paced. If you already know a topic, try its **Exercise*
 ## Choosing a problem
 
 - **Course** on [Home](https://alexstars24.github.io/USACO/#home) lists each exercise with its lesson. Open **Course outline** in the upper left while working to jump to another lesson or exercise. Some exercises are past USACO problems, such as Daisy Chains in [2.2](https://alexstars24.github.io/USACO/#learn/2.2).
-- [Extra problems](https://alexstars24.github.io/USACO/#practice) excludes lesson and mock problems. Choose a title under **Solve here** to open one of eight Bronze problems without a topic label. **Solve on USACO** links directly to 22 more Bronze and 24 Silver problems. Expand the arrow beside a title for hints and a manual result log.
+- [Extra problems](https://alexstars24.github.io/USACO/#practice) lists 30 Bronze and 24 Silver problems outside lessons and mocks. Every title opens a workbook editor. **Start here** suggests a problem without revealing its technique. **Resume** brings unfinished work to the top. **Official problem** opens the original statement and practice judge.
 - [Timed mock contests](https://alexstars24.github.io/USACO/#mock) reserves two complete papers per division. Try one, review your mistakes and save the other for a fresh attempt. The timer starts only after confirmation.
 
 After [1.4](https://alexstars24.github.io/USACO/#learn/1.4), **Try an unseen problem** opens a problem from **Extra problems**. Both routes share the same draft and result. **Back to course** returns to the lesson or exercise you left. The last page of [0.9](https://alexstars24.github.io/USACO/#learn/0.9) links common difficulties to their lessons.
@@ -29,7 +29,7 @@ After [1.4](https://alexstars24.github.io/USACO/#learn/1.4), **Try an unseen pro
 - **Run** beside an example executes it as written. **Try** copies it to the editor. The editor’s **Run** uses the **Input** tab. **Step** traces Python, including the steps leading to an exception.
 - **Check** runs the local tests. A failed test stays visible while you edit. Choose **Use failing input** to try it in **Run** or **Step**. Check again to grade your changes.
 - **Syntax** illustrates the language on different data. **Reference** links unfamiliar terms to their first lessons. Using a hint, explanation or reference solution before passing marks the attempt as assisted. Click the filename to download your source, recover earlier versions or **Start again**. Opening an earlier attempt’s code before passing a retry also counts as help.
-- There are 99 locally checked problems: 79 lesson exercises, 8 mixed problems and 12 mock problems. Of 85 distinct USACO problems, 39 have full local versions and 46 link to the archive with optional hints and review prompts.
+- There are 145 locally checked problems: 79 lesson exercises, 54 extra problems and 12 mock problems. These include 85 distinct USACO problems. All extra problems have bilingual statements, a worked sample, hints, a step-by-step explanation, reference code and a follow-up question.
 - **Timed mock contests** offers two Bronze papers (January 2025 and the 2026 Second Contest) and two Silver papers (December 2024 and the 2026 First Contest). Each has three problems and one continuous four-hour clock. Closing the page does not pause it. **Submit** records the current version locally. Review compares the final submission with any later draft.
 - **Progress and review** stores attempts, notes and mock reviews in the current browser. Use **Export** before changing browsers or clearing site data. **Import** replaces progress after confirmation. There is no account or cloud sync.
 
@@ -39,7 +39,7 @@ This is an independent educational project. The course draws on the [USACO Guide
 
 Use the original statement for exact requirements and the official practice judge to check your program on the full test data. The workbook uses standard input and output throughout; lesson 12.7 covers older file-based problems. Local test counts and timing do not predict an official score or promotion. Before competing, check the [current rules](https://usaco.org/index.php?page=instructions) and [schedule](https://usaco.org/). Close this workbook and other study aids during live contests.
 
-For a past problem in lessons or under **Solve here**, record the result manually under **My notes** → **USACO practice result**. Find it in **Progress and review** → **USACO practice log**. Mock results have their own review page. The workbook does not submit to USACO or retrieve scores.
+For a past problem in lessons or **Extra problems**, record the result manually under **My notes** → **USACO practice result**. Find it in **Progress and review** → **USACO practice log**. Mock results have their own review page. The workbook does not submit to USACO or retrieve scores.
 
 ## Running and testing
 

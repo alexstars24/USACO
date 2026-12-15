@@ -1,5 +1,5 @@
 import {$,$$,t,fmt,prose,esc,icon,action,modal,preview,state,save,table,ext,confirmBox,archiveResults,toast} from './common.js';
-import {chapters,lessons,tasks,byLesson,byTask,glossary,sourceURL,lessonOf,scoring} from '../course/index.js';
+import {chapters,lessons,extraProblems,byLesson,byTask,glossary,sourceURL,lessonOf,scoring} from '../course/index.js';
 import {workbench} from './studio.js';
 
 export function reference(){
@@ -98,9 +98,9 @@ export function problem(m,exam=null,afterMock=null){
   const prevLabel=afterMock?'模拟复盘|Mock review':linked?'返回课程|Lesson':state.course?'返回课程|Back to course':'课外真题|Extra problems';
   // The four stopping points in 0.9 offer a single unlabeled transfer problem.
   const checkpoint=['1.4','2.2','3.2','4.2'].includes(linked?.id);
-  const fresh=(m.mixed||checkpoint)&&tasks.find(other=>{
+  const fresh=(m.mixed||checkpoint)&&extraProblems(m.division).find(other=>{
     const old=state.archive[other.official];
-    return other.mixed&&other.id!==m.id&&!state.drafts[other.id]?.started&&!old?.used&&!old?.result&&!old?.note;
+    return other.id!==m.id&&!state.drafts[other.id]?.started&&!old?.used&&!old?.result&&!old?.note;
   });
   const nextStep=afterMock?'':next?forward('learn/'+next.id,'下一课|Next lesson'):
     fresh?forward('task/'+fresh.id,'下一道新题|Next unseen problem'):path!=='practice'?forward('practice','更多真题|More problems'):'';
@@ -119,13 +119,14 @@ export function problem(m,exam=null,afterMock=null){
     <div class="samples">${pair('样例输入|Sample input',m.cases[0][0])}${pair(m.validator?'一种合法输出|One valid output':'样例输出|Sample output',m.cases[0][1])}</div>${m.sample?prose(m.sample):''}
     ${groups?`<details class="fold scoring"><summary>${t('原题评分条件|Scoring')}</summary>
       ${table(['原题测试编号|Official inputs','额外条件|Extra condition'],groups)}
+      ${m.scoringNote?prose(m.scoringNote):''}
       <p>${t('左栏是当年比赛的测试编号。本站使用另一组测试。|These numbers refer to the original contest. Local tests are different.')}</p></details>`:''}
     ${exam?'':`<details class="fold"><summary>${t('我的思路|My notes')}</summary><textarea id="notes" rows="5" aria-label="${t('我的思路|My notes')}" placeholder="${t('打算怎么做？为什么成立？哪个输入值得测？|How will it work? Why? What input might break it?')}"></textarea>${result}</details>
       <details class="fold"><summary>${t('提示与题解|Hints and solution')}</summary><div class="helps actions">${m.syntax?`<button data-help="syntax">${t('语法|Syntax')}</button>`:''}<button data-help="hint">${t('提示|Hint')}</button><button data-help="explain">${t('解题思路|Explanation')}</button><button data-help="solution">${t('查看代码|Show solution')}</button></div><p>${t('通过前查看提示、思路或参考代码，本次会记为辅助完成。|Before you pass, all but Syntax count as help.')}</p></details>
       <nav class="row foot">${back(path,prevLabel)}</nav>`}`;
   // Preserve notes and help use from problems previously listed as archive links.
   if(m.mixed&&entry&&!state.drafts[m.id]?.started){
-    state.drafts[m.id]={notes:entry.note||'',assisted:!!entry.used||entry.result===2,retry:!!entry.result};
+    state.drafts[m.id]={notes:entry.note||'',assisted:!!entry.used||entry.result===2,retry:entry.result===3};
   }
   const bench=workbench({id:m.id,m,exam,afterMock,lang:m.lang,nextSteps:nextStep+alternative});
   if(exam)return bench.dispose;

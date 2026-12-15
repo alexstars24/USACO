@@ -18,7 +18,7 @@ export function divisionPicker(title,content,bind,initial){
     for(const b of $$('[data-division]',d))b.setAttribute('aria-pressed',b.dataset.division===division);
     $('.choices',d).innerHTML=content(division);
     $('.modal-body',d).scrollTop=0;
-    bind(d,division);
+    bind?.(d,division);
   }
   action(d,'division',show);
   show(initial||(silver?'Silver':'Bronze'));

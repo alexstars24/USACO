@@ -24,4 +24,19 @@ import {december} from './silver-dec24.js';
 import {first} from './silver-first26.js';
 import './cases.js';
 import './reflection.js';
+import './extra-bronze.js';
+import './extra-silver.js';
 export const papers = [...bronzePapers,december,first];
+
+// Start with short statements. Interleave older and newer material without
+// disclosing the technique. The picker and "Next unseen problem" use this order.
+import {tasks} from './model.js';
+const sequence=[
+  1083,1059,1228,1299,1277,1107,1301,1108,1084,1397,
+  1276,1085,1131,1203,1371,1204,1492,1347,1275,1491,
+  1515,1300,1443,1541,1587,1155,1445,1323,1588,1324
+];
+export const extraProblems=division=>{
+  const pool=tasks.filter(m=>m.mixed&&m.division===division);
+  return division==='Bronze'?pool.sort((a,b)=>sequence.indexOf(a.official)-sequence.indexOf(b.official)):pool;
+};

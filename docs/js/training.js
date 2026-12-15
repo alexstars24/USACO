@@ -1,5 +1,5 @@
 import {$,$$,t,fmt,prose,esc,icon,action,retry,modal,ext,state,save,status,download,confirmBox,stamp,reviewKey,archiveResults as results} from './common.js';
-import {chapters,lessons,tasks,byLesson,byTask,sourceURL,stages,library,papers} from '../course/index.js';
+import {chapters,lessons,tasks,extraProblems,byLesson,byTask,sourceURL,stages,papers} from '../course/index.js';
 import {divisionPicker} from './contest.js';
 import {restoreBackup} from './backup.js';
 const item=(link,label,side='',cls='')=>`<a class="listitem ${cls}" href="#${link}">${label}${side?`<span>${side}</span>`:''}</a>`;
@@ -9,7 +9,8 @@ function lessonItem(id){
 }
 function taskItem(m){
   const d=state.drafts[m.id],old=m.official&&state.archive[m.official];
-  const label=d?.started?status(m.id):old?.result?results[old.result]:old?.used||old?.note?'练习中|In progress':'';
+  const recorded=old?.result&&!d?.retry;
+  const label=recorded?results[old.result]:d?.started?status(m.id):old?.used||old?.note?'练习中|In progress':'';
   return item('task/'+m.id,fmt(m.title),fmt(label));
 }
 function curriculum(){
@@ -31,66 +32,31 @@ function curriculum(){
   }).join('');
 }
 const paperTitle=e=>{const p=papers.find(p=>p.id===e.paper);return p.division+' · '+t(p.name)};
-function externalEntry([id,title,hint,review]){
-  const a=state.archive[id]||{};
-  return `<div class="archive-row" data-entry="${id}">
-    ${ext(sourceURL(id),title)}
-    <details class="record"><summary aria-label="${esc(title)} · ${t('提示与记录|Hints & results')}"><span>${a.result?fmt(results[a.result]):''}</span></summary>
-    <details data-hint="${id}"><summary>${t('提示|Hint')}</summary>${prose(hint)}</details>
-    <details><summary>${t('复盘|Review')}</summary>${prose(review)}
-    <textarea rows="3" data-external-note="${id}" aria-label="${t('笔记|Notes')}">${esc(a.note)}</textarea></details>
-    <select data-official="${id}" aria-label="${esc(title)}">${results.map((s,i)=>`<option value="${i}" ${a.result===i?'selected':''}>${t(s)}</option>`).join('')}</select>
-    <p class="assisted" ${a.used?'':'hidden'}>${t('本次已看提示。|Hint used on this attempt.')} <button data-fresh="${id}" class="textlink">${t('重新尝试|Try again')}</button></p>
-    </details></div>`;
-}
 function practice(){
   divisionPicker('课外真题|Extra problems',division=>{
-    const local=tasks.filter(m=>m.division===division&&m.mixed);
-    const more=library.filter(row=>(row[4]||'Bronze')===division);
-    const pending=local.filter(m=>{
+    const pool=extraProblems(division);
+    const pending=pool.filter(m=>{
       const d=state.drafts[m.id],a=state.archive[m.official];
-      return d?.started?!d.passed:a?.result!==1&&a?.result!==2;
+      return !d?.passed&&(d?.retry||![1,2].includes(a?.result));
     });
-    const next=pending.find(m=>state.last==='task/'+m.id)||pending.find(m=>state.drafts[m.id]?.started)||pending[0];
-    const list=local.map(m=>{
-      if(m!==next)return taskItem(m);
-      const old=state.archive[m.official];
-      const started=state.drafts[m.id]?.started||old?.used||old?.result||old?.note;
-      return item('task/'+m.id,fmt(m.title),started?t('继续 →|Resume →'):t('从这里开始 →|Start here →'),'suggested');
-    }).join('');
-    const log=t('提示与记录|Hints & results');
-    const archive=`<div class="archive">${more.map(externalEntry).join('')}</div>`;
-    const label=t('在 USACO 官网做题|Solve on USACO');
-    return `<p>${t('课内也有真题。这里的题与课内练习、模拟卷都不重复。|These past problems are different from the ones in lessons and mocks.')}</p>`+
-      (local.length?`<h3>${t('在本站做题|Solve here')}</h3><div class="mixed-list">${list}</div>
-      <details class="external" ${next?'':'open'}><summary>${label} (${more.length})<span>${log}</span></summary>${archive}</details>`:`<h3 class="row">${label}<span>${log}</span></h3>${archive}`);
-  },wirePractice);
-}
-function wirePractice(dlg){
-  for(const row of $$('[data-entry]',dlg)){
-    const id=row.dataset.entry,select=$('select',row),a=state.archive[id]||{};
-    const persist=()=>{state.archive[id]=a;save()};
-    const update=()=>{
-      if(a.used&&a.result===1)a.result=2;
-      select.value=String(a.result||0);
-      $('summary span',row).textContent=a.result?t(results[a.result]):'';
-      $('.assisted',row).hidden=!a.used;persist();
+    const started=m=>{
+      const d=state.drafts[m.id],a=state.archive[m.official];
+      return d?.started||a?.used||a?.result||a?.note;
     };
-    select.onchange=()=>{a.result=Number(select.value);update()};
-    $('[data-hint]',row).ontoggle=e=>{if(e.target.open&&!a.used&&a.result!==1){a.used=true;update()}};
-    $('[data-fresh]',row).onclick=()=>{
-      for(const detail of $$('details',row))detail.open=false;
-      a.used=false;a.result=0;update();
-    };
-    $('textarea',row).oninput=e=>{a.note=e.target.value;persist()};
-  }
+    const next=pending.find(m=>state.last==='task/'+m.id)||pending.find(started)||pending[0];
+    // Keep a single entry per problem, with unfinished work in reach on open.
+    const rows=pool.filter(m=>m!==next).map(taskItem).join('');
+    const prompt=next?item('task/'+next.id,fmt(next.title),
+      started(next)?t('继续 →|Resume →'):t('从这里开始 →|Start here →'),'suggested'):'';
+    return `<div class="mixed-list">${prompt}${rows}</div>`;
+  });
 }
 function progress(){
   const list=tasks.filter(m=>!m.exam&&state.drafts[m.id]?.started);
   const solved=list.filter(m=>state.drafts[m.id].best).length;
   const count=lessons.filter(l=>state.done[l.id]).length;
   const onSite=tasks.filter(m=>m.official&&!m.exam).map(m=>[m.official,m.title]);
-  const official=[...onSite,...library].filter(([id])=>state.archive[id]?.result);
+  const official=onSite.filter(([id])=>state.archive[id]?.result);
   return `<p>${t(`答对了 ${count} / ${lessons.length} 课的自测，${solved} 道练习通过了本地检查。|${count} of ${lessons.length} lesson checks correct. ${solved} problems passed local tests.`)}</p>
     ${state.exams.length?`<h3>${t('模拟复盘|Mock reviews')}</h3>${state.exams.map(e=>item('review/'+e.start,fmt(paperTitle(e)),stamp(e.start))).join('')}`:''}
     ${list.length||state.exams.length?item('retry',t('选一道题从头重做|Retry a problem from blank'),'→'):''}

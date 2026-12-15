@@ -124,7 +124,11 @@ for paper in course['papers']:
 check(set(by_id)==exercises|mixed_ids|set(exam_ids) and not exercises.intersection(exam_ids),'unlinked exercises')
 for ident,title,hint,recap,*division in course['library']:
     bilingual(title,hint);bilingual(title,recap)
-cpids=[t['official'] for t in tasks if t.get('official')]+[p[0] for p in course['library']]
+cpids=[t['official'] for t in tasks if t.get('official')]
+extra_numbers={t.get('official') for t in tasks if t.get('mixed')}
+check({row[0] for row in course['library']}<=extra_numbers,'missing practice workspace')
+for division, expected in (('Bronze',30),('Silver',24)):
+    check(sum(t['division']==division and bool(t.get('mixed')) for t in tasks)==expected,division,'extra problem count')
 check(len(set(cpids))==len(cpids),'duplicate official links')
 examples_in_lessons={p['figure']['code'] for l in lessons for p in l['pages'] if (p.get('figure') or {}).get('type')=='code'}
 check(len({task['syntax'] for task in tasks})==len(tasks),'duplicated syntax example')
@@ -145,7 +149,7 @@ for task in tasks:
     if task.get('mixed'):
         check(all(task.get(field) for field in ('official','sample')),ident,'missing mixed practice material')
         check(all(len(part.split('\n\n'))>=3 for part in task['explain'].split('|')),ident,'short explanation')
-    for field in ['title','statement','io','sample','scope','explain','season']:
+    for field in ['title','statement','io','sample','scope','explain','season','scoringNote']:
         bilingual(ident,task.get(field,''))
     for h in task['hints']: bilingual(ident,h)
     bilingual(ident,task['syntaxNote'])
@@ -153,7 +157,7 @@ for task in tasks:
     check(out==task['syntaxOutput'],ident+' syntax',(out,task['syntaxOutput']))
     answers[ident]=[run(task['solution'],inp,task['lang']) for inp,_ in task['cases']]
 errors.extend(json.loads(node('''
-import {tasks} from './docs/course/index.js';
+import {tasks,byTask} from './docs/course/index.js';
 import {accepts} from './docs/js/judge.js';
 import {readFileSync} from 'node:fs';
 const out=JSON.parse(readFileSync(0,'utf8')),errors=[];
@@ -169,6 +173,13 @@ for (const [id,data,value,ok] of [
  ['splits','1 0\\n2\\nCOWOWC','3\\n1 2 3 2 3 1',false],['splits','1 0\\n2\\nCOWOWC','2\\n1 2 2 2 2 1',true],
  ['splits','1 1\\n2\\nCOWCOW','3\\n1 2 3 1 2 3',false],['splits','1 1\\n1\\nOWC','-1',true]
 ]) if(accepts({validator:id},data,'',value)!==ok)errors.push('validator '+id+': '+value);
+const moo=byTask('extra-1324');
+const [bank,example]=moo.cases[0];
+for(const [output,valid] of [
+ ['4\\nhay eat cows, corn.',true],['4\\ncows eat hay, hay.',false],
+ ['4\\ncows eat hay corn.',false],['3\\ncows eat hay.',false],
+ ['4\\ncows eat hay, corn',false],['4\\ncows eat hay, corn. ',false],
+]) if(accepts(moo,bank,example,output)!==valid)errors.push('Moo grammar: '+output);
 console.log(JSON.stringify(errors));''',json.dumps(answers))))
 print(f'{len(lessons)} lessons; {examples} runnable examples; {len(tasks)} tasks; {sum(map(len,answers.values()))} local cases; {len(cpids)} official problems; {len(course["papers"])} mocks')
 build.cleanup()

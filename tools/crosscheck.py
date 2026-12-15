@@ -353,7 +353,104 @@ def papers():
         check('belts','2 4\n'+rows(steps),line(answers),4)
 
 
+
+def extra():
+    # Enumerate completions rather than relying on the parity derivation.
+    for n in range(1,8):
+        for pattern in product('BEF',repeat=n):
+            scores=set()
+            for choices in product('BE',repeat=pattern.count('F')):
+                choice=iter(choices)
+                text=[next(choice) if c=='F' else c for c in pattern]
+                scores.add(sum(a==b for a,b in zip(text,text[1:])))
+            check('extra-1323',f'{n}\n{"".join(pattern)}',line([len(scores),*sorted(scores)]))
+    instances=[]
+    for x in range(1,3001):
+        v,steps=x,0
+        while v:
+            if set(str(v))<=set('01'):
+                v-=1
+            else:
+                v=int(''.join(str(int(c)%2) for c in str(v)))
+            steps+=1
+        instances.append((str(x),steps))
+    batch('extra-1588',instances,500)
+    # Compare direct and stepwise decimal rounding at every small boundary.
+    count=0
+    instances=[]
+    for x in range(2,5001):
+        power=1
+        staged=x
+        while power<x:
+            power*=10
+            staged=(staged+power//2)//power*power
+        count+=staged!=(x+power//2)//power*power
+        instances.append((str(x),count))
+    batch('extra-1443',instances,500)
+    rng=random.Random(6189)
+    for _ in range(120):
+        n=rng.randint(2,7)
+        s='GH'+''.join(rng.choices('GH',k=n-2))
+        s=''.join(rng.sample(s,n))
+        end=[rng.randrange(i,n) for i in range(n)]
+        def legal(i,j):
+            return i<=j<=end[i] or all(i<=k<=end[i] for k in range(n) if s[k]==s[i])
+        pairs=sum(legal(i,j) and legal(j,i) for i,j in combinations(range(n),2) if s[i]!=s[j])
+        if pairs:
+            check('extra-1275',f'{n}\n{s}\n'+line(x+1 for x in end),pairs)
+        cells=rng.sample(list(product(range(5),repeat=2)),n)
+        totals=[]
+        for k in range(1,n+1):
+            seen=set(cells[:k])
+            totals.append(sum(sum((x+dx,y+dy) in seen for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)))==3 for x,y in seen))
+        check('extra-1108',str(n)+'\n'+rows(cells),line(totals),n)
+        cows=rng.choices(range(1,6),k=n)
+        stalls=rng.choices(range(1,6),k=n)
+        ways=sum(all(a<=b for a,b in zip(cows,p)) for p in permutations(stalls))
+        check('extra-1085',f'{n}\n{line(cows)}\n{line(stalls)}',ways)
+        k=rng.randint(1,n)
+        grid=[[0]*n for i in range(n)]
+        updates=[]
+        best=[]
+        for t in range(6):
+            i,j=rng.randrange(n),rng.randrange(n)
+            grid[i][j]+=rng.randint(1,9)
+            updates.append((i+1,j+1,grid[i][j]))
+            best.append(max(sum(sum(row[y:y+k]) for row in grid[x:x+k])
+                            for x,y in product(range(n+1-k),repeat=2)))
+        check('extra-1541',f'{n} {k}\n6\n'+rows(updates),line(best),6)
+    circular=[]
+    bakery=[]
+    for _ in range(150):
+        n=rng.randint(1,8)
+        m=rng.randint(1,12)
+        a=rng.choices(range(25),k=n)
+        circular.append((f'{n} {m}\n{line(a)}',min(sum(min((x-r)%m,(r-x)%m) for x in a) for r in range(m))))
+        c,u=rng.randint(1,9),rng.randint(1,9)
+        orders=[(a,b,a+b+rng.randint(0,50)) for a,b in rng.choices(list(product(range(1,7),repeat=2)),k=n)]
+        best=min(c+u-x-y for x in range(1,c+1) for y in range(1,u+1)
+                 if all(a*x+b*y<=z for a,b,z in orders))
+        bakery.append((f'{n} {c} {u}\n'+rows(orders),best))
+    batch('extra-1471',circular)
+    batch('extra-1302',bakery)
+    for n in range(1,8):
+        for _ in range(8):
+            points=list(zip(range(n),rng.sample(range(n),n)))
+            sets={frozenset()}
+            for l,r in combinations_with_replacement(range(n),2):
+                for b,t in combinations_with_replacement(range(n),2):
+                    sets.add(frozenset((x,y) for x,y in points if l<=x<=r and b<=y<=t))
+            check('extra-1063',str(n)+'\n'+rows(points),len(sets))
+            patience=rng.choices(range(n+1),k=n)
+            def queue_size(order):
+                size=0
+                for w in order:
+                    if size<=w: size+=1
+                return size
+            check('extra-835',str(n)+'\n'+line(patience),min(map(queue_size,permutations(patience))))
+
+
 if __name__=='__main__':
     with TemporaryDirectory(prefix='usaco-oracles-') as temp:
-        mixed();bronze();silver();papers()
+        mixed();bronze();silver();papers();extra()
     print(f'{sum(checked.values())} small-case comparisons across {len(checked)} problems passed.')

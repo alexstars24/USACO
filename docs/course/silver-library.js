@@ -50,7 +50,7 @@ term('20.2','字典序|Lexicographic order','在第一处不同的值比较。�
 // Unseen practice, independent of the four mock papers. No technique labels in the list.
 const more=[
  [572,'Breed Counting','若只问一个品种，能否在看到每头牛时记录一个累计数量？|For a single breed, could you record a running count as each cow goes by?', '为什么查询从第 1 头开始时无需单独处理？|Why can a query starting at cow 1 use the same formula?'],
- [835,'Lemonade Line','若最愿意等待的牛排在后面，交换相邻两头会怎样？|What if the more patient cow is farther back? Consider swapping two neighbors.', '解释一下为什么按耐心从大到小试不会丢掉更长的队伍。|Explain why trying the most patient cows first does not lose a longer line.'],
+ [835,'Lemonade Line','两头牛的耐心是 0 和 1。谁先来会让队伍更短？|For patience values zero and one, which arrival order makes a shorter line?', '为什么先让最有耐心的牛入队可以使队伍最短？|Why can putting the most patient cows first minimize the line?'],
  [666,'Counting Haybales','按坐标排序。第一项不小于左端点的位置和第一项大于右端点的位置分别在哪？|Sort the coordinates. Where does the interval start and where is the first item beyond it?', '用端点刚好有草捆和区间完全为空的例子检查边界。|Test endpoints containing a bale and an interval containing none.'],
  [944,'Fence Planning','必须圈住的牛是怎样的一组？找出这一组在两个方向的极值。|Which cows must be enclosed together? Track both coordinate extremes for one such group.', '连通块内所有点在一条直线上时，你的公式仍然成立吗？|Does the formula handle a component lying on a straight line?'],
  [691,'Hoof, Paper, Scissors','固定换手势的位置，那么左右两段的最佳选择互相影响吗？|Fix where the gesture changes. Do the best choices for the two pieces depend on each other?', '不换手势也可行，你的枚举包含这种情况吗？|Does your enumeration include never switching?'],
