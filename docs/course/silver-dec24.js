@@ -1,7 +1,7 @@
 // Reserved for a complete mock. Only the paper name is listed before a sitting.
 import {X,D} from './cpp-model.js';
 const r=String.raw;
-const season='2024 年 12 月|December 2024';
+const season='2024–25 赛季 · 第 1 场|2024–25 season · Contest 1';
 export const december={id:'dec24-silver',name:season,division:'Silver',ids:['cake','forest','belts']};
 
 D('cake','Cake Game','一排偶数个蛋糕。Bessie、Elsie 交替行动，Bessie 先手。Bessie 每次把两个相邻蛋糕合成一个，大小等于二者之和。Elsie 每次拿走最左或最右的一个蛋糕，归自己所有。\n\n一旦只剩一个蛋糕，Bessie 立刻拿走它，游戏结束。双方都想让自己拿到的总量最大，且都采用最优策略。求二人的最终总量。|There is an even number of cakes in a row. Bessie and Elsie alternate, Bessie first. On her turn Bessie merges two adjacent cakes into one with their combined size. On her turn Elsie takes and keeps the leftmost or rightmost cake.\n\nAs soon as only one cake remains, Bessie takes it and the game ends. Both players maximize their own total and play optimally. Find both final amounts.',

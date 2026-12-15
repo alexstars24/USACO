@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-15 (Codex): Restored the in-course outline, added a separate Playground for small experiments and labeled mock papers consistently by season and contest number.
 - 2026-12-15 (Codex): Separated extra problems from lessons and timed papers, removed duplicate navigation and added worked steps to Bronze lessons while preserving saved positions.
 - 2026-12-13 (Codex): Added eight unlabeled Bronze problems, sample explanations and follow-up questions; kept failing tests available for debugging and corrected mock scoring groups.
 - 2026-12-12 (Codex): Built and tested the bilingual Bronze-to-Gold workbook, with Python and C++ editors, independent practice, four timed papers and local review.

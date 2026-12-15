@@ -1,8 +1,8 @@
 // Complete Bronze papers. These restatements, worked examples and tests are independent of the official judge.
 import {P} from './model.js';
 
-const jan25='2025 年 1 月|January 2025';
-const second26='2026 年第二场|2026 Second Contest';
+const jan25='2024–25 赛季 · 第 2 场|2024–25 season · Contest 2';
+const second26='2025–26 赛季 · 第 2 场|2025–26 season · Contest 2';
 export const papers=[
   {id:'jan25',division:'Bronze',name:jan25,ids:['stars','moos','checkups']},
   {id:'second26',division:'Bronze',name:second26,ids:['typing','hunt','milk']}

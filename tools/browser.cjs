@@ -65,8 +65,11 @@ async function smoke(p){
   assert.equal(await p.locator('#app [href="#practice"]').count(),1);
   assert.equal(await p.locator('#mast [href="#home"],#menu,#practice').count(),0);
   assert.deepEqual(await p.locator('[data-paper]').evaluateAll(rows=>rows.map(r=>r.dataset.paper)),['jan25','second26']);
+  const labels=()=>p.locator('[data-paper]').evaluateAll(rows=>rows.map(r=>r.firstChild.textContent));
+  assert.deepEqual(await labels(),['2024–25 season · Contest 2','2025–26 season · Contest 2']);
   await p.click('[data-division=Silver]');
   assert.deepEqual(await p.locator('[data-paper]').evaluateAll(rows=>rows.map(r=>r.dataset.paper)),['dec24-silver','first26-silver']);
+  assert.deepEqual(await labels(),['2024–25 season · Contest 1','2025–26 season · Contest 1']);
   await p.click('[data-paper=first26-silver]');await p.click('[data-no]');
   await p.waitForSelector('[data-paper=first26-silver]');
   assert.equal(await p.locator('#time').count(),0);

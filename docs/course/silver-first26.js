@@ -1,6 +1,6 @@
 import {X,D} from './cpp-model.js';
 const r=String.raw;
-const season='2026 年第一场|2026 First Contest';
+const season='2025–26 赛季 · 第 1 场|2025–26 season · Contest 1';
 export const first={id:'first26-silver',name:season,division:'Silver',ids:['line-queries','reactor','window-sum']};
 
 D('line-queries','Lineup Queries','奶牛和位置都从 0 开始编号。时刻 0 只有牛 0 在排队。每个整数时刻 t ≥ 1，队首的牛先离开位置 0，再插入位置 ⌊t/2⌋。原来位置 1 至 ⌊t/2⌋ 的牛各往前挪一格，其余牛不动。接着牛 t 排到队尾，占据位置 t。⌊x⌋ 表示不大于 x 的最大整数。\n\n回答两类询问。`1 c t`：时刻 t 操作完成后，牛 c 在哪个位置？`2 p t`：此时位置 p 上是哪头牛？|Both cows and positions are numbered from 0. At time 0, only cow 0 is in line. At each integer time t ≥ 1, remove the front cow and reinsert her at position ⌊t/2⌋. Cows previously at positions 1 through ⌊t/2⌋ move one step toward the front. Other cows stay put. Then cow t joins the end at position t. The notation ⌊x⌋ means the greatest integer at most x.\n\nAnswer queries after the step at time t. `1 c t` asks for the position of cow c. `2 p t` asks which cow is at position p.',

@@ -21,11 +21,13 @@ int main() {
 ${'    '}
     return 0;
 }`;
-// Every lesson, practice and mock has its own editor and custom input.
-export function workbench({id,m,exam,afterMock,lang='py',nextSteps=''}){
+// Keep one return position and undo stack in memory during a Playground visit.
+let suspended;
+export function workbench({id,m,exam,afterMock,lang='py',nextSteps='',playground=false}){
   const cpp=lang==='cpp', file=cpp?'main.cpp':'main.py', language=cpp?'C++17':'Python 3';
   const loading=()=>t(cpp?'正在加载 C++ 编译器…|Loading the C++ compiler…':'正在加载 Python…|Loading Python…');
-  const d=exam?(exam.drafts[id]??={}):draft(afterMock?reviewKey(afterMock.start,id):id);
+  const key=playground?'playground-'+lang:afterMock?reviewKey(afterMock.start,id):id;
+  const d=exam?(exam.drafts[id]??={}):draft(key);
   const sample=m?m.cases[0][0]:'', submitted=afterMock?.drafts[id];
   if(afterMock&&!d.started){
     d.code=submitted?.checked??submitted?.code??'';d.input=submitted?.input??sample;
@@ -102,6 +104,15 @@ export function workbench({id,m,exam,afterMock,lang='py',nextSteps=''}){
     focusLine=cm.addLineClass(cm.getCursor().line,'background','current-line');
   }
   cm.on('cursorActivity',highlight);highlight();
+  if(playground)cm.focus();
+  else{
+    if(suspended?.draft===d&&suspended.code===d.code&&suspended.round===d.round){
+      cm.setHistory(suspended.history);
+      cm.setSelections(suspended.selections);
+      cm.scrollTo(suspended.scroll.left,suspended.scroll.top);
+    }
+    suspended=null;
+  }
   function clearTrace(){if(traceLine){cm.removeLineClass(traceLine,'background','trace-line');traceLine=null}}
   function resetOutput(){
     clearTrace();
@@ -130,7 +141,7 @@ export function workbench({id,m,exam,afterMock,lang='py',nextSteps=''}){
   }
   $('#more-code').onclick=()=>{
     const versions=[...d.history];
-    const starter=cpp&&!exam&&!d.code.trim()&&m?.division==='Silver'?`<button class="btn ghost" id="starter">${t('插入 C++ 框架|Insert C++ starter')}</button>`:'';
+    const starter=cpp&&!exam&&!d.code.trim()&&(playground||m?.division==='Silver')?`<button class="btn ghost" id="starter">${t('插入 C++ 框架|Insert C++ starter')}</button>`:'';
     if(submitted){
       if(submitted.code&&submitted.code!==submitted.checked)versions.unshift({time:afterMock.finished,code:submitted.code,mock:true});
       if(submitted.checked)versions.unshift({time:submitted.lastTime,code:submitted.checked,count:submitted.lastScore});
@@ -192,7 +203,12 @@ export function workbench({id,m,exam,afterMock,lang='py',nextSteps=''}){
   run.onclick=()=>start(false);if(check)check.onclick=()=>start(true);halt.onclick=()=>stop();
   if($('#step'))$('#step').onclick=()=>start(false,true);
   let exampleCode='';
-  return {draft:d,dispose(){disposed=true;observer.disconnect();if(busy)stop()},
+  return {draft:d,dispose(){
+      if(!playground&&!exam&&location.hash==='#playground'){
+        suspended={draft:d,code:d.code,round:d.round,history:cm.getHistory(),selections:cm.listSelections(),scroll:cm.getScrollInfo()};
+      }
+      disposed=true;observer.disconnect();if(busy)stop();
+    },
     async example(f,target){
       if(busy)return;
       setBusy(true);target.hidden=false;target.className='code-block-out pending';target.textContent=loading();

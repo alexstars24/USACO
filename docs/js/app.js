@@ -1,6 +1,7 @@
 import {$,t,esc,fmt,state,save,KEY,freeze,icon,modal} from './common.js';
 import {byLesson,byTask,lessonOf} from '../course/index.js';
 import {lesson,problem,reference} from './learn.js';
+import {workbench} from './studio.js';
 import {menu,home} from './training.js';
 import {mockList,review,examHead,examTimer,finish} from './contest.js';
 
@@ -62,11 +63,11 @@ function render(){
   const dlg=$('#dialog');if(dlg.open)dlg.close();
   document.documentElement.lang=state.lang==='en'?'en':'zh-CN';theme();
   let path=location.hash.slice(1)||state.last||defaultPage;
-  if(path==='menu')path='home';
-  if(!state.active&&/^(practice|progress|reference|mock|retry|review)(\/\d+)?$/.test(path)){
+  if(!state.active&&/^(menu|practice|progress|reference|mock|retry|review)(\/\d+)?$/.test(path)){
     const wasHome=!!$('.home-view');
-    history.replaceState(null,'','#'+(wasHome?'home':state.last));
-    if(!$('#read')&&!wasHome)render();
+    const wasPlayground=!!$('#back-to-work');
+    history.replaceState(null,'','#'+(wasHome?'home':wasPlayground?'playground':state.last));
+    if(!$('#read')&&!wasHome&&!wasPlayground)render();
     if(path==='mock')mockList();else if(path==='reference')reference();else if(path.startsWith('review'))review(Number(path.split('/')[1]));else menu(path);return;
   }
   dispose();dispose=()=>{};
@@ -77,7 +78,9 @@ function render(){
     if(choice[0]==='exam'&&exam.ids.includes(choice[1]))exam.focus=choice[1];
     path='exam/'+exam.focus;
   }
-  const [type,id,time]=path.split('/');
+  // The scratch editor borrows the language of the last page, never its draft.
+  const playground=path==='playground';
+  const [type,id,time]=(playground?state.last:path).split('/');
   const l=type==='learn'&&byLesson(id),m=['task','exam'].includes(type)&&byTask(id);
   const past=!exam&&m?.exam?state.exams.find(p=>p.start===Number(time)&&p.ids.includes(id)):null;
   const overview=path==='home';
@@ -87,22 +90,37 @@ function render(){
   if((!overview&&!l&&!m)||(!exam&&(type==='exam'||(m?.exam&&!past)))){
     history.replaceState(null,'','#'+defaultPage);return render();
   }
-  if(!exam&&!overview)state.last=path;
+  if(!exam&&!overview&&!playground)state.last=path;
   if(location.hash!=='#'+path)history.replaceState(null,'','#'+path);
   const parent=m&&lessonOf(m.id);
-  if(l||parent)state.course=type+'/'+id;
-  const title=overview?t('主页|Home'):l?`${l.id} ${fmt(l.title)}`:parent?`${parent.id} · ${t('本课练习|Exercise')}`:m.mixed?t('课外真题|Extra problems'):t('模拟复盘|Mock review');
-  document.title=overview?'USACO · Bronze to Gold':t((l||m).title)+' · USACO';
+  if(!playground&&(l||parent))state.course=type+'/'+id;
+  const scratchTitle=t('自由练习|Playground');
+  const title=overview?t('主页|Home'):playground?scratchTitle:l?`${l.id} ${fmt(l.title)}`:parent?`${parent.id} · ${t('本课练习|Exercise')}`:m.mixed?t('课外真题|Extra problems'):t('模拟复盘|Mock review');
+  document.title=overview?'USACO · Bronze to Gold':(playground?scratchTitle:t((l||m).title))+' · USACO';
   const wordmark='<span class="brand-mark">US</span><span class="brand-name">ACO</span>';
-  $('#mast').innerHTML=`<div class="topbar-left"><span class="brand">${wordmark}</span><span class="topbar-sep">/</span>${exam?examHead(exam):`<div class="topbar-crumb"><strong>${title}</strong></div>`}</div>
-    <div class="topbar-right">${exam?`<time id="time"></time><button id="finish" class="toolbar-btn">${t('结束模拟|Finish mock')}</button>`:`<button class="text-btn" id="reference">${t('速查|Reference')}</button>${overview?'':`<a class="text-btn" href="#home">${t('主页|Home')}</a>`}`}
+  const outline=t('课程目录|Course outline');
+  const drawer=exam||overview?'':`<button id="menu" class="icon-btn" aria-label="${outline}" title="${outline}">${icon('menu')}</button>`;
+  const switchEditor=overview||exam?'':playground
+    ?`<a class="text-btn" id="back-to-work" href="#${esc(state.last)}">${t(l?'返回课程|Back to lesson':'返回题目|Back to problem')}</a>`
+    :`<a class="text-btn" href="#playground">${scratchTitle}</a>`;
+  $('#mast').innerHTML=`<div class="topbar-left">${drawer}<span class="brand">${wordmark}</span><span class="topbar-sep">/</span>${exam?examHead(exam):`<div class="topbar-crumb"><strong>${title}</strong></div>`}</div>
+    <div class="topbar-right">${switchEditor}${exam?`<time id="time"></time><button id="finish" class="toolbar-btn">${t('结束模拟|Finish mock')}</button>`:`<button class="text-btn" id="reference">${t('速查|Reference')}</button>${overview?'':`<a class="text-btn" href="#home">${t('主页|Home')}</a>`}`}
       <button id="theme" class="icon-btn" aria-label="${t('切换明暗|Switch theme')}">${icon(state.dark?'sun':'moon')}</button>${languagePicker()}</div>`;
   if(!exam)$('#reference').onclick=reference;
+  if(drawer)$('#menu').onclick=()=>menu('menu');
   $('#theme').onclick=()=>{state.dark=!state.dark;theme();$('#theme').innerHTML=icon(state.dark?'sun':'moon');save()};
   bindLanguage();
   $('#app').className=overview?'home-view':'workspace';
   if(overview){home();save();return}
-  $('#app').innerHTML=`<div id="reader" class="lesson-pane"><article id="read" class="lesson-content"></article></div><div class="split-handle-v vertical" role="separator" tabindex="0" aria-label="${t('调整阅读宽度|Resize reading pane')}" aria-orientation="vertical"></div><section id="bench" class="workbench-pane" aria-label="${(l||m).lang==='cpp'?'C++':'Python'}"></section>`;
+  const lang=(l||m).lang;
+  const bench=`<section id="bench" class="workbench-pane" aria-label="${lang==='cpp'?'C++':'Python'}"></section>`;
+  if(playground){
+    $('#app').innerHTML=bench;
+    dispose=workbench({lang,playground:true}).dispose;
+    divider($('.horizontal'),false);
+    return;
+  }
+  $('#app').innerHTML=`<div id="reader" class="lesson-pane"><article id="read" class="lesson-content"></article></div><div class="split-handle-v vertical" role="separator" tabindex="0" aria-label="${t('调整阅读宽度|Resize reading pane')}" aria-orientation="vertical"></div>${bench}`;
   const disposePage=l?lesson(l):problem(m,exam,past);
   divider($('.vertical'),true);divider($('.horizontal'),false);
   const reader=$('#reader');reader.scrollTo({top:state.scroll[path]||0,behavior:'instant'});

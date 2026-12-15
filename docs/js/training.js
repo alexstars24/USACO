@@ -134,6 +134,16 @@ function backups(){
   };
 }
 export function menu(key){
+  if(key==='menu'){
+    const dlg=modal('课程目录|Course outline',curriculum(),'drawer');
+    const current=$('.current',dlg);
+    if(current){
+      current.setAttribute('aria-current','page');
+      for(const group of $$('details',dlg))if(group.contains(current))group.open=true;
+      current.scrollIntoView({block:'center',behavior:'instant'});
+    }
+    return;
+  }
   if(key==='retry'){retries();return}
   if(key==='practice'){practice();return}
   modal('进度与复盘|Progress and review',progress(),'drawer');

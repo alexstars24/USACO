@@ -17,14 +17,15 @@ The 108 lessons are self-paced. If you already know a topic, try its **Exercise*
 
 ## Choosing a problem
 
-- **Course** on [Home](https://alexstars24.github.io/USACO/#home) lists each exercise with its lesson. Some are past USACO problems, such as Daisy Chains in [2.2](https://alexstars24.github.io/USACO/#learn/2.2).
+- **Course** on [Home](https://alexstars24.github.io/USACO/#home) lists each exercise with its lesson. Open **Course outline** in the upper left while working to jump to another lesson or exercise. Some exercises are past USACO problems, such as Daisy Chains in [2.2](https://alexstars24.github.io/USACO/#learn/2.2).
 - [Extra problems](https://alexstars24.github.io/USACO/#practice) excludes lesson and mock problems. Choose a title under **Solve here** to open one of eight Bronze problems without a topic label. **Solve on USACO** links directly to 22 more Bronze and 24 Silver problems. Expand the arrow beside a title for hints and a manual result log.
 - [Timed mock contests](https://alexstars24.github.io/USACO/#mock) reserves two complete papers per division. Try one, review your mistakes and save the other for a fresh attempt. The timer starts only after confirmation.
 
-After [1.4](https://alexstars24.github.io/USACO/#learn/1.4), try an unseen problem. **Back to course** returns to the lesson or exercise you left. The last page of [0.9](https://alexstars24.github.io/USACO/#learn/0.9) links common difficulties to their lessons.
+After [1.4](https://alexstars24.github.io/USACO/#learn/1.4), **Try an unseen problem** opens a problem from **Extra problems**. Both routes share the same draft and result. **Back to course** returns to the lesson or exercise you left. The last page of [0.9](https://alexstars24.github.io/USACO/#learn/0.9) links common difficulties to their lessons.
 
 ## Using the workbook
 
+- **Playground** opens a full-width editor in the current lesson or problem language. Python and C++ each have a separate scratch draft and input. Running a snippet leaves your solution and test results untouched. Playground is unavailable during timed mocks.
 - **Run** beside an example executes it as written. **Try** copies it to the editor. The editor’s **Run** uses the **Input** tab. **Step** traces Python, including the steps leading to an exception.
 - **Check** runs the local tests. A failed test stays visible while you edit. Choose **Use failing input** to try it in **Run** or **Step**. Check again to grade your changes.
 - **Syntax** illustrates the language on different data. **Reference** links unfamiliar terms to their first lessons. Using a hint, explanation or reference solution before passing marks the attempt as assisted. Click the filename to download your source, recover earlier versions or **Start again**. Opening an earlier attempt’s code before passing a retry also counts as help.
