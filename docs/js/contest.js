@@ -7,29 +7,48 @@ const paperOf=session=>papers.find(p=>p.id===session.paper);
 const completed=session=>session.ids.filter(id=>session.drafts[id]?.checked!==undefined).length;
 const localNotice='本地测试由本站编写。通过的个数不能换算成官方分数。|These are local tests. A pass count does not translate into an official score.';
 
-export function mockList(){
-  if(state.active)return;
+// Both pickers open at the learner's current division without mixing the two pools.
+export function divisionPicker(title,content,bind,initial){
   const [kind,id]=state.last.split('/');
   const silver=kind==='learn'?byLesson(id)?.ch>=13:byTask(id)?.division==='Silver';
-  const preference=silver?'Silver':'Bronze';
-  const available=[...papers].sort((a,b)=>Number(b.division===preference)-Number(a.division===preference));
-  const d=modal('限时模拟|Mock contests',
-    prose('选一套你还没见过的试卷。三道题共用四小时。计时期间可以切题，提示和参考资料会收起。|Choose a paper you have not seen. Three problems share four hours. Switch freely between them. Hints and reference material stay hidden.')+
+  const d=modal(title,`<nav class="divisions" aria-label="${t('组别|Division')}">
+    ${['Bronze','Silver'].map(name=>`<button data-division="${name}">${name}</button>`).join('')}
+    </nav><section class="choices"></section>`,'picker');
+  function show(division){
+    for(const b of $$('[data-division]',d))b.setAttribute('aria-pressed',b.dataset.division===division);
+    $('.choices',d).innerHTML=content(division);
+    $('.modal-body',d).scrollTop=0;
+    bind(d,division);
+  }
+  action(d,'division',show);
+  show(initial||(silver?'Silver':'Bronze'));
+}
+export function mockList(initial){
+  if(state.active)return;
+  divisionPicker('整卷限时模拟|Timed mock contests',division=>{
+    const available=papers.filter(p=>p.division===division);
+    const attempted=p=>state.exams.some(e=>e.paper===p.id);
+    const next=available.find(p=>!attempted(p));
+    return prose('每套都保留了同一场比赛的三道题，共用四小时。先做一套，订正后再用另一套检验自己。|Each mock uses all three problems from one past contest. You have four hours. Try one paper, review your mistakes, then take the other.')+
     available.map(p=>{
-      const past=state.exams.find(e=>e.paper===p.id);
-      return `<button class="listitem" data-paper="${p.id}">${p.division} · ${fmt(p.name)}<span>${past?t('已做过|Attempted'):t('未做过|Unseen')}</span></button>`;
-    }).join('')+`<p class="fine">${t(localNotice)}</p>`);
-  action(d,'paper',id=>{
+      const label=attempted(p)?'重新模拟 →|Retake →':p===next?'先做这套 →|Try this one →':'选择 →|Select →';
+      return `<button class="listitem ${p===next?'suggested':''}" data-paper="${p.id}">${fmt(p.name)}<span>${t(label)}</span></button>`;
+    }).join('');
+  },(d,division)=>action(d,'paper',id=>{
     const p=papers.find(p=>p.id===id);
     confirmBox(p.division+' · '+t(p.name),
-      '四小时连续计时，关掉网页也会继续。再次打开会回到试卷。每题保留最后一次提交的结果，未提交的草稿不计入。可以提前交卷。|The four-hour clock continues even if you close this page. Reopen the site to return to your paper. Only the last submission on each problem counts. Drafts are saved separately. You may finish early.',
+      '开始后连续计时四小时，关闭网页也不会暂停。每题只计最后一次提交，草稿另存。本站测试不计入官方成绩。|The four-hour timer keeps running if you close this page. Only the last submission per problem counts. Drafts are saved separately. Results are local, not official scores.',
       '开始模拟|Start mock',()=>{
         if(state.active)return;
         const start=Date.now();
         state.active={paper:p.id,start,end:start+length,ids:[...p.ids],focus:p.ids[0],drafts:{},fromHome:!!$('.home-view')};
         save();location.hash='exam/'+p.ids[0];
       });
-  });
+    $('[data-no]',d).onclick=()=>{
+      mockList(division);
+      $(`[data-paper="${id}"]`,d).focus();
+    };
+  }),initial);
 }
 export function examHead(exam){
   return `<nav class="question-nav" aria-label="${t('试题|Problems')}">${exam.ids.map((id,i)=>{

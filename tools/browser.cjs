@@ -52,7 +52,8 @@ async function smoke(p){
     await p.waitForFunction(async id=>document.title.startsWith((await import('./course/index.js')).byTask(id).title.split('|').pop()+' ·'),id);
     await p.evaluate(async id=>document.querySelector('.CodeMirror').CodeMirror.setValue((await import('./course/index.js')).byTask(id).solution),id);
     await p.click('#check');await p.waitForSelector('.check-title.good');
-    await p.waitForSelector('#after:not([hidden])');
+    await p.waitForSelector('#tests .result-links a.primary');
+    assert.equal(await p.locator('#after').count(),0);
   }
   await p.reload();await p.waitForSelector('.check-title.good');
   await p.click('#lang');await p.click('[data-lang=zh]');assert.equal((await p.innerText('#lang')).trim(),'语言');
@@ -60,7 +61,16 @@ async function smoke(p){
   await p.click('a.text-btn[href="#home"]');await p.waitForSelector('.home-cols');
   assert.equal(await p.locator('.stage').count(),4);
   await p.click('a.home-link[href="#mock"]');await p.waitForSelector('[data-paper]');
-  assert.equal(await p.locator('[data-paper]').count(),4);
+  assert.equal(await p.locator('a[href="#reference"],#reference').count(),1);
+  assert.equal(await p.locator('#app [href="#practice"]').count(),1);
+  assert.equal(await p.locator('#mast [href="#home"],#menu,#practice').count(),0);
+  assert.deepEqual(await p.locator('[data-paper]').evaluateAll(rows=>rows.map(r=>r.dataset.paper)),['jan25','second26']);
+  await p.click('[data-division=Silver]');
+  assert.deepEqual(await p.locator('[data-paper]').evaluateAll(rows=>rows.map(r=>r.dataset.paper)),['dec24-silver','first26-silver']);
+  await p.click('[data-paper=first26-silver]');await p.click('[data-no]');
+  await p.waitForSelector('[data-paper=first26-silver]');
+  assert.equal(await p.locator('#time').count(),0);
+  await p.click('[data-close]');
   console.log('Desktop, language switch, Run, Check, reload, Home and mock selection passed.');
 }
 (async()=>{

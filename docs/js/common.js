@@ -3,15 +3,32 @@ export {icon};
 export const $=(selector,root=document)=>root.querySelector(selector);
 export const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
 export const KEY='usaco.bronze.v1';
-export const fresh=()=>({version:1,pageLayout:2,lang:'en',dark:false,width:48,deck:36,done:{},pages:{},walks:{},quiz:{},drafts:{},exams:[],last:'learn/0.1',course:'',active:null,scroll:{},archive:{}});
-// In the original release each quiz followed the last numbered page. Preserve
-// its position when inserting pages, both on site updates and old JSON imports.
-export function alignPages(data){
-  if(!data?.pages||data.pageLayout===2)return data;
-  for(const [id,at,n] of [['0.7',3,1],['0.8',3,2],['0.9',4,1],['1.4',2,1],['10.4',1,1]]){
-    if(data.pages[id]>=at)data.pages[id]+=n;
+export const fresh=()=>({version:1,pageLayout:3,lang:'en',dark:false,width:48,deck:36,done:{},pages:{},walks:{},quiz:{},drafts:{},exams:[],last:'learn/0.1',course:'',active:null,scroll:{},archive:{}});
+// Zero-based insertion points in the preceding release. Repeated points add
+// multiple pages before the same old page. Quizzes follow the numbered pages.
+const layouts={
+  2:{'0.7':[3],'0.8':[3,3],'0.9':[4],'1.4':[2],'10.4':[1]},
+  3:{
+    '0.3':[3],'0.4':[1],'0.5':[2],'0.6':[1],'1.3':[1],'1.4':[1],
+    '2.2':[2],'2.3':[1],'2.4':[1],'2.5':[3],'2.6':[1,3],'3.1':[3],'3.2':[2],'3.3':[2],
+    '4.1':[4],'4.2':[2,2],'4.3':[1],'4.4':[1],'6.4':[2],'7.3':[1],
+    '8.4':[3],'8.5':[1],'9.1':[1],'9.4':[1]
   }
-  data.pageLayout=2;
+};
+export function alignPages(data){
+  if(!data?.pages)return data;
+  for(const [version,changes] of Object.entries(layouts)){
+    if(data.pageLayout>=Number(version))continue;
+    const shift=(id,i)=>i+(changes[id]?.filter(at=>i>=at).length||0);
+    for(const id of Object.keys(changes)){
+      if(Number.isInteger(data.pages[id]))data.pages[id]=shift(id,data.pages[id]);
+    }
+    if(data.walks)data.walks=Object.fromEntries(Object.entries(data.walks).map(([key,n])=>{
+      const [id,i]=key.split(':');
+      return [Object.hasOwn(changes,id)?id+':'+shift(id,Number(i)):key,n];
+    }));
+    data.pageLayout=Number(version);
+  }
   return data;
 }
 export function load() {

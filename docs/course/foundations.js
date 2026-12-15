@@ -64,7 +64,11 @@ L('0.3','把手算写成算法|Turn a hand calculation into an algorithm',[
   S('换一个要求，看看哪里要改|Change one requirement',
     '如果题目要的是篮子的位置，光记住 7 就不够了，还要知道它在哪里。题目从 1 开始编号，而列表从 0 开始。|If the question asks for a position, keeping 7 alone is not enough. We need to know where it appeared. The statement counts from 1; Python counts from 0.',
     T(['篮子编号|Basket number','Python 下标|Python index','苹果数|Apples'],[[1,0,3],[2,1,7],[3,2,5]]),
-    '下标就是访问列表元素时方括号里的位置。这里 `baskets[1]` 对应第 2 只。|An index is the position inside the square brackets. `baskets[1]` refers to basket number 2.')
+    '下标就是访问列表元素时方括号里的位置。这里 `baskets[1]` 对应第 2 只。|An index is the position inside the square brackets. `baskets[1]` refers to basket number 2.'),
+ S('只记一个下标够吗？|Can one index tell us both things?',
+ '换成四只篮子，苹果数为 `[3, 7, 5, 7]`。要报告第一只苹果最多的篮子。假设看到第二只时，我们只记下 `best_i = 1`。还能知道它有几个苹果吗？|Try four baskets with `[3, 7, 5, 7]` apples. We need the first basket with the most apples. After the second basket, suppose all we save is `best_i = 1`. Can we still find its apple count?',
+ W(['i','比较|Compare','best_i','baskets[best_i]'],[[0,'起点|Start',0,3],[1,'7 > 3',1,7],[2,'5 < 7',1,7],[3,'7 = 7',1,7]]),
+ '列表还在，`baskets[best_i]` 就是要比较的数量。最后一个 7 没有超过它，所以保留下标 1。输出时才加一，得到第 2 只篮子。|We still have the list, so `baskets[best_i]` gives the count to compare against. The final 7 does not beat it. Keep index 1. Add one only when reporting the basket number: 2.')
 ],Q('题目要第一只最大的篮子。若遇到与当前最大值相同的篮子怎么办？|We want the first largest basket. What should happen on a tie?', ['保留原位置|Keep the old position','换到新位置|Take the new one','停止检查|Stop searching'],0,'原位置更早。还要继续检查，因为后面可能有更大的篮子。|The current position is earlier. Continue looking because a larger value might still appear.'),'minimum');
 P('minimum','最早的低点|First low','连续 n 天各记录一次水位。找出水位最低的那一天；若有多天并列，输出最早的一天。第一天编号为 1。|A river is measured once per day. Report the earliest day with the lowest reading. Days start at 1.',
  '第一行 n（1 到 10000），第二行 n 个整数，绝对值不超过一百万。输出一个天数编号。|Line one: n (1 to 10000). Line two: n integers between −1000000 and 1000000. Print one day number.',
@@ -84,8 +88,12 @@ L('0.4','程序要做多少次计算？|How much work is there?',[
  '用 n 表示参加训练的人数。给每人发一张号码牌，需要走过 n 个人。如果要把每个人的成绩和所有人成绩各比一次呢？|Let n be the number of runners. Handing out one number per runner takes n visits. What if you compare each result with every result, including itself?',
  W(['人数 n|Runners n','发号码牌|Hand out numbers','逐一比较|All comparisons'],[[3,3,'3 × 3 = 9'],[10,10,100],[100,100,10000],['100,000','100,000','10,000,000,000']]),
  '第二种方法中，每个人都做 n 次比较。共有 n 个人，所以要做 n × n 次，写成 n²。|There are n comparisons per runner. Across n runners that makes n × n, written n².'),
+ S('两段程序都有两个循环|Two loops in each program',
+ '三位选手分别编号 0、1、2。第一段先点一次名，再点一次。第二段让每个人依次与所有人比较。先预测两个计数器的值。|Three runners are numbered 0, 1 and 2. First take attendance twice. Then pair each runner with everyone, including themselves. Predict both counts.',
+ C('n = 3\nvisits = 0\nfor i in range(n):\n    visits += 1\nfor j in range(n):\n    visits += 1\n\npairs = 0\nfor i in range(n):\n    for j in range(n):\n        pairs += 1\nprint(visits, pairs)','','6 9'),
+ '上面两个循环先后执行，次数相加：3 + 3。下面的 `for j` 缩进了一层，每换一个 i 都从头跑 3 次，所以是 3 × 3。把 n 改成 6，哪个计数会变成原来的四倍？|The first loops run one after the other: 3 + 3 visits. The indented `for j` starts over for each i, so we get 3 × 3 pairs. Change n to 6. Which count quadruples?'),
  S('给增长速度一个简写|A shorthand for growth',
- '人数翻倍时，发号码牌的工作量翻倍。逐一比较时，人数翻倍，每人要比的次数也翻倍，总量变成四倍。我们把工作量随输入规模增长的情况叫**时间复杂度**。|Double the number of runners. Handing out numbers costs twice as much work. For comparisons, both the runners and the comparisons per runner double, giving four times the work. **Time complexity** describes how work grows with input size.',
+ '人数翻倍时，发号码牌的工作量翻倍。逐一比较时，人数翻倍，每人要比的次数也翻倍，总量变成四倍。我们把工作量随输入规模增长的情况叫**时间复杂度**。\n\n用**大 O 记号**描述增长的上限。比如每人检查一次，共 n 次，就写 O(n)，读作“大 O 的 n”。|Double the number of runners. Handing out numbers costs twice as much work. For comparisons, both the runners and the comparisons per runner double, giving four times the work. **Time complexity** describes how work grows with input size.\n\nWe use **Big O notation** to describe an upper bound on that growth. One check per runner gives n checks, written O(n) and read “big O of n.”',
  T(['写法|Notation','增长方式|Growth','例子|Example'],[['O(1)','不随人数增长|Independent of n','读列表的第一项|Read the first item'],['O(n)','大约成正比|Roughly proportional','检查每一项|Check each item'],['O(n²)','与人数的平方同级|Quadratic growth','每人比较 n 次|n checks per person']]),
  '括号里写的是工作量随 n 增长的方式。比如 `O(1)` 表示工作量有固定上限。它可以是三次比较，只要不会因为 n 变大而增加。|Inside the parentheses is a growth rate. For example, `O(1)` means there is a fixed limit on the work. It can be three comparisons, as long as the count stays bounded as n grows.'),
  S('走两遍，为什么还是 O(n)？|Why are two passes still O(n)?',
@@ -107,6 +115,10 @@ L('0.5','程序需要记住多少东西？|What must the program remember?',[
  '算法需要的存储量随输入规模怎样增长，叫作**空间复杂度**。这里先假设每条记录和总数都能用大小固定的整数保存。|**Space complexity** describes how storage grows with input size. For this comparison, assume each reading and total fits in a fixed-size integer.',
  C('n = int(input())\ntotal = 0\nfor day in range(n):\n    value = int(input())\n    total += value\nprint(total)','3\n4\n2\n7','13'),
  '每行一个数时，`value` 每轮被替换，始终只留几个数，额外空间是 O(1)。如果保存全部 n 条记录，列表需要 O(n) 空间。|With one reading per line, `value` is replaced each time. Only a few numbers remain, O(1) extra space. Keeping a list of all n readings takes O(n) space.'),
+ S('复制的列表有多长？|How much does a slice store?',
+ '回到 0.3 的 `baskets[1:]`。我们只想跳过第一只篮子。运行循环之前，Python 要先算出切片。下面两次打印的结果相同吗？|Recall `baskets[1:]` in 0.3. We only wanted to skip the first basket. Python has to build that slice before the loop starts. Will these two loops print the same values?',
+ C('baskets = [3, 7, 5]\nfor value in baskets[1:]:\n    print(value)\n\nfor i in range(1, len(baskets)):\n    print(baskets[i])','','7\n5\n7\n5'),
+ '第一种先建一个有两个位置的新列表 `[7, 5]`。有 n 只篮子时，新列表就要 n−1 个位置。第二种只让下标依次取 1、2，直接读原列表。两种都读了 n−1 个值，但只有第一种需要把它们同时存入另一个列表。|The first loop makes a new list, `[7, 5]`, with two slots. For n baskets it needs n−1 slots. The second loop takes indices 1 and 2 in turn and reads the original list. Both visit n−1 values. Only the first stores all of them in another list at once.'),
  S('先说清在计算哪一部分|State what is included',
  '如果输入本来就在 `values` 列表里，整个程序仍需 O(n) 存储。不过，在已有列表上找最大值只新增一个记录，所以这一步只需 O(1) **额外空间**。|If the input already sits in a list called `values`, the program still uses O(n) storage. Finding the maximum in that list adds only one running value, so this step needs O(1) **extra space**.',
  T(['操作|Operation','新增存储|Extra space'],[['values[0]','O(1)'],['values[:]','O(n)']]),
@@ -118,6 +130,10 @@ L('0.6','怎样说明做法一定正确？|Why does a method always work?',[
  '要求一个非空列表里的最大数。有人建议直接取最后一个。对 `[2, 5, 9]` 的确会得到 9，可题目没有保证数字按顺序排列。|We need the largest number in a nonempty list. Taking the last number works for `[2, 5, 9]`. The statement never promises the list is in order.',
  T(['输入|Input','最后一项|Last item','真正最大值|Maximum'],[['2, 5, 9',9,9],['9, 2, 5',5,9]]),
  '样例只验证了这一次。要说明方法对每一次都有效，就需要一个覆盖所有合法输入的理由。|A sample checks one case. To justify the method we need an argument covering every allowed input.'),
+ S('丢掉前面的数，为什么还能比较？|Why is one comparison enough?',
+ '已经读过 `[9, 2, 5]`，记下 `best = 9`。先别管第四个数是多少。它要成为新的最大值，至少得超过谁？先试 7，再把第四个数换成 12。|We have read `[9, 2, 5]` and kept `best = 9`. Which value must the fourth number beat to set a new record? Try 7, then replace that fourth number with 12.',
+ W(['第四个数|Fourth value','比较|Compare','新的最大值|New maximum'],[[7,'7 < 9',9],[12,'12 > 9',12],[9,'9 = 9',9]]),
+ '若第四个数超过 9，它一定也超过之前的 2 和 5，因为它们都不超过 9。若它没超过 9，9 仍是最大值。这里用到一个前提：之前保存的 9 确实是前三个数的最大值。怎样保证每一步都有这个前提？|A number above 9 also beats 2 and 5 because neither exceeds 9. Otherwise 9 stays largest. This reasoning depends on one fact: 9 really was the largest of the first three. How can we guarantee that at every step?'),
  S('先说自己一直记对了什么|State what stays true',
  '回到逐个比较的方法。我们想保证：检查完前 k 个数时，`best` 是这 k 个数里最大的。这里 k 只表示已经看了多少个数。|Return to the running maximum. The claim is: after k numbers, `best` is the largest of those k. Here k is simply how many numbers we have seen.',
  W(['阶段|Point','理由|Reason'],[['第一个数|First number','只有它可选，所以它就是最大值。|It is the only candidate, hence the largest.'],['新数更大|New value is larger','它也大于之前所有数，替换 best。|It beats all earlier values, so replace best.'],['新数不更大|New value is no larger','旧 best 仍不小于任何数，保留它。|The old best still covers every value.']]),
@@ -206,5 +222,5 @@ L('0.9','在限时内安排三道题|Plan a timed contest',[
    ['相同的东西出现多次，怎样计数？|How do I count repeated values?',study('3.1','3.2')],
    ['哪些数值值得检查？|Which values are worth checking?',study('4.1','4.2')],
    ['怎样提交和复盘？|How do I submit and review?',study('10.4')]]),
- '时间有限时，先练表中这些课。可以在 **练习** 里的 Bronze **独立练习** 中穿插新题。留出连续四小时做一套没见过的 Bronze 模拟卷，再单独留时间订正。|If time is short, prioritize these lessons. Between topics, try a problem from **Practice** → Bronze → **Mixed practice**. Save four uninterrupted hours for an unseen Bronze mock and separate time for review.')
+ '时间有限时，优先练表中的课。部分课内练习就是 USACO 真题。想额外做一道，可以到 **主页** → **课外真题**。要练整场比赛，就在 **整卷限时模拟** 选一套没见过的卷，另留时间订正。|If time is short, prioritize the lessons above. Some exercises are past USACO problems. For another one, choose **Home** → **Extra problems**. For a full paper, use **Timed mock contests** and set aside time to review it.')
 ],Q('某题通过样例但一个自测失败。首先做什么？|A sample passes but a custom test fails. What should you do first?', ['手算并缩小失败输入|Check by hand and shrink the failure','换一门语言|Change language','重复提交同一份代码|Submit the same code again'],0,'先确认预期结果本身正确，再找第一次偏离手算的位置。|Check the expected result itself, then find the first point where the program goes wrong.'));

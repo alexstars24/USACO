@@ -1,8 +1,7 @@
 import {$,$$,t,fmt,prose,esc,icon,action,retry,modal,ext,state,save,status,download,confirmBox,stamp,reviewKey,archiveResults as results} from './common.js';
 import {chapters,lessons,tasks,byLesson,byTask,sourceURL,stages,library,papers} from '../course/index.js';
-import {mockList} from './contest.js';
+import {divisionPicker} from './contest.js';
 import {restoreBackup} from './backup.js';
-const tabs={menu:'课程|Lessons',practice:'练习|Practice',progress:'进度|Progress'};
 const item=(link,label,side='',cls='')=>`<a class="listitem ${cls}" href="#${link}">${label}${side?`<span>${side}</span>`:''}</a>`;
 function lessonItem(id){
   const l=byLesson(id);if(!l)return '';
@@ -13,58 +12,61 @@ function taskItem(m){
   const label=d?.started?status(m.id):old?.result?results[old.result]:old?.used||old?.note?'练习中|In progress':'';
   return item('task/'+m.id,fmt(m.title),fmt(label));
 }
-function curriculum(index=false){
-  const stage=c=>`<h3>${c}</h3>`;
+function curriculum(){
   const chapterLinks=chapters.map(({id,name})=>{
-    const list=lessons.filter(l=>l.ch===id),current=list.some(l=>state.course==='learn/'+l.id||l.task&&state.course==='task/'+l.task);
-    const rows=list.map(l=>lessonItem(l.id)+(l.task&&byTask(l.task)?item('task/'+l.task,`<div>${fmt(byTask(l.task).title)}</div>`,state.drafts[l.task]?.best?icon('check',15):t('本课练习|Exercise'),state.course==='task/'+l.task?'nested current':'nested'):'')).join('');
+    const list=lessons.filter(l=>l.ch===id);
+    const rows=list.map(l=>{
+      const m=byTask(l.task);
+      if(!m)return lessonItem(l.id);
+      const label=m.official||m.subtask?t('USACO 真题|USACO problem'):t('本课练习|Exercise');
+      return lessonItem(l.id)+item('task/'+m.id,`<div>${fmt(m.title)}</div>`,state.drafts[m.id]?.best?icon('check',15):label,state.course==='task/'+m.id?'nested current':'nested');
+    }).join('');
     if(!rows)return '';
-    const head=id?`${id}. ${fmt(name)}`:t('读题、写程序与测试|Reading, coding and testing');
-    if(index&&!id)return rows;
-    return `<details ${current?'open':''}><summary>${head}</summary>${rows}</details>`;
+    if(!id)return rows;
+    return `<details><summary>${id}. ${fmt(name)}</summary>${rows}</details>`;
   });
   return stages.map((label,i)=>{
     const list=chapters.filter(c=>c.stage===i).map(c=>chapterLinks[c.id]).join('');
-    return index?`<details class="stage"><summary>${fmt(label)}</summary>${list}</details>`:stage(fmt(label))+list;
+    return `<details class="stage"><summary>${fmt(label)}</summary>${list}</details>`;
   }).join('');
 }
 const paperTitle=e=>{const p=papers.find(p=>p.id===e.paper);return p.division+' · '+t(p.name)};
 function externalEntry([id,title,hint,review]){
   const a=state.archive[id]||{};
-  return `<details class="entry" data-entry="${id}"><summary>${esc(title)} <span>${a.result?fmt(results[a.result]):''}</span></summary>
-    ${ext(sourceURL(id),'官方题目与评测|USACO problem and judge')}
+  return `<div class="archive-row" data-entry="${id}">
+    ${ext(sourceURL(id),title)}
+    <details class="record"><summary aria-label="${esc(title)} · ${t('提示与记录|Hints & results')}"><span>${a.result?fmt(results[a.result]):''}</span></summary>
     <details data-hint="${id}"><summary>${t('提示|Hint')}</summary>${prose(hint)}</details>
     <details><summary>${t('复盘|Review')}</summary>${prose(review)}
     <textarea rows="3" data-external-note="${id}" aria-label="${t('笔记|Notes')}">${esc(a.note)}</textarea></details>
     <select data-official="${id}" aria-label="${esc(title)}">${results.map((s,i)=>`<option value="${i}" ${a.result===i?'selected':''}>${t(s)}</option>`).join('')}</select>
     <p class="assisted" ${a.used?'':'hidden'}>${t('本次已看提示。|Hint used on this attempt.')} <button data-fresh="${id}" class="textlink">${t('重新尝试|Try again')}</button></p>
-    </details>`;
+    </details></div>`;
 }
 function practice(){
-  const current=lessons.find(l=>state.last.endsWith('learn/'+l.id)||l.task&&state.last.endsWith('task/'+l.task));
-  const advanced=current?.ch>=13||byTask(state.last.split('/')[1])?.division==='Silver';
-  const group=(division,open)=>{
-    const problems=tasks.filter(m=>m.division===division&&!m.exam&&m.official&&!m.mixed);
-    const mixed=tasks.filter(m=>m.division===division&&m.mixed);
+  divisionPicker('课外真题|Extra problems',division=>{
+    const local=tasks.filter(m=>m.division===division&&m.mixed);
     const more=library.filter(row=>(row[4]||'Bronze')===division);
-    const linked=problems.map(taskItem).join('');
-    return `<details class="problems" ${open?'open':''}><summary>${division}</summary>
-      ${mixed.length?`<div class="mixed-list"><h3>${t('独立练习|Mixed practice')}</h3>${mixed.map(taskItem).join('')}</div>
-        <details><summary>${t('课程中的真题|From the lessons')} <span>${problems.length}</span></summary>${linked}</details>`:linked}
-      <details class="external"><summary>${t('更多官方练习|More problems on USACO')} <span>${more.length}</span></summary>
-        <p>${t('到官方题库读题并提交，回来记录结果。较早的原题可能要求文件输入和输出。|Read and submit on USACO. Record your result here. Older statements may require file input and output.')}</p>
-        ${more.map(externalEntry).join('')}</details></details>`;
-  };
-  return `<button class="listitem" id="mock">${t('限时模拟|Timed mock')} <span>${t('三题 · 4 小时|3 problems · 4 hours')}</span></button>
-    ${group('Bronze',!advanced)}${group('Silver',advanced)}
-    <details><summary>${t('课内练习|Lesson exercises')}</summary>${stages.map((label,i)=>{
-      const exercises=chapters.filter(c=>c.stage===i).flatMap(c=>lessons.filter(l=>l.ch===c.id).map(l=>byTask(l.task))).filter(m=>m&&!m.official);
-      return `<details><summary>${fmt(label)}</summary>${exercises.map(m=>taskItem(m)).join('')}</details>`;
-    }).join('')}</details>
-    <p>${t('站内题面经过改写，测试由本站编写。完整评测请到官方题库提交。|This site uses restated problems and its own tests. Submit on USACO for the full evaluation.')}</p>`;
+    const pending=local.filter(m=>{
+      const d=state.drafts[m.id],a=state.archive[m.official];
+      return d?.started?!d.passed:a?.result!==1&&a?.result!==2;
+    });
+    const next=pending.find(m=>state.last==='task/'+m.id)||pending.find(m=>state.drafts[m.id]?.started)||pending[0];
+    const list=local.map(m=>{
+      if(m!==next)return taskItem(m);
+      const old=state.archive[m.official];
+      const started=state.drafts[m.id]?.started||old?.used||old?.result||old?.note;
+      return item('task/'+m.id,fmt(m.title),started?t('继续 →|Resume →'):t('从这里开始 →|Start here →'),'suggested');
+    }).join('');
+    const log=t('提示与记录|Hints & results');
+    const archive=`<div class="archive">${more.map(externalEntry).join('')}</div>`;
+    const label=t('在 USACO 官网做题|Solve on USACO');
+    return `<p>${t('课内也有真题。这里的题与课内练习、模拟卷都不重复。|These past problems are different from the ones in lessons and mocks.')}</p>`+
+      (local.length?`<h3>${t('在本站做题|Solve here')}</h3><div class="mixed-list">${list}</div>
+      <details class="external" ${next?'':'open'}><summary>${label} (${more.length})<span>${log}</span></summary>${archive}</details>`:`<h3 class="row">${label}<span>${log}</span></h3>${archive}`);
+  },wirePractice);
 }
 function wirePractice(dlg){
-  $('#mock').onclick=mockList;
   for(const row of $$('[data-entry]',dlg)){
     const id=row.dataset.entry,select=$('select',row),a=state.archive[id]||{};
     const persist=()=>{state.archive[id]=a;save()};
@@ -133,31 +135,25 @@ function backups(){
 }
 export function menu(key){
   if(key==='retry'){retries();return}
-  const dlg=modal('USACO',`<nav class="tabs">${Object.entries(tabs).map(([id,text])=>`<button data-tab="${id}" aria-selected="${key===id}">${t(text)}</button>`).join('')}</nav><div class="directory">${({menu:curriculum,practice,progress})[key]()}</div>`,'drawer');
-  action(dlg,'tab',menu);
-  if(key==='progress')backups();
-  if(key==='practice')wirePractice(dlg);
-  if(key==='menu'){
-    const here=$('.current',dlg);if(here&&here.offsetTop>dlg.clientHeight*.72)$('.modal-body',dlg).scrollTop=here.offsetTop-dlg.clientHeight*.4;
-  }
+  if(key==='practice'){practice();return}
+  modal('进度与复盘|Progress and review',progress(),'drawer');
+  backups();
 }
 
 // Home is a table of contents. The root URL always reopens the working page.
 export function home(){
   const [,kind,id]=state.last.match(/(learn|task)\/([\w.-]+)/)||[];
   const current=kind==='task'?byTask(id):byLesson(id)||lessons[0];
-  const section=(label,href,info)=>`<a href="#${href}" class="home-link">${fmt(label)}<span>${fmt(info)}</span></a>`;
+  const section=(label,href)=>`<a href="#${href}" class="home-link">${fmt(label)}${icon('arrow',16)}</a>`;
+  const start=!state.course&&state.last==='learn/0.1'&&!state.drafts['lesson-0.1']?.started;
   $('#app').innerHTML=`<div class="home-body">
-    <h1 class="lesson-title">USACO</h1>
-    <div class="continue-row"><div>${kind==='learn'?esc(id)+' &nbsp; ':''}${fmt(current?.title||lessons[0].title)}</div><a class="primary-btn" href="#${esc(state.last)}">${t('继续学习 →|Continue →')}</a></div>
-    <div class="home-cols"><section><h2>${t('课程|Course')}</h2>${curriculum(true)}</section><section><h2>${t('训练|Training')}</h2>
-      ${section('往届真题|Past problems','practice','')}
-      ${section('限时模拟|Mock contests','mock','4 小时|4 hours')}
-      ${section('进度与复盘|Progress and review','progress','')}
-      ${section('语法与术语|Reference','reference','')}
-      ${state.exams[0]?`<h3>${t('最近一次模拟|Latest mock')}</h3>${section(paperTitle(state.exams[0]),'review/'+state.exams[0].start,stamp(state.exams[0].start))}`:''}
+    <a class="continue-row" href="#${esc(state.last)}"><h1>${kind==='learn'?esc(id)+' &nbsp; ':''}${fmt(current?.title||lessons[0].title)}</h1>
+      <span class="primary-btn">${t(start?'开始 →|Start →':'继续 →|Continue →')}</span></a>
+    <div class="home-cols"><section><h2>${t('课程|Course')}</h2>${curriculum()}</section><section><h2>${t('自主练习|Practice')}</h2>
+      ${section('课外真题|Extra problems','practice')}
+      ${section('整卷限时模拟|Timed mock contests','mock')}
+      ${section('进度与复盘|Progress and review','progress')}
     </section></div>
   </div>`;
-  for(const d of $$('.home-body details'))d.open=false;
   $('#app').scrollTop=0;
 }

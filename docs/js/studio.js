@@ -35,7 +35,7 @@ export function workbench({id,m,exam,afterMock,lang='py',nextSteps=''}){
   const bench=$('#bench');
   bench.innerHTML=`<div class="editor-toolbar"><div class="toolbar-left"><button class="file-tab" id="more-code" title="${t('历史记录与下载|History and download')}">${file}</button><span class="engine-status" id="engine"><span class="status-dot"></span><span id="engine-text">${language}</span></span></div>
     <div class="toolbar-right"><button class="toolbar-btn" id="clear">${t('清空|Clear')}</button>${exam||cpp?'':`<button class="toolbar-btn" id="step">${t('逐行|Step')}</button>`}<button class="${m?'toolbar-btn':'primary-btn'}" id="run" title="${t('运行|Run')} (⌘ / Ctrl + Enter)">${t('运行|Run')}</button>${m?`<button class="primary-btn" id="check" title="Shift + Enter">${t(exam?'提交|Submit':'检查|Check')}</button>`:''}<button class="toolbar-btn danger" id="stop" hidden>${t('停止|Stop')}</button></div></div>
-    <div id="editor" class="editor-container"><span id="placeholder">${t(cpp?'在这里写 C++ 代码…|Write your C++ code here…':'在这里写 Python 代码…|Write your Python code here…')}</span></div>
+    <div id="editor" class="editor-container"></div>
     <div class="split-handle-h horizontal" role="separator" aria-label="${t('调整输出区高度|Resize console')}" tabindex="0" aria-orientation="horizontal"></div>
     <div class="output-deck"><div class="output-header"><div class="output-tabs" role="tablist">
       <button class="output-tab" role="tab" data-panel="result">${t('输出|Output')}</button>
@@ -68,9 +68,8 @@ export function workbench({id,m,exam,afterMock,lang='py',nextSteps=''}){
     const mode=version?.checked===undefined?'none':version.checked===d.code?'same':'edited';
     if(!force&&displayed===mode)return;
     displayed=mode;
-    if($('#after'))$('#after').hidden=!(d.passed&&mode==='same');
     if(mode==='none'){
-      tests.innerHTML=`<div class="empty-output">${t(exam?'点提交记录当前版本。|Submit to record this version.':'点检查验证当前代码。|Click Check to test this version.')}</div>`;
+      tests.replaceChildren();
       return;
     }
     const stale=mode==='edited';
@@ -82,7 +81,7 @@ export function workbench({id,m,exam,afterMock,lang='py',nextSteps=''}){
       if(stale)return;
       if(exam){tests.innerHTML+=`<p>${t('已记录。|Submission recorded.')}</p>`;return}
       const {question,answer}=m.reflection;
-      tests.innerHTML+=`<details class="reflection"><summary>${fmt(question)}</summary><p>${fmt(answer)}</p></details><nav class="result-links">${nextSteps}</nav>`;
+      tests.innerHTML+=`<details class="reflection"><summary>${fmt(question)}</summary><p>${fmt(answer)}</p></details>${nextSteps?`<nav class="result-links">${nextSteps}</nav>`:''}`;
     }else if(exam){
       // An exception message can contain the secret test data itself.
       tests.innerHTML+=version.issue?.error==='CompileError'?errorPanel(version.issue,true,!stale):`<p>${t('交卷后可以查看失败的测试。|Review failing tests after the mock.')}</p>`;
@@ -105,13 +104,12 @@ export function workbench({id,m,exam,afterMock,lang='py',nextSteps=''}){
   cm.on('cursorActivity',highlight);highlight();
   function clearTrace(){if(traceLine){cm.removeLineClass(traceLine,'background','trace-line');traceLine=null}}
   function resetOutput(){
-    clearTrace();$('#placeholder').hidden=!!d.code;
-    $('#result').innerHTML=`<div class="empty-output">${fmt(m?'**运行** 使用输入栏的数据，**检查** 会测试更多输入。|**Run** uses the Input tab. **Check** runs additional tests.':cpp?'点击 **运行** 编译并运行代码。|Click **Run** to compile and run your program.':'点击 **运行** 测试代码，或点 **逐行** 查看每一步。|Click **Run** to test your code or **Step** to follow it line by line.')}</div>`;
-    if(exam)$('#result').innerHTML=`<div class="empty-output">${t('运行使用输入栏的数据。提交会记录本次结果。|Run uses the Input tab. Submit records the result.')}</div>`;
+    clearTrace();
+    $('#result').replaceChildren();
     showTests();
     if($('#sample'))$('#sample').hidden=panel!=='input-pane'||stdin.value===sample;
   }
-  resetOutput();showPanel(m&&checked()?.checked!==undefined?'tests':'result');save();
+  resetOutput();showPanel(m?(checked()?.checked!==undefined?'tests':'input-pane'):'result');save();
   $('#clear').onclick=()=>{if(!d.code){cm.focus();return}keepDraft(d);cm.setValue('');cm.focus()};
   cm.on('change',()=>{d.code=cm.getValue();resetOutput();save()});
   stdin.oninput=()=>{d.input=stdin.value;resetOutput();save()};
@@ -128,7 +126,7 @@ export function workbench({id,m,exam,afterMock,lang='py',nextSteps=''}){
       for(const fold of document.querySelectorAll('#read details.fold'))fold.open=false;
       $('#reader').scrollTop=0;
     }else keepDraft(d);
-    fill('',sample);cm.clearHistory();showPanel('result');
+    fill('',sample);cm.clearHistory();showPanel(m?'input-pane':'result');
   }
   $('#more-code').onclick=()=>{
     const versions=[...d.history];

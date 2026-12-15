@@ -62,7 +62,8 @@ function render(){
   const dlg=$('#dialog');if(dlg.open)dlg.close();
   document.documentElement.lang=state.lang==='en'?'en':'zh-CN';theme();
   let path=location.hash.slice(1)||state.last||defaultPage;
-  if(!state.active&&/^(menu|practice|progress|reference|mock|retry|review)(\/\d+)?$/.test(path)){
+  if(path==='menu')path='home';
+  if(!state.active&&/^(practice|progress|reference|mock|retry|review)(\/\d+)?$/.test(path)){
     const wasHome=!!$('.home-view');
     history.replaceState(null,'','#'+(wasHome?'home':state.last));
     if(!$('#read')&&!wasHome)render();
@@ -90,13 +91,13 @@ function render(){
   if(location.hash!=='#'+path)history.replaceState(null,'','#'+path);
   const parent=m&&lessonOf(m.id);
   if(l||parent)state.course=type+'/'+id;
-  const title=overview?t('主页|Home'):l?`${l.id} ${fmt(l.title)}`:parent?`${parent.id} · ${t('本课练习|Exercise')}`:m.mixed?t('独立练习|Mixed practice'):t('模拟复盘|Mock review');
+  const title=overview?t('主页|Home'):l?`${l.id} ${fmt(l.title)}`:parent?`${parent.id} · ${t('本课练习|Exercise')}`:m.mixed?t('课外真题|Extra problems'):t('模拟复盘|Mock review');
   document.title=overview?'USACO · Bronze to Gold':t((l||m).title)+' · USACO';
   const wordmark='<span class="brand-mark">US</span><span class="brand-name">ACO</span>';
-  $('#mast').innerHTML=`<div class="topbar-left">${exam?`<span class="brand">${wordmark}</span>`:`<button id="menu" class="icon-btn" aria-label="${t('课程目录|Lessons')}" title="${t('课程目录|Lessons')}">${icon('menu')}</button><a href="#home" class="brand" aria-label="${t('USACO 主页|USACO Home')}">${wordmark}</a>`}<span class="topbar-sep">/</span>${exam?examHead(exam):`<div class="topbar-crumb"><strong>${title}</strong></div>`}</div>
-    <div class="topbar-right">${exam?`<time id="time"></time><button id="finish" class="toolbar-btn">${t('结束模拟|Finish mock')}</button>`:`<button class="text-btn" id="reference">${t('速查|Reference')}</button><button class="text-btn" id="practice">${t('练习|Practice')}</button><a class="text-btn ${overview?'active':''}" href="#home">${t('主页|Home')}</a>`}
+  $('#mast').innerHTML=`<div class="topbar-left"><span class="brand">${wordmark}</span><span class="topbar-sep">/</span>${exam?examHead(exam):`<div class="topbar-crumb"><strong>${title}</strong></div>`}</div>
+    <div class="topbar-right">${exam?`<time id="time"></time><button id="finish" class="toolbar-btn">${t('结束模拟|Finish mock')}</button>`:`<button class="text-btn" id="reference">${t('速查|Reference')}</button>${overview?'':`<a class="text-btn" href="#home">${t('主页|Home')}</a>`}`}
       <button id="theme" class="icon-btn" aria-label="${t('切换明暗|Switch theme')}">${icon(state.dark?'sun':'moon')}</button>${languagePicker()}</div>`;
-  if(!exam){$('#menu').onclick=()=>menu('menu');$('#practice').onclick=()=>menu('practice');$('#reference').onclick=reference}
+  if(!exam)$('#reference').onclick=reference;
   $('#theme').onclick=()=>{state.dark=!state.dark;theme();$('#theme').innerHTML=icon(state.dark?'sun':'moon');save()};
   bindLanguage();
   $('#app').className=overview?'home-view':'workspace';

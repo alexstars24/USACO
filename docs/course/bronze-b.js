@@ -17,7 +17,11 @@ L('4.1','排序后能直接知道什么？|Read counts from a sorted list',[
  S('排序和减半有什么关系？|Why does halving matter for sorting?',
  '一个数本身已经排好。两个排好序的小组，可以每次比较各自剩下的第一项，取较小的一项放到结果末尾。试着合并 `[2, 7]` 和 `[1, 4]`。|A single value is already sorted. To merge two sorted groups, compare their first remaining items and move the smaller one to the result. Try merging `[2, 7]` and `[1, 4]`.',
  W(['左|Left','右|Right','合并结果|Result'],[['2, 7','1, 4','—'],['2, 7','4','1'],['7','4','1, 2'],['7','—','1, 2, 4'],['—','—','1, 2, 4, 7']]),
- '把 8 个单独的数两两合并，组长依次变成 2、4、8。每轮中，8 个数各移入结果一次。一般地，每轮处理 n 项，共约 log₂ n 轮，所以总量是 O(n log n)。用这个量级估算 Python 给普通整数排序的最坏时间。|Start with eight singletons and merge pairs of groups into lengths 2, 4 and 8. All eight items move once each round. In general we process n items for about log₂ n rounds, giving O(n log n). Use this as a worst-case estimate for Python sorting ordinary integers.')
+ '哪一边先空了？另一边的剩余部分已经排好，可以直接接上。再想想：两组都排好时，为什么只比较各组剩下的第一项就够了？|Which group ran out first? The other group is already in order, so we can copy the rest. Why was it enough to compare only the first remaining item in each group?'),
+ S('每一轮要移动多少个数？|How much work is one round?',
+ '每组的第一项都是该组剩下的最小值。两个最小值里较小的那个，就是所有剩余数里最小的。这样每次能放好一个数。\n\n把 8 个数各自看成排好序的一组，开始两两合并。第一轮做四次小合并，第二轮只有两次。第二轮的工作量也减半了吗？|The first item in each group is its smallest remaining value. The smaller of those two is the smallest remaining value overall. Each step puts one item in place.\n\nStart with eight groups of one. Merge pairs of groups. We do four merges in the first round and only two in the second. Does the work halve too?',
+ W(['轮次|Round','合并后的组长|New group size','移入结果的项数|Items moved'],[[1,2,'4 × 2 = 8'],[2,4,'2 × 4 = 8'],[3,8,'1 × 8 = 8']]),
+ '合并次数减半，每次移动的项数却翻倍。每轮仍处理 8 项，三轮共 24 项。组长翻倍到 n 和从 n 减半到 1 需要同样多轮，约为 log₂ n。每轮处理 n 项，因此时间是 O(n log n)。这也是估计 Python 对普通整数排序时常用的最坏情况上界。|Half as many merges move twice as many items each. That is eight per round and 24 in total. Doubling the group size to n takes as many rounds as halving n down to 1: about log₂ n. With n items per round this takes O(n log n) time. Use that worst-case estimate for Python sorting ordinary integers too.')
 ],Q('`[1, 3, 3, 3, 9]` 中至少为 3 的数有几个？|How many entries of `[1, 3, 3, 3, 9]` are at least 3?', ['2','3','4'],2,'第一个 3 在下标 1。从这里起有 5 − 1 = 4 项。|The first 3 is at index 1. There are 5 − 1 = 4 entries from there onward.'));
 
 L('4.2','排除不可能更优的选择|Rule out unnecessary candidates',[
@@ -28,13 +32,25 @@ L('4.2','排除不可能更优的选择|Rule out unnecessary candidates',[
  S('为什么只试给出的高度就够了？|Why do the listed heights suffice?',
  '任取一个可行高度。把横杆抬到当前合格者中最低的高度，所有原本合格的人仍合格，目标也不会变差。于是一定有一个最优高度出现在输入里。\n\n一种值得检查的选择叫**候选**。把许多选择归到同一个候选，需要这样的理由。|Take any feasible height. Raise it to the shortest reach among those who qualify. Everyone who qualified still does, and the height cannot get worse. So some best height must appear in the input.\n\nA choice worth checking is a **candidate**. We need a reason like this to replace many choices with one candidate.',
  C('a = sorted([8, 3, 6, 6])\nbest = 0\nfor i in range(len(a)):\n    if i > 0 and a[i] == a[i - 1]:\n        continue\n    if len(a) - i >= 2:\n        best = a[i]\nprint(best)','','6'),
- '`continue` 直接进入下一轮。相同高度只看第一次。每个可行高度都比之前的大，所以可以直接替换答案。若另一道题要在同分时保留较小值，按从小到大尝试时就只在严格变好时替换。|`continue` skips to the next iteration. Only use the first occurrence of each height. Every feasible height is higher than the previous one, so replace the answer. In a different task that favors the smaller candidate on tied scores, scan upward and replace only for a strictly better score.')
-],Q('两种方案得分都是 12，要求同分时选较小编号。已记录 4，后来看到 6，怎么办？|Scores tie at 12. Smaller ID wins. You recorded 4, then saw 6. What now?', ['保留 4|Keep 4','换成 6|Switch to 6','相加|Add them'],0,'题目规定了得分相等时的次要标准。|The problem tells us how to break an equal-score tie.'),'college');
+ '`i > 0` 先确认存在前一项。若当前高度与前一项相同，`continue` 跳过这一轮。为什么要留第一个 6？试着算出从两个 6 各自往后看能数到几个人。|The check `i > 0` makes sure a previous entry exists. If the heights agree, `continue` skips this iteration. Why keep the first 6? Count the people from each 6 to the end.'),
+ S('第二个 6 漏掉了谁？|Who is missing at the second 6?',
+ '给排好序的四个人取名 A、B、C、D，对应高度 `[3, 6, 6, 8]`。把横杆放到 6，B 和 C 都摸得到。试着用 `n - i` 分别从下标 1 和 2 开始计数。|Call the four people A, B, C and D in sorted order, with heights `[3, 6, 6, 8]`. At height 6 both B and C qualify. Try counting with `n - i` from index 1 and then index 2.',
+ W(['i','高度|Height','从 i 到末尾|From i onward','n − i'],[[0,3,'A B C D',4],[1,6,'B C D',3],[2,6,'C D',2],[3,8,'D',1]]),
+ '第二个 6 漏掉了 B。只有取第一次出现的下标，左边的人才都严格低于横杆。跳过重复值后，横杆越来越高。每遇到一个仍有至少两个人够到的高度，就能替换旧答案。|The second 6 misses B. Only at the first occurrence is everyone to the left strictly below the bar. Once we skip duplicates, the heights increase. Each new height that at least two people can reach improves the answer.'),
+ S('最高分有两个，留哪一个？|What if two choices tie?',
+ '比赛按得分选人，同分选编号小的。按编号从小到大读成绩。读到 6 号时，他与 4 号同分。若用 `score >= best`，程序会留下谁？|Select the highest score, breaking ties by smaller ID. Read scores in increasing ID order. Player 6 ties player 4. Who wins if we update on `score >= best`?',
+ C('best = -1\nwinner = 0\nfor player, score in [(2, 8), (4, 12), (6, 12)]:\n    if score >= best:\n        best = score\n        winner = player\nprint(winner)','','6'),
+ '这里所有分数都非负，所以用 −1 开始。把 `>=` 改成 `>`，再试一次。为什么这次能保留较小的编号？如果打乱输入顺序，这个办法还可靠吗？|All scores here are nonnegative, so we start at −1. Change `>=` to `>` and run again. Why does that keep the smaller ID? Would it still work if the IDs came in a different order?')
+],Q('两种方案得分都是 12，要求同分时选较小编号。已记录 4，后来看到 6，怎么办？|Scores tie at 12. Smaller ID wins. You recorded 4, then saw 6. What now?', ['保留 4|Keep 4','换成 6|Switch to 6','相加|Add them'],0,'同分时保留较小编号。若先读到 6 号，再读到同分的 4 号，就要换成 4 号。只有按编号递增处理时，才可以直接忽略同分者。|The smaller ID wins. If 6 came first and 4 tied it later, we would need to switch to 4. Ignoring ties works here because we process IDs in increasing order.'),'college');
 
 L('4.3','眼前的选择何时可靠？|Justify a greedy choice',[
  S('有限的钱能买几本书？|How many books can you buy?',
  '有 10 元，书价为 7、2、3、4。目标是本数最多。先买 7 元的，剩下的钱只能再买一本。先买最便宜的三本，一共 9 元。\n\n每一步按同一条规则选当前最合适的选项，选完就保留，这种方法叫**贪心**。接下来要证明它在这里可靠。|You have 10 dollars and books cost 7, 2, 3 and 4 dollars. You want the most books. Buying the 7-dollar book leaves room for only one more. The three cheapest together cost 9.\n\nA **greedy** method commits to a locally preferred choice at each step. We need to justify that choice for this particular goal.',
  C('money = 10\ncount = 0\nfor price in sorted([7, 2, 3, 4]):\n    if price > money:\n        break\n    money -= price\n    count += 1\nprint(count)','','3')),
+ S('最便宜的书一定能选吗？|Can we include the cheapest book?',
+ '这次预算为 8，书价为 2、3、4、8。最便宜的三本也要 9，最多只能买两本。若已经选了 3 和 4，用 2 替换其中一本，会失去什么？|Try a budget of 8 with prices 2, 3, 4 and 8. Even the three cheapest cost 9, so buying two is optimal. Suppose you chose 3 and 4. What do you lose by replacing one of them with 2?',
+ W(['选择|Books','花费|Cost','本数|Count'],[['3, 4',7,2],['2, 4',6,2],['2, 3',5,2]]),
+ '原方案已经达到最多本数。换入更便宜的书既不会超预算，也不会减少本数。我们找到了另一份同样好的方案，而且它包含最便宜的书。要把这个结论用到任意书价，刚才的推理依赖哪些具体数字？|We already had the maximum number. Substituting a cheaper book stays within budget and preserves the count. We found an equally good purchase that includes the cheapest book. Which specific numbers did that argument depend on?'),
  S('换掉一本会变差吗？|Can an exchange make things worse?',
  '取任意一种本数最多的买法。如果它没买最便宜的书，把买到的一本换成最便宜的。本数没变，花费只会减少或不变。于是有一种最优买法包含最便宜的书。\n\n扣掉这本的价格，剩下的还是同样的问题。每次都能这样换，直到下一本买不起。之后的书更贵或同价，也买不起。这就证明了贪心的每一步都安全。|Take any purchase with the maximum number of books. If it omits the cheapest book, swap a purchased book for that one. The count stays the same and the cost cannot rise. So an optimal purchase can include the cheapest book.\n\nPay for that book. The remaining problem has the same form. Repeat the exchange until the next book is unaffordable. Later books cost at least as much, so none will fit. This justifies each greedy step.',
  T(['如果换了目标|Change the goal','会怎样？|What changes?'],[['总页数最多|Most pages','一册贵书可能比两册便宜书厚|One expensive book may be longer than two cheap ones']]),
@@ -45,6 +61,10 @@ L('4.4','按结束时间安排活动|Choose non-overlapping events',[
  S('最早开始的活动一定要参加吗？|Should you pick the earliest start?',
  '想参加尽量多场活动。每场都要全程参加；一场结束时可以立刻参加下一场。A 从 1 到 9，B 从 2 到 4，C 从 4 到 6。最早开始的 A 占满了 B 和 C 的时间。选 B、C 能参加两场。|Attend as many full events as possible. You may start another as soon as one ends. A runs from 1 to 9, B from 2 to 4 and C from 4 to 6. The earliest start, A, blocks both B and C. Choosing B and C allows two events.',
  T(['活动|Event','开始|Start','结束|Finish'],[['B',2,4],['C',4,6],['A',1,9]])),
+ S('换掉第一场，后面还能去吗？|Can we keep the later events?',
+ '你选了 1–5、5–7、8–9 三场。现在多了一场 3–4。试着用它替换第一场。虽然出发晚了，哪一场让你更早有空？|Your schedule is 1–5, 5–7 and 8–9. Another event runs from 3 to 4. Try replacing your first event with it. Even though it starts later, when will you be free?',
+ W(['第一场|First event','空闲时刻|Free at','还能参加|Still possible'],[['1–5',5,'5–7, 8–9'],['3–4',4,'5–7, 8–9']]),
+ '以后每场的开始时间都不早于 5，自然也不早于 4。后面的安排原样保留。要保证换完不损失场次，替换进去的活动最迟可以什么时候结束？|Every later start is at least 5, so it is also at least 4. We can keep the entire rest of the schedule. How late could the replacement finish while still guaranteeing that?'),
  S('让空闲时间尽早开始|Become free as early as possible',
  '把最优方案的第一场换成结束最早的一场。新活动结束得不晚，所以后面的活动仍能全部参加。接着只考虑来得及参加的活动，再用同一个理由。|Replace the first event in an optimal schedule with the one that ends earliest. It ends no later, so every later event still fits. Now restrict attention to events we can still reach and repeat the same argument.',
  C('events = [(1, 9), (2, 4), (4, 6)]\norder = []\nfor start, end in events:\n    order.append((end, start))\nfree = 0\nfor end, start in sorted(order):\n    if start >= free:\n        print(start, end)\n        free = end','','2 4\n4 6'),
@@ -133,5 +153,9 @@ L('6.4','用两个前缀和求中间一段|Subtract two prefixes',[
  S('先写清编号从哪里开始|Choose the numbering first',
  '天数从 1 开始，左右两端都要。要 L 到 R 天，就取前 R 天之和，减去前 L−1 天之和。L 等于 1 时，正好能用那个额外的 0。|Number days from 1 and include both ends. For days L through R take the first R days and subtract the first L−1 days. When L is 1, the extra zero makes this work without any exception.',
  C('P = [0, 3, 8, 10, 14]\nfor L, R in [(2, 3), (1, 2), (4, 4)]:\n    print(P[R] - P[L - 1])','','7\n8\n4'),
- '准备 P 要 O(n)。每次回答只需一次减法，q 次询问合计 O(n+q)。若题面改为从 0 开始的下标 l 到 r，两端都含，那么右端之前连同右端有 r+1 项，应写 `P[r+1] - P[l]`。|Building P costs O(n). Each question needs one subtraction, giving O(n+q) for q questions including preparation. For zero-based indices l through r inclusive, there are r+1 items through the right end, so use `P[r+1] - P[l]`.')
+ '准备 P 时把 n 天的雨量各加一次。每次提问只读两个数，做一次减法。若有 q 次提问，两部分先后执行，合起来用时 O(n+q)。|Building P adds each of the n readings once. Each question needs two lookups and one subtraction. With q questions, preparation and answering take O(n+q) time together.'),
+ S('改用从零开始的下标呢？|What changes with zero-based indices?',
+ '还是求第二、三天的雨量。这两天在 `rain` 里的下标是 1 和 2。`P` 的下标却表示天数。先别套公式：算到下标 2 为止一共包含几天？又要去掉开头几天？|We still want days two and three. Their indices in `rain` are 1 and 2, but an index in `P` counts days. Up to and including index 2, how many days have we counted? How many must we remove from the beginning?',
+ W(['项目|Part','下标|Indices','天数|Days','总量|Sum'],[['取到右端|Through right end','0, 1, 2',3,'P[3] = 10'],['去掉左端之前|Before left end','0',1,'P[1] = 3'],['剩下|Kept','1, 2',2,'10 − 3 = 7']]),
+ '下标 0 到 r 共 r+1 项。下标 l 前面正好是 l 项。要保留下标 l 到 r，含两端，就用 `P[r+1] - P[l]`。试试只留下下标 0：你应该得到哪两个前缀的差？|From index 0 through r there are r+1 items. Exactly l items come before index l. For indices l through r inclusive, use `P[r+1] - P[l]`. If you want only index 0, which two prefixes do you subtract?')
 ],Q('天数从 1 编号。只求第 5 天，应写什么？|For days starting at 1, how do you get just day five?', ['P[5] − P[4]','P[5] − P[5]','P[6] − P[5]'],0,'前五天减去前四天。|Subtract the first four days from the first five.'),'rainfall');

@@ -27,20 +27,20 @@ const forward=(path,label)=>`<a class="page-nav-btn primary" href="#${path}">${f
 const back=(path,label)=>`<a class="back" href="#${path}">${icon('back',15)} ${fmt(label)}</a>`;
 export function lesson(l){
   const q=l.quiz, n=lessons.indexOf(l), prev=lessons[n-1],next=lessons[n+1];
-  const target=['10.4','20.4'].includes(l.id)?forward('mock','选择模拟卷|Choose mock'):l.task?forward(`task/${l.task}`,'本课练习|Exercise'):next?forward('learn/'+next.id,'下一课|Next lesson'):forward('mock','选择模拟卷|Choose mock');
+  const mock=['10.4','20.4'].includes(l.id);
+  const target=mock?forward('mock','选择模拟卷|Choose mock'):l.task?forward(`task/${l.task}`,'本课练习|Exercise'):forward('learn/'+next.id,'下一课|Next lesson');
+  const skip=next&&(l.task||mock)?`<a class="textlink" href="#learn/${next.id}">${t('下一课|Next lesson')} →</a>`:'';
   const article=$('#read');
   const bench=workbench({id:'lesson-'+l.id,lang:l.lang});
   const limit=l.pages.length;
-  const link=(a,dir)=>a?`<a class="lesson-nav-link" href="#learn/${a.id}">${dir<0?'← ':''}${a.id} ${fmt(a.title)}${dir>0?' →':''}</a>`:'<span></span>';
   function show(i,move=true){
     const p=l.pages[i],quiz=!p;
     state.pages[l.id]=i;
-    article.innerHTML=`<div class="lesson-top-row"><div class="lesson-chapter-tag">${l.ch?`${t('第|Chapter ')}${l.ch}${t(' 章|')}: `:''}${fmt(chapters[l.ch].name)} · ${l.id}</div>
-        <div class="page-steps">${[...l.pages,null].map((page,j)=>`<button class="page-step-pill ${j===i?'active':''}" aria-current="${j===i?'step':'false'}" data-page="${j}" title="${page?esc(t(page.title)):t('自测|Quiz')}">${page?j+1:t('自测|Quiz')}</button>`).join('')}${l.task?`<a class="page-step-pill" href="#task/${l.task}">${t('本课练习|Exercise')}</a>`:''}</div></div>
+    article.innerHTML=`<div class="lesson-top-row"><div class="lesson-chapter-tag">${l.ch?`${t('第|Chapter ')}${l.ch}${t(' 章|')}: `:''}${fmt(chapters[l.ch].name)}</div>
+        <div class="page-steps">${[...l.pages,null].map((page,j)=>`<button class="page-step-pill ${j===i?'active':''}" aria-current="${j===i?'step':'false'}" data-page="${j}" title="${page?esc(t(page.title)):t('自测|Quiz')}">${page?j+1:t('自测|Quiz')}</button>`).join('')}${l.task&&!quiz?`<a class="page-step-pill" href="#task/${l.task}">${t('本课练习|Exercise')}</a>`:''}</div></div>
       <h1 class="lesson-title">${fmt(quiz?'检查理解|Check your understanding':p.title)}</h1>
       <div class="page-stage"><div class="prose">${quiz?`<section class="quiz"><p>${fmt(q.ask)}</p><div id="options">${q.options.map((o,j)=>`<button data-answer="${j}">${fmt(o)}</button>`).join('')}</div><div id="feedback" role="status"></div></section>`:prose(p.body)+figure(p.figure,i)+(p.after?prose(p.after):'')}</div></div>
-      <nav class="page-nav-row">${i?`<button class="page-nav-btn" data-page="${i-1}">${t('← 上一步|← Back')}</button>`:'<span></span>'}${quiz?target:`<button class="page-nav-btn primary" data-page="${i+1}">${t('下一步 →|Next →')}</button>`}</nav>
-      <div class="lesson-footer-nav">${link(prev,-1)+link(next,1)}</div>`;
+      <nav class="page-nav-row">${i?`<button class="page-nav-btn" data-page="${i-1}">${t('← 上一步|← Back')}</button>`:prev?back('learn/'+prev.id,'上一课|Previous lesson'):'<span></span>'}${quiz?`<span class="actions">${skip}${target}</span>`:`<button class="page-nav-btn primary" data-page="${i+1}">${t('下一步 →|Next →')}</button>`}</nav>`;
     if(move){$('#reader').scrollTo({top:0,behavior:'instant'});state.scroll[state.last]=0}
     action(article,'page',j=>show(+j));
     action(article,'example',()=>bench.example(p.figure,$('#inline-output')));
@@ -95,17 +95,16 @@ function explanation(m){
 export function problem(m,exam=null,afterMock=null){
   const linked=lessonOf(m.id), next=linked&&lessons[lessons.indexOf(linked)+1];
   const path=afterMock?`review/${afterMock.start}`:linked?`learn/${linked.id}`:state.course||'practice';
-  const prevLabel=afterMock?'模拟复盘|Mock review':linked?'返回课程|Lesson':state.course?'返回课程|Back to course':'练习|Practice';
+  const prevLabel=afterMock?'模拟复盘|Mock review':linked?'返回课程|Lesson':state.course?'返回课程|Back to course':'课外真题|Extra problems';
   // The four stopping points in 0.9 offer a single unlabeled transfer problem.
   const checkpoint=['1.4','2.2','3.2','4.2'].includes(linked?.id);
   const fresh=(m.mixed||checkpoint)&&tasks.find(other=>{
     const old=state.archive[other.official];
     return other.mixed&&other.id!==m.id&&!state.drafts[other.id]?.started&&!old?.used&&!old?.result&&!old?.note;
   });
-  const nextStep=afterMock?forward(path,prevLabel):next?forward('learn/'+next.id,'下一课|Next lesson'):
-    fresh?forward('task/'+fresh.id,'下一道新题|Next unseen problem'):forward('practice','更多练习|More practice');
-  const alternative=checkpoint&&fresh?`<a class="textlink" href="#task/${fresh.id}">${t('试一道新题|Try an unseen problem')}</a>`:
-    m.mixed&&state.course?`<a class="textlink" href="#${path}">${t(prevLabel)}</a>`:'';
+  const nextStep=afterMock?'':next?forward('learn/'+next.id,'下一课|Next lesson'):
+    fresh?forward('task/'+fresh.id,'下一道新题|Next unseen problem'):path!=='practice'?forward('practice','更多真题|More problems'):'';
+  const alternative=checkpoint&&fresh?`<a class="textlink" href="#task/${fresh.id}">${t('试一道新题|Try an unseen problem')}</a>`:'';
   const article=$('#read');
   article.classList.add('problem','prose');
   const source=m.official||m.subtask;
@@ -122,8 +121,8 @@ export function problem(m,exam=null,afterMock=null){
       ${table(['原题测试编号|Official inputs','额外条件|Extra condition'],groups)}
       <p>${t('左栏是当年比赛的测试编号。本站使用另一组测试。|These numbers refer to the original contest. Local tests are different.')}</p></details>`:''}
     ${exam?'':`<details class="fold"><summary>${t('我的思路|My notes')}</summary><textarea id="notes" rows="5" aria-label="${t('我的思路|My notes')}" placeholder="${t('打算怎么做？为什么成立？哪个输入值得测？|How will it work? Why? What input might break it?')}"></textarea>${result}</details>
-      <details class="fold"><summary>${t('提示与题解|Hints and solution')}</summary><div class="helps actions">${m.syntax?`<button data-help="syntax">${t('语法|Syntax')}</button>`:''}<button data-help="hint">${t('提示|Hint')}</button><button data-help="explain">${t('解题思路|Explanation')}</button><button data-help="solution">${t('查看代码|Show solution')}</button></div><p>${t('通过前查看提示、思路或参考代码，本次练习会记为辅助完成。|Using a hint, explanation or solution before passing marks this attempt as assisted.')}</p></details>
-      <nav class="row foot">${back(path,prevLabel)}<span id="after" hidden>${nextStep}</span></nav>`}`;
+      <details class="fold"><summary>${t('提示与题解|Hints and solution')}</summary><div class="helps actions">${m.syntax?`<button data-help="syntax">${t('语法|Syntax')}</button>`:''}<button data-help="hint">${t('提示|Hint')}</button><button data-help="explain">${t('解题思路|Explanation')}</button><button data-help="solution">${t('查看代码|Show solution')}</button></div><p>${t('通过前查看提示、思路或参考代码，本次会记为辅助完成。|Before you pass, all but Syntax count as help.')}</p></details>
+      <nav class="row foot">${back(path,prevLabel)}</nav>`}`;
   // Preserve notes and help use from problems previously listed as archive links.
   if(m.mixed&&entry&&!state.drafts[m.id]?.started){
     state.drafts[m.id]={notes:entry.note||'',assisted:!!entry.used||entry.result===2,retry:!!entry.result};
@@ -151,7 +150,7 @@ export function problem(m,exam=null,afterMock=null){
       if($('#more',dlg))$('#more',dlg).onclick=()=>{d.hint++;help('hint')};
     }else if(key==='explain'){reveal();explanation(m)}
     else{
-      const show=()=>{reveal();modal('参考代码|Solution',preview(m.solution)+prose('关掉参考代码，自己重写，再解释每一步。|Close the solution, write it in your own words and explain each step.'))};
+      const show=()=>{reveal();modal('参考代码|Solution',preview(m.solution))};
       if(solved()||d.assisted)show();else confirmBox('查看代码？|Show solution?', '本次练习会记为使用过帮助。编辑器里的代码会保留。|This attempt will be marked assisted. Your editor stays unchanged.', '查看代码|Show solution',show);
     }
   }

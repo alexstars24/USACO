@@ -117,18 +117,23 @@ P('codes','信号序列|Signal sequences',
  '输入一行 n 和 k，1 ≤ n ≤ 16，0 ≤ k ≤ n。输出一个整数。|Read n and k from one line, 1 ≤ n ≤ 16 and 0 ≤ k ≤ n. Print one integer.',
  [['4 2',3],['1 0',1],['1 1',1],['6 4',0],['5 3',1],['7 2',15],['8 1',8]],
  ['可以先生成所有长度为 n 的字符串再检查吗？|Could you first generate all length-n strings and test them?', '前面已经出现 AA 时，后面还能挽救吗？|Can a suffix repair an earlier AA?'],
- '把下一位的两种选择分别交给递归。末位已经是 A 时，只能接 B。长度达到 n，检查 A 的个数。这里字符串相加产生新的字符串，返回后调用者自己的旧字符串不变，因此无需手动删字符。样例是 ABAB、ABBA、BABA。|Try each next letter recursively. After A, only B is legal. At length n test the A count. String addition creates a new string, so the caller keeps its old string on return and no manual deletion is needed. The sample permits ABAB, ABBA and BABA.',
+ '先沿用课堂的 `path` 列表。`count()` 返回从当前开头出发，能完成多少个合格的词。每次调用都有自己的 `total`，所有调用共用 `path`。\n\n**什么时候返回 1？** 长度到 n 才判断。`path.count("A")` 数列表中有几个 A。恰好 k 个才返回 1，否则返回 0。例如 n = 3、k = 2 时，ABA 返回 1，ABB 返回 0。\n\n**从哪里接着试？** 若已有 AB，先加 A，递归得到 1。弹出这个 A，恢复 AB，再加 B，得到 0。开头 AB 的答案就是 1 + 0。每次添加前都跳过会产生 AA 的选择。\n\n每个合法的词都能依次选出自己的字母，也只对应这一条路径。最多有 2ⁿ 个完整的词，每个词检查 A 的次数至多读 n 项，总用时上界为 O(n × 2ⁿ)。|Use the same `path` list as in the lesson. `count()` returns the number of valid words we can finish from that beginning. Each call has its own `total`. All calls share `path`.\n\n**When do we return 1?** Wait until the length reaches n. `path.count("A")` counts the A entries. Return 1 if there are exactly k, otherwise 0. For n = 3 and k = 2, ABA returns 1 and ABB returns 0.\n\n**Where do we resume?** From AB, append A and get 1 from the recursive call. Pop that A to restore AB, then try B and get 0. The count for AB is 1 + 0. Before every append, skip any choice that would create AA.\n\nEvery valid word can be built letter by letter in exactly one way. At most 2ⁿ words reach full length. Checking the A count reads at most n letters each time, giving an O(n × 2ⁿ) time bound.',
  `n, k = map(int, input().split())
-def count(s):
-    if len(s) == n:
-        if s.count("A") == k:
+path = []
+def count():
+    if len(path) == n:
+        if path.count("A") == k:
             return 1
         return 0
-    total = count(s + "B")
-    if not s or s[-1] != "A":
-        total += count(s + "A")
+    total = 0
+    for letter in "AB":
+        if letter == "A" and path and path[-1] == "A":
+            continue
+        path.append(letter)
+        total += count()
+        path.pop()
     return total
-print(count(""))`,{sample:'符合条件的是 `ABAB`、`ABBA` 和 `BABA`。例如 `BAAB` 有两个 A，但它们紧挨着。|The valid strings are `ABAB`, `ABBA` and `BABA`. In `BAAB` the two A’s are adjacent.'});
+print(count())`,{sample:'符合条件的是 `ABAB`、`ABBA` 和 `BABA`。例如 `BAAB` 有两个 A，但它们紧挨着。|The valid strings are `ABAB`, `ABBA` and `BABA`. In `BAAB` the two A’s are adjacent.'});
 
 P('visits','第一次重访|First return',
  '依次给出到访的站号。找出第一次到访一个已经见过的站时，这是第几次到访。次数从 1 开始。若没有重访，输出 −1。|Given a list of stop IDs, find the first visit to a stop already visited. Visits are numbered from 1. Print −1 if there is no repeat.',
