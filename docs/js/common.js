@@ -48,7 +48,19 @@ export const t=text=>{
 };
 export const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const fmt=text=>esc(t(text)).replace(/`([^`]+)`|\*\*(.+?)\*\*/g,(_,code,bold)=>code?`<code>${code}</code>`:`<strong>${bold}</strong>`).replaceAll('\n','<br>');
-export const prose=text=>t(text).split('\n\n').map(p=>`<p>${fmt(p)}</p>`).join('');
+export const prose=text=>t(text).split('\n\n').map(block=>{
+  const lines=block.split('\n').filter(Boolean);
+  if(!lines.some(line=>line.startsWith('- ')))return `<p>${fmt(block)}</p>`;
+  let html='',items=[],para=[];
+  const flushPara=()=>{if(para.length){html+=`<p>${fmt(para.join('\n'))}</p>`;para=[]}};
+  const flushList=()=>{if(items.length){html+=`<ul class="spec-list">${items.map(item=>`<li>${fmt(item)}</li>`).join('')}</ul>`;items=[]}};
+  for(const line of lines){
+    if(line.startsWith('- ')){flushPara();items.push(line.slice(2))}
+    else{flushList();para.push(line)}
+  }
+  flushPara();flushList();
+  return html;
+}).join('');
 export const ext=(url,label)=>`<a class="textlink" href="${esc(url)}" rel="noopener noreferrer" target="_blank">${fmt(label)} ${icon('external',14)}</a>`;
 export function draft(id){return state.drafts[id]??={}}
 export const reviewKey=(time,id)=>`review-${time}-${id}`;

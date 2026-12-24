@@ -71,3 +71,25 @@ dialog:not(.drawer,.small):has(pre.source){width:min(830px,90vw)}
 .reflection{margin:4px 0 12px}.reflection summary{padding:4px 0;color:var(--text);font:16px/1.55 var(--serif)}
 .reflection p{font:16px/1.55 var(--serif);color:var(--muted);margin:4px 0 12px 13px}
 .result-links{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px}
+/* Explicit syntax pattern card, matching PyForge's editorial style. */
+.syntax-card{margin:16px 0 18px;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-md);background:var(--bg-subtle);overflow:hidden}
+.syntax-card-label{padding:6px 14px 5px;font:600 11px/1.3 var(--sans);letter-spacing:0.05em;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--border)}
+.syntax-card-code{margin:0;padding:12px 15px;font:13.5px/1.6 var(--mono);color:var(--text);white-space:pre;overflow-x:auto;overflow-wrap:normal;background:var(--surface)}
+.syntax-card-note{padding:9px 15px;font:14px/1.55 var(--sans);color:var(--text-secondary);border-top:1px solid var(--border)}
+.syntax-card-note code{font-size:0.88em}
+/* Scannable bullet lists for specs and I/O rules. */
+.spec-list{margin:0 0 16px;padding-left:20px}
+.spec-list li{margin:0 0 7px;line-height:1.65}
+.spec-list li:last-child{margin-bottom:0}
+/* Walkthrough action bar & problem footer/help polish. */
+.walk-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.walk-actions .muted-link{color:var(--dim);font-weight:400}
+.walk-actions .muted-link:hover{color:var(--link)}
+.foot .back{display:inline-flex;align-items:center;gap:6px;font:14px var(--sans);color:var(--muted)}
+.helps.actions{gap:8px;margin:2px 0 6px}
+.helps.actions button{padding:5px 12px;border:1px solid var(--strong);border-radius:5px;background:var(--surface);color:var(--text-secondary);font:500 13px/1.35 var(--sans);transition:border-color 0.14s,color 0.14s,background 0.14s}
+.helps.actions button:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.hint-card{margin:0 0 14px;padding:12px 15px;border:1px solid var(--border);border-radius:7px;background:var(--surface)}
+.hint-card-label{margin-bottom:5px;font:600 11.5px/1.3 var(--sans);letter-spacing:0.04em;text-transform:uppercase;color:var(--accent)}
+.hint-card p{margin:0;font:16px/1.6 var(--serif);color:var(--text)}
+.hint-card code{font-family:var(--font-mono);font-size:0.84em;padding:1.5px 5px;border-radius:4px;background:var(--code-bg);border:1px solid var(--border);color:var(--text)}

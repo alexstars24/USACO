@@ -1,224 +1,233 @@
-import {L,S,Q,C,T,W} from './model.js';
+import {L,S,Q,C,T,W,K} from './model.js';
 
 // 7. Coordinates, grids and geometry
 L('7.1','用一对数记录位置|Represent a position with two numbers',[
- S('第二行的第三个字符在哪里？|Where is the third character of row two?',
- '把两行字符串 `ABC`、`DEF` 放进列表 `grid`。先写 `grid[1]` 取出第二行 `DEF`，再写 `[2]` 取出其中第三个字符 F。这样就可以用一对数 `(行, 列)` 表示位置。这些描述位置的数叫**坐标**。|Store the strings `ABC` and `DEF` as rows of a list called `grid`. First take `grid[1]` to get the second row `DEF`. Then use `[2]` to take its third character F. We can now describe a location by a pair `(row, column)`. These numbers are **coordinates**.',
+ S('用 (行, 列) 坐标访问二维网格|Index a 2D grid with (row, column) coordinates',
+ '把两行字符串 `ABC`、`DEF` 放进列表 `grid`。先用 `grid[1]` 取出第 2 行 `"DEF"`，再用 `[2]` 取出其中第 3 个字符 `"F"`。这对描述位置的数字 `(r, c)` 叫做**坐标（coordinates）**。|Store `"ABC"` and `"DEF"` as rows of `grid`. `grid[1]` selects row 1 (`"DEF"`), and `[2]` selects column 2 (`"F"`). The pair `(r, c)` is the cell’s **coordinates**.',
  T(['行 / 列|Row / column',0,1,2],[[0,'A','B','C'],[1,'D','E','F']]),
- '沿这张表向下走一格，行号加一；向右走一格，列号加一。数学坐标里 y 往往向上增加。先看题目约定，再决定加减。|Moving down this table adds one to the row. Moving right adds one to the column. In a mathematical coordinate system y often increases upward. Check the convention first.'),
- S('坐标也能当字典的键|Use a position as a dictionary key',
- '同一个格子可能经过多次。用 `(r, c)` 把两个数合成一个元组，作为字典的键。`(1, 2)` 和 `(2, 1)` 是不同的键。|We might visit a cell several times. Use `(r, c)` to make a tuple from two numbers and use that tuple as one dictionary key. `(1, 2)` and `(2, 1)` are different keys.',
+ '在网格中，向下移动一行 `r` 加 1，向右移动一列 `c` 加 1。这与数学平面直角坐标系（`y` 向上增大）不同，做题前先确认题面的坐标方向。|In a grid, moving down increases `r` and moving right increases `c`. Mathematical `(x, y)` axes usually increase `y` upward, so check each problem’s convention first.',
+ K('grid = [input() for _ in range(h)]\ncell = grid[r][c]   # row r, column c (0-based)','读入 `h` 行字符串网格，用 `grid[r][c]` 读取第 `r` 行第 `c` 列。|Read an `h`-row string grid and access cell `(r, c)` with `grid[r][c]`.')),
+ S('用元组 (r, c) 作为字典的键|Use a tuple (r, c) as a dictionary key',
+ '要统计每个格子被访问的次数时，可以把 `(r, c)` 组成不可变元组作为字典的键。注意顺序不同代表不同格子：`(1, 2)` 和 `(2, 1)` 是两个不同的键。|To count visits per cell, store the tuple `(r, c)` as a dictionary key. Order matters: `(1, 2)` and `(2, 1)` are distinct keys.',
  C('grid = ["ABC", "DEF"]\nvisits = {}\nfor r, c in [(0, 2), (1, 2), (0, 2)]:\n    key = (r, c)\n    visits[key] = visits.get(key, 0) + 1\n    print(grid[r][c], visits[key])','','C 1\nF 1\nC 2'),
- '这里 `C` 所在的格子访问了两次，`F` 所在的格子只访问了一次。如果把 `(1, 2)` 写成 `(2, 1)`，行号 2 已经越界。|We visit the cell containing `C` twice and the cell containing `F` once. Swapping `(1, 2)` to `(2, 1)` would ask for a third row that does not exist.'),
- S('再加一个方向|Add a third direction',
- '想象同样大小的方格纸一层层叠起来。一对数只够在一张纸上选格子。再添一个数指明层号，就能选定唯一的格子。把这三个数依次记为 x、y、z。|Stack several equal grids. A pair of numbers identifies a cell within one layer. Add a third number to select the layer. Call the three numbers x, y and z.',
+ '把 `(1, 2)` 写反成 `(2, 1)` 会越界，因为这张表只有 2 行（行号 `0` 和 `1`）。|Swapping `(1, 2)` to `(2, 1)` goes out of bounds because this grid only has rows `0` and `1`.'),
+ S('三维坐标 (x, y, z) 与沿某轴的直线|3D coordinates (x, y, z) and lines along one axis',
+ '把同样大小的方格纸叠成多层，就需要三个坐标 `(x, y, z)` 定位一个单位方块。如果只改变 `z` 而固定 `x` 和 `y`，所有这些方块就构成一条沿 `z` 轴的直线。|Stacking identical grids adds a third coordinate, giving `(x, y, z)`. Fixing `(x, y)` while varying `z` describes one line along the z-axis.',
  W(['x','y','z','位置|Position'],[[1,2,0,'底层|Bottom'],[1,2,1,'正上方一层|One layer higher'],[1,2,2,'再上一层|Another layer higher']]),
- '这三个格子在同一条竖线上。因为只改变 z，单凭固定的 x 和 y 就能说明是哪条竖线。如果只改变 x，需要记住哪两个数？|These cells form a vertical line. Only z changes, so x and y alone identify the line. If only x changed, which two numbers would identify the line?')
+ '因此沿 `z` 轴的整条直线可以由 `(x, y)` 唯一标识；同理，沿 `x` 轴的直线由 `(y, z)` 标识，沿 `y` 轴的直线由 `(x, z)` 标识。|Thus a z-axis line is identified by `(x, y)`, an x-axis line by `(y, z)`, and a y-axis line by `(x, z)`.')
 ],Q('第一行是 `ABC`，第二行是 `DEF`。从 B 先向下走一格，再向右走一格，到了哪里？|The top row is `ABC` and the bottom row is `DEF`. From B, move down one cell, then right one. Where are you?', ['C','E','F'],2,'B 是 (0,1)，下移到 (1,1)，右移到 (1,2)。|B is (0,1), then (1,1), then (1,2).'));
 
 L('7.2','检查上下左右四个格子|Check the four neighboring cells',[
- S('角落里有几位邻居？|How many neighbors does a corner have?',
- '每次只能向上、下、左、右走一格。把一步对行、列造成的改变量记为 `(dr, dc)`。例如向上一步行号减 1，列号不变，写作 (−1, 0)。|Each step goes up, down, left or right by one cell. Use `(dr, dc)` for the changes in row and column. A step up subtracts 1 from the row and keeps the column, giving (−1, 0).',
+ S('用方向偏移量 (dr, dc) 表示四邻|Represent four directions with offsets (dr, dc)',
+ '上下左右四个方向对应四组坐标增量 `(dr, dc)`：`(-1, 0)` 上、`(1, 0)` 下、`(0, -1)` 左、`(0, 1)` 右。位于边缘或角落的格子，部分邻居会落在网格外面。|The four cardinal moves use offsets `(dr, dc)`: `(-1, 0)` up, `(1, 0)` down, `(0, -1)` left, and `(0, 1)` right. Edge and corner cells have some neighbors outside the grid.',
  T(['从 (0,0) 出发|From (0,0)','新位置|New position','在 2 × 3 表内？|Inside 2 × 3?'],[['上|Up','(−1,0)','否|No'],['下|Down','(1,0)','是|Yes'],['左|Left','(0,−1)','否|No'],['右|Right','(0,1)','是|Yes']])),
- S('先查边界，再读格子|Check the bounds before reading',
- 'h 行的合法行号是 0 到 h−1，w 列同理。Python 会把 −1 当成最后一项，所以要主动挡住负数。只在两个坐标都合法时才访问格子。|With h rows the valid row numbers run from 0 through h−1, and likewise for w columns. Python interprets −1 as the last element. Reject negative coordinates explicitly and read the cell only when both coordinates are valid.',
+ S('先检查越界，再读取相邻格子|Check bounds before indexing a neighbor',
+ '对 `h` 行 `w` 列的网格，合法范围是 `0 <= nr < h` 且 `0 <= nc < w`。必须显式挡住负数，否则 Python 会把 `-1` 当成末尾元素静默回绕。|For an `h × w` grid, require `0 <= nr < h and 0 <= nc < w`. Checking `>= 0` explicitly prevents Python from silently wrapping `-1` to the last row or column.',
  C('grid = ["ABC", "DEF"]\nh = len(grid)\nw = len(grid[0])\nr, c = 0, 0\nfor dr, dc in [(-1, 0), (1, 0), (0, -1), (0, 1)]:\n    nr, nc = r + dr, c + dc\n    if 0 <= nr < h and 0 <= nc < w:\n        print(grid[nr][nc])','','D\nB'),
- '每个格子最多向四个方向查一次。遍历这张有 h 行、w 列的表，总检查次数最多为 4hw，复杂度 O(hw)。|Each cell has at most four checks. Scanning the whole h by w grid makes at most 4hw checks, or O(hw).')
+ '每个格子最多检查 4 个方向，扫描整张网格最多做 `4hw` 次检查，时间复杂度 `O(hw)`。|Checking at most 4 neighbors per cell scans the entire grid in `O(hw)` time.',
+ K('for dr, dc in [(-1, 0), (1, 0), (0, -1), (0, 1)]:\n    nr, nc = r + dr, c + dc\n    if 0 <= nr < h and 0 <= nc < w:\n        # grid[nr][nc] is safe to read','四方向网格遍历与越界判断模板。|Standard 4-direction neighbor loop with bounds check.'))
 ],Q('只有一行五列。中间一格有几个上下左右邻居？|One row, five columns. How many neighbors does the middle cell have?', ['2','3','4'],0,'只有左边和右边。|Only left and right.'),'islands');
 
 L('7.3','沿网格走最短路|Count the fewest grid steps',[
- S('横向和纵向各走几步？|How many steps in each direction?',
- '从 (1,4) 到 (5,2)，横向至少走 4 步，纵向至少走 2 步。每一步只能改变一个坐标，因此至少需要 6 步。\n\n没有障碍物时，先走完横向再走纵向正好 6 步。这说明 6 既不能再小，又真的能做到。|From (1,4) to (5,2) you must move at least four steps horizontally and two vertically. One step can change only one coordinate, so you need at least six steps.\n\nWithout obstacles you can take four horizontal and then two vertical steps. That proves both that six is necessary and that six is attainable.',
+ S('曼哈顿距离：无障碍时的最少网格步数|Manhattan distance: fewest grid steps without obstacles',
+ '每步只能沿水平或竖直走 1 格，即每次只改变 `x` 或 `y` 其中一个坐标 1 单位。从 `(1, 4)` 到 `(5, 2)` 至少需横向 4 步、纵向 2 步，合起来最少 `abs(5 - 1) + abs(2 - 4) = 6` 步。|Each unit grid step changes either `x` or `y` by 1. From `(1, 4)` to `(5, 2)` takes at least 4 horizontal steps and 2 vertical steps, so the minimum is `abs(5 - 1) + abs(2 - 4) = 6`.',
  C('x1, y1 = 1, 4\nx2, y2 = 5, 2\ndistance = abs(x2 - x1) + abs(y2 - y1)\nprint(distance)','','6'),
- '`abs` 给出绝对值，去掉方向只留下步数。两个坐标差的绝对值相加，叫**曼哈顿距离**。|`abs` gives the absolute value, so direction drops out and only the number of steps remains. The sum of the two absolute differences is called **Manhattan distance**.'),
- S('多走一步，能回到同一个终点吗？|Can one extra step reach the same end?',
- '一次只能改一个坐标，加一或减一。这样一来，`x + y` 的奇偶性会怎么变？从 (1, 4) 出发，试着先向右走一步，再走回来。|Each move changes just one coordinate by 1 or −1. What happens to the parity of `x + y`? Start at (1, 4). Move one step right and then step back.',
+ '`abs(x2 - x1) + abs(y2 - y1)` 叫做两点之间的**曼哈顿距离（Manhattan distance）**。没有障碍物时，先走完横向再走纵向就正好达到这个步数。|`abs(x2 - x1) + abs(y2 - y1)` is the **Manhattan distance**. Without obstacles, walking all horizontal steps then all vertical steps achieves this exact count.',
+ K('dist = abs(x2 - x1) + abs(y2 - y1)','网格两点间的曼哈顿距离（最短步数）。|Manhattan distance (shortest grid path) between two points.')),
+ S('每走一步，x + y 的奇偶性必定翻转|Every unit step flips the parity of x + y',
+ '因为每步把 `x` 或 `y` 加 1 或减 1，`x + y` 的奇偶性每走 1 步必然翻转一次；每走 2 步（例如向右再退回）奇偶性还原。|Because each step changes `x` or `y` by `±1`, the parity of `x + y` flips on every single step and returns to its original parity every 2 steps.',
  W(['步数|Steps','位置|Position','x + y','奇偶性|Parity'],[[0,'(1, 4)',5,'奇|Odd'],[1,'(2, 4)',6,'偶|Even'],[2,'(1, 4)',5,'奇|Odd']]),
- '加一和减一都会让奇偶性翻转。每两步翻转两次，就回到原来的奇偶性。终点 (5, 2) 的坐标和是 7，和起点一样是奇数。六步可以到达，七步呢？|Adding or subtracting one always switches parity. Two switches restore the original parity. At the target (5, 2) the sum is 7, odd like the starting sum. Six moves work. Could seven?'),
- S('有多余的步数怎么办？|What about extra steps?',
- '若要求在无边界的网格上恰好走 8 步，可以额外往返一次。7 步却不行：每一步都会把横纵坐标之和的奇偶性翻转一次。起点和终点的和都是奇数，必须翻转偶数次。|For exactly eight steps on an unbounded grid, add a trip out and back. Seven steps cannot work: every step flips the parity of the sum of the coordinates. Both endpoints have odd sums, so the number of flips must be even.',
- T(['步数|Steps','能否到达|Reachable?'],[[5,'不够|Too few'],[6,'能|Yes'],[7,'多 1 步|One extra'],[8,'可以多走一来一回|Add a round trip']]),
- '如果允许原地等待，或者允许走对角线，结论会变。推理时要用准移动规则。|Waiting in place or allowing diagonal moves would change the argument. Check the movement rules.')
+ '起点 `(1, 4)` 的和为 5（奇），终点 `(5, 2)` 的和为 7（奇），因此总步数必须是偶数——6 步可行，7 步不可能到达。|Both start `(1, 4)` (sum 5) and end `(5, 2)` (sum 7) are odd, so any valid path needs an even number of steps: 6 works, 7 is impossible.'),
+ S('恰好走 k 步可达的充要条件|Exact condition for reaching in k steps',
+ '在无障碍的网格上，从起点恰好走 `k` 步到达终点，当且仅当同时满足两个条件：\n- 步数够多：`k >= dist`。\n- 多余步数是偶数：`(k - dist) % 2 == 0`（每多 2 步可以多走一次“往返”消耗掉）。|On an open grid, reaching the target in exactly `k` steps is possible if and only if:\n- `k >= dist` (enough steps), and\n- `(k - dist) % 2 == 0` (extra steps can be burned in 2-step back-and-forth pairs).',
+ T(['步数 k|Steps k','能否恰好到达|Reachable?'],[[5,'否：少于最短步数 6|No: fewer than dist = 6'],[6,'能：正好最短路|Yes: shortest path'],[7,'否：多出 1 步（奇数）|No: 1 extra step (odd)'],[8,'能：多走 1 次往返|Yes: add one 2-step detour']]),
+ '注意：若题目允许原地停留或斜向移动，奇偶限制会改变，需重新按当题移动规则判断。|Note that waiting in place or moving diagonally changes the parity rule, so always verify the problem’s allowed moves.')
 ],Q('无障碍，每步水平或竖直走一格。从 (0,0) 到 (2,1) 能恰好走 4 步吗？|With unit horizontal or vertical moves, can you reach (2,1) from (0,0) in exactly four steps?', ['能|Yes','不能|No'],1,'最短距离 3，多出的 1 步改变奇偶性。|Distance 3 leaves one extra step, changing parity.'),'route');
 
 L('7.4','求两个矩形重叠的面积|Find a rectangular overlap',[
- S('两段长度重叠多少？|How much do two intervals overlap?',
- '在一条数轴上，一段从 1 到 7，另一段从 4 到 9。两段共有的部分从较晚的起点 4 开始，到较早的终点 7 结束。长度为 7 − 4 = 3。这里量的是长度，所以不加一。|On a number line one interval runs from 1 to 7 and another from 4 to 9. Their shared part starts at the later start, 4, and ends at the earlier end, 7. Its length is 7 − 4 = 3. We are measuring length, so there is no extra one.',
- T(['两段|Intervals','右端减左端|End minus start','重叠长度|Overlap'],[['1–7, 4–9','7 − 4',3],['1–3, 3–5','3 − 3',0],['1–2, 4–5','2 − 4',0]]),
- '若相离，算出来会是负数。长度最小是 0，所以取它和 0 中较大的数。|Separated intervals give a negative difference. Take the maximum with zero, the least possible length.'),
- S('横向和纵向各做一次|Do it once for each axis',
- '矩形边和坐标轴平行时，重叠部分也这样。沿 x 轴算出宽，再沿 y 轴算出高。只要一个为 0，面积就是 0。|For rectangles parallel to the axes, the shared part also has sides parallel to the axes. Find its width along x and its height along y. If either is zero, the area is zero.',
+ S('一维区间的重叠长度公式|Overlap length of two 1D intervals',
+ '数轴上两段区间 `[a, b]` 和 `[c, d]` 的重叠部分，左端是两者中**较晚的起点** `max(a, c)`，右端是**较早的终点** `min(b, d)`。两段相离时差值为负，因此和 `0` 取最大值：`max(0, min(b, d) - max(a, c))`。|For intervals `[a, b]` and `[c, d]`, the overlap runs from the later start `max(a, c)` to the earlier end `min(b, d)`. Clamp negative results to `0`: `max(0, min(b, d) - max(a, c))`.',
+ T(['两段|Intervals','右端减左端|End minus start','重叠长度|Overlap'],[['1–7, 4–9','7 − 4',3],['1–3, 3–5','3 − 3',0],['1–2, 4–5','2 − 4 → 0',0]]),
+ '这里求的是连续长度而不是离散整数点个数，因此相减后不加 1。|We measure continuous length rather than integer point counts, so there is no `+ 1`.'),
+ S('把矩形拆成 x 轴与 y 轴分别求重叠|Split 2D rectangle overlap into x and y axes',
+ '边与坐标轴平行的两个矩形，重叠部分仍是矩形：先用一维公式算出 x 轴重叠宽 `w` 和 y 轴重叠高 `h`，面积就是 `w * h`。任意一轴不重叠时面积自动为 `0`。|For axis-aligned rectangles, compute the x-overlap width `w` and y-overlap height `h` independently; their product `w * h` is the overlap area (automatically `0` if either axis does not overlap).',
  C('def overlap(a, b, c, d):\n    start = max(a, c)\n    end = min(b, d)\n    return max(0, end - start)\n\nw = overlap(1, 7, 4, 9)\nh = overlap(2, 5, 1, 4)\nprint(w * h)','','6'),
- '如果问两块板子共盖住多少面积，直接相加会把重叠处算两遍。减掉一次重叠面积即可。|To find how much two boards cover together, adding their areas counts the shared region twice. Subtract the overlap once.')
+ '求两块矩形覆盖的总并集面积时，套用容斥原理：`area1 + area2 - overlap_area`。|To get the total union area of two rectangles, subtract the double-counted overlap once: `area1 + area2 - overlap_area`.',
+ K('def overlap(a, b, c, d):\n    return max(0, min(b, d) - max(a, c))\narea = overlap(x1, x2, x3, x4) * overlap(y1, y2, y3, y4)','二维轴对齐矩形重叠面积模板。|2D axis-aligned rectangle overlap area pattern.'))
 ],Q('两矩形只共用一条边，重叠面积是多少？|Two rectangles share only an edge. What is the overlap area?', ['0','1','边长|Length of the edge'],0,'垂直于那条边的宽度为 0。|The width perpendicular to that edge is zero.'),'boards');
 
 L('7.5','把镜像位置放在一起|Group reflected positions',[
- S('哪两列互为镜像？|Which columns are reflections?',
- '一行宽度为 6，下标从 0 到 5。沿中间左右翻转，0 和 5 互换，1 和 4 互换。两列之和总是 5。于是宽度为 w 时，列 c 的镜像是 w−1−c。|In a row of width 6 the indices run from 0 to 5. A left-right reflection swaps 0 with 5 and 1 with 4. The two indices always sum to 5. For width w, column c reflects to w−1−c.',
+ S('对称镜像的下标公式：w − 1 − c|Mirror index formula: w − 1 − c',
+ '宽度为 `w = 6` 的一行，下标是 `0..5`。左右翻转时，`0` 对 `5`、`1` 对 `4`、`2` 对 `3`，每对下标之和都等于 `w − 1 = 5`。因此列 `c` 的镜像下标是 `w - 1 - c`。|In a row of width `w = 6` (indices `0..5`), left-right reflection pairs `0↔5`, `1↔4`, `2↔3`. Every pair sums to `w − 1`, so column `c` reflects to `w - 1 - c`.',
  T(['c',0,1,2,3,4,5],[['镜像|Reflection',5,4,3,2,1,0]])),
- S('每一对只比较一次|Compare each pair once',
- '要使一行左右对称，每对字符必须相同。不同的一对至少要改一次，改任意一端也就够了。每对只从左半边取一个代表。宽度为奇数时，中间的字符和自己相同。|To make a row symmetric, each reflected pair must match. A mismatched pair needs at least one change, and changing either end suffices. Pick one representative from the left half of each pair. In odd widths, the middle already matches itself.',
+ S('只遍历左半边，每对镜像只比较一次|Scan only the left half so each mirror pair is checked once',
+ '要使一行左右对称，只需遍历 `c` 从 `0` 到 `w // 2 - 1`，比较 `row[c]` 与 `row[w - 1 - c]`。若宽度为奇数，正中间一格和自己重合，永远满足对称。|To make a row symmetric, loop `c` in `range(w // 2)` and compare `row[c]` with `row[w - 1 - c]`. For odd widths, the center cell mirrors itself and never needs a change.',
  C('row = "ABBAC"\nw = len(row)\nchanges = 0\nfor c in range(w // 2):\n    if row[c] != row[w - 1 - c]:\n        changes += 1\nprint(changes)','','2'),
- '如果还要求上下对称，同样把行号换成 h−1−r。对一个格子分别做左右、上下和两种翻转，就能找出需要一起变成相同颜色的整组格子。|For top-bottom symmetry also replace r by h−1−r. Reflect a cell horizontally, vertically and both ways to find all cells that must have the same color.')
+ '若同时要求上下对称与左右对称，就把每个象限的格子 `(r, c)` 与它的三个镜像 `(r, w-1-c)`、`(h-1-r, c)`、`(h-1-r, w-1-c)` 归为一组统一处理。|For both horizontal and vertical symmetry, group each quadrant cell `(r, c)` with `(r, w-1-c)`, `(h-1-r, c)`, and `(h-1-r, w-1-c)`.',
+ K('for c in range(w // 2):\n    mirror = w - 1 - c\n    if row[c] != row[mirror]:\n        changes += 1','左右对称配对检查模板：遍历前 `w // 2` 列避免重复计次。|Left-right symmetry check: loop over `w // 2` to inspect each pair once.'))
 ],Q('一行的下标从 0 到 6。左右翻转后，原来下标为 2 的格子到了哪个下标？|A row has indices 0 through 6. If you reverse it, where does the cell at index 2 go?', ['3','4','5'],1,'7 − 1 − 2 = 4。|7 − 1 − 2 = 4.'));
 
 // 8. Construction
-L('8.1','怎样判断一份方案合法？|Check a proposed answer',[
- S('两个答案可以都对吗？|Can two different outputs both be right?',
- '写一个长度为 5 的字符串，只能用 A 和 B，恰好有两个 A，且两个 A 不能相邻。`ABABB` 和 `BABAB` 都符合。题目让你交出任意一种符合规则的方案，叫**构造题**。|Write a length-five string made of A and B with exactly two A’s, never adjacent. Both `ABABB` and `BABAB` work. A task asking you to produce any valid example is a **construction problem**.',
+L('8.1','先写检查规则再构造方案|Check a proposed answer',[
+ S('构造题接受任意合法输出|Construction problems accept any valid answer',
+ '例如要求输出一个长 5、只含 `A` 和 `B`、恰好有 2 个不相邻 `A` 的字符串。`ABABB` 和 `BABAB` 都满足条件。允许输出任意一种合法方案的题目叫做**构造题（construction problem）**。|Suppose a task asks for a length-5 string of `A` and `B` with two non-adjacent `A`s. Both `ABABB` and `BABAB` are correct. A task accepting any valid answer is a **construction problem**.',
  T(['输出|Output','判定|Verdict'],[['ABABB','合法|Valid'],['BAABB','两个 A 相邻|Adjacent A’s'],['ABCAB','出现了 C|Contains C'],['ABAB','长度不够|Too short']])),
- S('先写出检查方法|Write the checks first',
- '把每一条要求改写成一个能回答“是”或“否”的问题。任何一条失败，就提前返回 `False`。确认方案合法和想出方案是两件不同的事。|Turn each requirement into a yes-or-no question. Return `False` as soon as one fails. Checking a proposal and finding a proposal are separate jobs.',
+ S('先写验证函数，再设计构造规则|Write a validator before designing the construction',
+ '把题面的每条约束翻译成一条 `if` 检查，任意一条不满足就返回 `False`。先明确“什么叫合法”，能防止你在构造时漏掉边界条件。|Translate every problem requirement into an `if` check that returns `False` on violation. Writing the check clarifies every rule before you build a solution.',
  C('def valid(s):\n    if len(s) != 5 or s.count("A") != 2:\n        return False\n    for c in s:\n        if c not in "AB":\n            return False\n    return "AA" not in s\n\nprint(valid("ABABB"))\nprint(valid("BAABB"))','','True\nFalse'),
- '本站的多解题也会按条件检查。样例给了一种写法，你可以输出另一种。|For tasks with multiple answers this site checks the conditions too. Your answer can differ from the sample.')
+ '对于多解题，评测程序也会运行类似的验证器（validator），因此你的输出不必与样例字面完全相同，只要满足所有规则即可。|For multi-answer problems, the judge runs a validator too, so your output only needs to satisfy every rule—not match the sample verbatim.')
 ],Q('另一份输出通过了全部条件，但与样例不同。题目说任意合法方案均可。怎么判？|Your output meets all conditions but differs from the sample. The task accepts any valid answer. Verdict?', ['合法|Valid','错误|Incorrect'],0,'样例只说明存在一种答案。|The sample demonstrates one valid answer.'));
 
 L('8.2','从限制最强的部分开始构造|Build around the tightest rule',[
- S('先把不能相邻的字母放好|Separate the restricted letters first',
- '有 3 个 A，不能相邻。把它们写成 `A _ A _ A`。每个间隔至少需要一个 B，所以总长度至少是 3 + 2 = 5。\n\n一般地，k 个 A 需要 k−1 个间隔。k ≥ 1 时，最少需要 2k−1 个位置。能放下的情况下，先用刚好够的 B 隔开，再把多余的 B 放到末尾。|Three A’s cannot touch. Write `A _ A _ A`. Each gap needs at least one B, so the length must be at least 3 + 2 = 5.\n\nIn general k A’s need k−1 gaps. For k ≥ 1 the minimum length is 2k−1. When there is enough room, put one B in each gap and add spare B’s at the end.',
- T(['n','k','结果|Result'],[[4,3,'放不下|Impossible'],[5,3,'ABABA'],[7,3,'ABABABB']])),
- S('另一种写法：挑位置|Another way: select positions',
- '下标 0、2、4 彼此都不相邻。先把所有位置写成 B，再把选中的位置改成 A。`["B"] * 7` 创建含有七个 B 的列表。最后把列表接成字符串。|Indices 0, 2 and 4 are separated. Fill the row with B, then replace selected positions with A. `["B"] * 7` makes a list of seven B’s. Join the list into a string at the end.',
+ S('先处理最严格的限制，算出可行边界|Place the most constrained items first to find the exact threshold',
+ '要在长 `n` 的字符串中放 `k` 个互不相邻的 `A`（其余放 `B`）。`k` 个 `A` 之间有 `k − 1` 个间隔，每个间隔至少放 1 个 `B`，因此 `k ≥ 1` 时总长度至少要 `2k − 1`。超过下限时，先把 `A` 隔一位放好，多余的 `B` 全部补在末尾。|To place `k` non-adjacent `A`s in length `n`, the `k − 1` gaps between them each require at least one `B`, so `k ≥ 1` needs `n ≥ 2k − 1`. Whenever `n` is large enough, alternate `A` and `B` first, then pad the end with leftover `B`s.',
+ T(['n','k','结果|Result'],[[4,3,'放不下（2×3−1 = 5 > 4）|Impossible (2×3−1 = 5 > 4)'],[5,3,'ABABA'],[7,3,'ABABABB']])),
+ S('先填默认值，再按偶数下标覆写|Fill with the default character, then overwrite chosen positions',
+ '用 `["B"] * n` 一次性建好全 `B` 列表，再把下标 `0, 2, 4, ...` 改成 `"A"`，最后用 `"".join(row)` 拼成字符串。|Create `["B"] * n`, overwrite indices `0, 2, 4, ...` with `"A"`, and join the list into a string at the end.',
  C('row = ["B"] * 7\nfor position in [0, 2, 4]:\n    row[position] = "A"\nprint("".join(row))','','ABABABB'),
- '还要检查特殊情况 k = 0：不需要间隔，全放 B 即可。|For k = 0 there are no gaps to fill. All B’s works.')
+ '别忘了检查特例 `k = 0`：不需要放置任何 `A`，直接输出全 `B` 即可。|Always check the edge case `k = 0`: no `A`s are placed, so all `B`s works.')
 ],Q('6 个位置最多能放几个不相邻的 A？|How many non-adjacent A’s fit in six positions?', ['2','3','4'],1,'放 3 个只需 5 位。4 个至少要 7 位。|Three require five positions. Four need at least seven.'),'colors');
 
 L('8.3','分别构造，再检查接缝|Join two valid parts',[
- S('两段都合法，拼起来呢？|Can two valid parts clash?',
- '想让相邻整数的差的绝对值都不等于 1。先试 `1 3 5` 和 `2 4 6`。每段内部相邻两项都差 2。拼接时还多出一对：5 和 2。它们差 3，成功。\n\n把规模改成 5，试着交换两段的顺序。接缝处是哪两个数？|We want adjacent numbers never to differ by exactly one. Try `1 3 5` and `2 4 6`. Each neighboring pair within a part differs by two. Joining creates one more pair: 5 and 2. Their difference is three, so it works.\n\nNow try size five and reverse the order of the two parts. Which two numbers touch at the join?',
- T(['第一段|First part','第二段|Second part','接缝差|Gap at join'],[['1 3','2 4',1],['2 4','1 3',3],['2 4','1 3 5',3]])),
- S('把接缝也写进证明|Include the join in the proof',
- '先放偶数、再放奇数，两组都从小到大。只要 n ≥ 4，最后一个偶数至少是 4，第一个奇数是 1。因此接缝差至少是 3。\n\n每个 1 到 n 的数恰好属于一组，段内和段间也都检查过了。现在才知道这个方法对所有允许的 n 成立。|Place evens first, then odds, each increasing. For n ≥ 4, the last even is at least 4 and the first odd is 1. The join has a gap of at least three.\n\nEvery number from 1 to n belongs to exactly one part. We checked within and between parts, so the method works for the full allowed range.',
+ S('分块构造时，重点检查两段交界处|When joining two valid halves, check the boundary between them',
+ '要求排列 `1..n` 使得任意相邻两数之差不等于 1。把奇数和偶数分别升序排好后，每段内部相邻都差 2；但拼接两段时必须检查**接缝处**——例如 `n = 4` 时，`[1, 3]` 接 `[2, 4]` 在接缝 `3, 2` 差 1（失败），而把偶数放前面 `[2, 4]` 接 `[1, 3]` 在接缝 `4, 1` 差 3（成功）。|To arrange `1..n` with no adjacent difference of 1, grouping evens and odds separately guarantees gaps of 2 inside each part. Check the **seam** where they meet: for `n = 4`, `[1, 3] + [2, 4]` fails at `3, 2` (diff 1), whereas `[2, 4] + [1, 3]` has seam `4, 1` (diff 3).',
+ T(['第一段|First part','第二段|Second part','接缝差|Gap at join'],[['1 3','2 4','1（失败|fails）'],['2 4','1 3','3（成功|works）'],['2 4','1 3 5','3（成功|works）']])),
+ S('把接缝检验写进一般性证明，并格式化输出|Prove the seam works for all n ≥ 4 and format output',
+ '先排升序偶数、再排升序奇数：只要 `n ≥ 4`，最后一个偶数至少为 `4`，第一个奇数恒为 `1`，接缝差至少为 `3`，且 `1..n` 每个数恰好出现一次。输出整数列表时用 `" ".join(map(str, numbers))`。|Placing increasing evens before increasing odds guarantees for all `n ≥ 4` that the last even is at least `4` and the first odd is `1`, so the seam gap is at least `3`. Print integer lists with `" ".join(map(str, numbers))`.',
  C('numbers = [4, 1, 3]\nprint(" ".join(map(str, numbers)))','','4 1 3'),
- '`join` 要求每一项都是字符串。`map(str, numbers)` 依次把整数变成字符串，再用一个空格连接。|`join` expects strings. `map(str, numbers)` converts each integer to text, then we join with one space.')
+ '`join` 只能拼接字符串，因此先用 `map(str, numbers)` 把整数转成字符串，再用空格连接。|`join` requires strings, so wrap integer lists in `map(str, numbers)` first.',
+ K('print(" ".join(map(str, numbers)))','一行输出空格分隔的整数列表。|Print a list of integers separated by single spaces.'))
 ],Q('相邻数的差不能是 1。把 1 到 4 中的奇数从小到大排在偶数前面，为什么会失败？|Neighbors must not differ by 1. Why does listing the increasing odds before the increasing evens fail for 1 through 4?', ['3 和 2 相邻|3 touches 2','漏掉 4|It omits 4','1 和 3 相邻|1 touches 3'],0,'`1 3 2 4` 中间相差 1。|The middle pair in `1 3 2 4` differs by one.'),'arrange');
 
 L('8.4','保持原顺序挑选字符|Keep relative order when choosing letters',[
- S('允许跳过，但能调换吗？|Can you skip or reorder?',
- '从 `ABAC` 中取第 1、3、4 个字符，得到 `AAC`。可以跳过字符，但保留下来的字符顺序不变，这叫**子序列**。连续的子串是它的一种特殊情况。|Take the first, third and fourth characters of `ABAC` to get `AAC`. A **subsequence** lets you skip characters while keeping the chosen ones in their original order. A substring is the special case with no gaps.',
- T(['原串|Source','目标|Target','能得到吗？|Possible?'],[['ABAC','AAC','能|Yes'],['ABAC','CA','不能，C 后面没有 A|No A follows C']]),
- '如果要分组，可以给原串的每个位置写一个组号。按原来的顺序读取同一组，正好得到一个子序列。|To divide a string into groups, label each original position with its group number. Reading one group in order gives a subsequence.'),
- S('把分组结果还原出来|Reconstruct the groups',
- '在 `ABABAB` 中，标签 `1 2 1 2 1 2` 表示第 1、3、5 位属于第一组。按标签逐个追加即可。|For `ABABAB`, labels `1 2 1 2 1 2` put positions 1, 3 and 5 in group one. Append each letter according to its label.',
+ S('子序列允许跳过字符，但保留原有先后顺序|Subsequences may skip letters while keeping original order',
+ '从 `ABAC` 选第 1、3、4 个字符得到 `AAC`。允许跳过中间字符但**不改变先后顺序**选出的串叫做**子序列（subsequence）**；连续的子串只是它的特例。|Picking characters 1, 3, and 4 of `ABAC` gives `AAC`. A **subsequence** may skip characters while keeping their original left-to-right order; a contiguous substring is a special case.',
+ T(['原串|Source','目标|Target','是否为子序列|Subsequence?'],[['ABAC','AAC','是|Yes'],['ABAC','CA','否（C 后没有 A）|No (no A after C)']]),
+ '把原串划分为若干组子序列时，只需给每个位置分配一个组号；按原顺序收集同一组号的字符，就自动得到一个合法子序列。|To partition a string into subsequences, assign each index a group number; reading one group left to right automatically yields a subsequence.'),
+ S('按组号还原各组子序列|Reconstruct each group from its labels',
+ '给定原串 `s` 与每个位置的组号 `labels`，按组号过滤并保持原顺序追加字符，就能还原出每一组的子序列。|Given `s` and per-position `labels`, filter indices matching each group number in order to reconstruct its subsequence.',
  C('s = "ABABAB"\nlabels = [1, 2, 1, 2, 1, 2]\nfor group in [1, 2]:\n    letters = []\n    for i in range(len(s)):\n        if labels[i] == group:\n            letters.append(s[i])\n    print("".join(letters))','','AAA\nBBB'),
- '这里得到两组 `AAA` 和 `BBB`。读一组时只看这一组的标签，其他位置跳过。|Here the groups read `AAA` and `BBB`. For each group we keep only the positions with its label.'),
- S('先检查一份方案|Check a plan before building one',
- '下一题要求每组都由相同的两半组成。`XYXY` 能分成 `XY` 和 `XY`，符合。`XYYX` 的两半是 `XY` 和 `YX`，顺序不同。\n\n先看一个与真题不同的例子。`ABACBC` 配标签 `1 2 1 2 2 2`，两个组都合格吗？|The next problem requires two identical halves in every group. `XYXY` splits into `XY` and `XY`. In `XYYX` the halves `XY` and `YX` have different orders.\n\nTry a separate example: label `ABACBC` with `1 2 1 2 2 2`. Do both groups pass?',
- W(['标签|Label','读出的字符|Letters','两半|Halves'],[[1,'AA','A / A'],[2,'BCBC','BC / BC']]),
- '每组都符合。另一个要求是组数不能超过允许的上限。把“每组合法吗”和“组数够少吗”分开考虑。|Both pass. There is a separate limit on the number of groups. Check the letters in each group and the total number of groups separately.'),
- S('怎样检查“最多多用一次”？|What does “one extra move” allow?',
- '假设一种操作要清空一行方块。最少需要 m 步，题目允许最多 m+1 步。你找到一个四步方案。要证明它合格，必须先算出 m 的准确值吗？|Suppose we need to clear a row of tiles. The minimum is m moves, and the problem allows up to m+1. You have a four-move plan. Do you need the exact minimum to prove that your plan qualifies?',
- W(['最少步数 m|Minimum m','最多允许|Allowed','四步合格？|Four accepted?'],[[2,3,'否|No'],[3,4,'是|Yes'],[4,5,'是|Yes']]),
- '只要能排除一步和两步，就知道 m 至少为 3。这个可以保证的最小值叫**下界**。于是 m+1 至少为 4，四步方案就合格了。注意，找到了四步方案本身只说明 m 至多为 4。|If we can rule out one and two moves, then m is at least 3. We call 3 a **lower bound** on m. That gives m+1 ≥ 4, so four moves qualify. Finding a four-move plan alone only proves that m is at most 4.')
+ '每轮只收集当前组号对应的字符，跳过其他位置，得到两组 `AAA` 和 `BBB`。|Each pass collects only the characters with the current group label, producing `AAA` and `BBB`.'),
+ S('分开验证“每组合法”与“组数不超限”|Check group validity and group count separately',
+ '在接下来的真题中，要求每一组子序列都由**完全相同的两半**拼成（例如 `XYXY` 合法，而 `XYYX` 两半顺序不同不合法）。看例子 `ABACBC` 配标签 `1 2 1 2 2 2`：|In the next problem, every group must consist of **two identical halves** (`XYXY` works; `XYYX` does not). Check `ABACBC` labeled `1 2 1 2 2 2`:',
+ W(['标签|Label','读出的字符|Letters','两半|Halves'],[[1,'AA','A / A（合法|valid）'],[2,'BCBC','BC / BC（合法|valid）']]),
+ '验证这类构造时把两件事拆开检查：第一，每一组是不是重复串；第二，总组数有没有超过题目允许的上限。|Check the two conditions independently: first, does every group consist of two equal halves; second, is the total number of groups within the allowed limit.'),
+ S('用下界证明“最多多用一步”已经合格|Use a lower bound to satisfy a “minimum + 1” limit',
+ '如果题目要求步数不超过 `m + 1`（`m` 是最少步数），你不必先算出 `m` 的精确值。只要能证明 1 步和 2 步都绝对不可能，就确定了**下界（lower bound）** `m ≥ 3`，从而 `m + 1 ≥ 4`，因此任何 4 步方案都必然合格。|When a problem allows up to `m + 1` moves (where `m` is the minimum), you do not need the exact value of `m`. Proving 1 and 2 moves are impossible establishes the **lower bound** `m ≥ 3`, so `m + 1 ≥ 4` and any 4-move plan is guaranteed valid.',
+ W(['最少步数 m|Minimum m','最多允许 m+1|Allowed m+1','4 步方案合格？|4 moves valid?'],[[2,3,'否|No'],[3,4,'是|Yes'],[4,5,'是|Yes']]),
+ '注意区分方向：给出一个 4 步方案只证明了 `m ≤ 4`（上界）；必须排除所有更小步数，才能得到 `m ≥ 3`（下界）。|Keep the directions distinct: constructing a 4-move plan only proves `m ≤ 4` (upper bound); ruling out smaller counts proves `m ≥ 3` (lower bound).')
 ],Q('`ABCABC` 配标签 `1 2 2 1 2 2`，第二组是什么？|For `ABCABC` labeled `1 2 2 1 2 2`, what is group two?', ['BBCC','BCBC','BCA'],1,'选第 2、3、5、6 位，顺序照旧。|Take positions 2, 3, 5 and 6 in order.'),'splits');
 
 L('8.5','进阶：从可行做到最优|Challenge: from a valid plan to an optimal one',[
- S('什么时候需要继续改进？|When does the solution need more work?',
- '上一题允许比最优次数多用一次。有些正式测试要求正好最优。先用手算试试能不能把 `COWOWC` 分成两个重复串。\n\n这是一道加深练习。如果你已经理解了上一题的部分分策略，可以先去 9.1，做过一套 Bronze 模拟后再回来。|The previous problem allowed one extra move. Some official tests require the exact minimum. Try by hand to split `COWOWC` into two repeated strings.\n\nThis is a challenge. Once you understand the partial solution, you can continue to 9.1 and return after your first Bronze mock.'),
- S('为什么两个子序列可以分别检查？|Can we check the two groups separately?',
- '看四个块 `ABC BCA CAB ABC`。前两个块构成左半边，后两个构成右半边。若第一组在两边都按顺序取到 `CB`，它就读作 `CBCB`。试着只看第一组，判断它是否合格。|Take four blocks: `ABC BCA CAB ABC`. The first two form the left half and the last two form the right half. Suppose group one takes `CB` in order from each half. It reads `CBCB`. Does that group qualify?',
+ S('从部分分进阶到严格最优|Moving from partial credit to exact optimality',
+ '上一题允许 `m + 1` 次操作；完整版在 `k = 0` 时要求达到**精确的最少次数 `m`**。这是一道进阶挑战——如果你已掌握 8.4 的部分分做法，也可以先继续学 9.1，等做完第一套 Bronze 模拟后再回头攻克。|The previous problem allowed `m + 1` moves; the full version with `k = 0` demands the **exact minimum `m`**. This is a challenge lesson—once you grasp 8.4, you may proceed to 9.1 and revisit this after your first Bronze mock.'),
+ S('同时保证取出组与剩余组都前后对称|Ensure both the chosen group and the leftover group match across halves',
+ '把四个三字符块分成左右两半：`ABC BCA` 与 `CAB ABC`。如果只让第一组在左右各取 `CB`（拼成合法的 `CBCB`），还必须检查剩下的第二组是否同样前后一致：|Split four 3-letter blocks into halves: `ABC BCA` and `CAB ABC`. Taking `CB` from each half makes group 1 valid (`CBCB`), but you must also check the leftover group 2:',
  T(['部分|Half','原文|Text','第一组|Group one','其余字母|Remaining'],[['左|Left','ABC BCA','CB','AB CA'],['右|Right','CAB ABC','CB','AB AC']]),
- '第一组合格，第二组却读作 `ABCAABAC`，两半不一样。只检查拿出来的字母还不够。下一步试着让留下来的字母也按相同顺序出现。|The first group works. The second reads `ABCAABAC`, whose halves differ. Checking only the letters we take is not enough. Can we also keep the leftover letters in matching order?'),
- S('找两个顺序相同的字母|Look for two letters in the same order',
- '取两个不同的三字符块。试着从每块各拿走一个相同的字母，看剩下的两个字母能不能顺序一致。先在另一套字母上试一次。|Take two different blocks of three letters. Remove the same letter from each and check whether the other two are in the same order. Try it on a different alphabet first.',
- W(['原来的块|Blocks','拿走|Remove','剩下|Left'],[['ABC, BCA','B','AC, CA'],['ABC, BCA','A','BC, BC']]),
- '两块中选出的字母相同，剩下的顺序也相同。再想一想，若左右两半各有很多块，应该把哪两块放在一起比较？|Both removed letters agree and so do the remaining pairs. When each half contains several blocks, which blocks should you compare?')
+ '这里剩余部分读作 `ABCA` 和 `ABAC`，两半不一致，方案失败。因此分组时必须让每一对块取走之后，剩下的字母顺序也完全相同。|The leftovers read `ABCA` vs `ABAC`—not equal, so this split fails. Both the removed letters and the remaining letters must match in order across halves.'),
+ S('逐对配对左右两半的对应块|Match corresponding blocks pair by pair',
+ '把左半第 `i` 个三字符块和右半第 `i` 个三字符块配成一对。只要从两块中挑出**同一个字母**分给第 1 组，使得两块各自剩下的两个字母**顺序相同**，整串就能在 2 步内清空。|Pair block `i` of the left half with block `i` of the right half. Pick **one shared letter** for group 1 from both blocks so the two remaining letters stay in the **same order** in both blocks:',
+ W(['配对的块|Block pair','分给第 1 组|Remove to group 1','剩下给第 2 组|Left for group 2'],[['ABC, BCA','B','AC vs CA（不同|mismatch）'],['ABC, BCA','A','BC vs BC（相同|match）']]),
+ '两块里取出的都是 `A`（第 1 组两侧相同），剩下的都是 `BC`（第 2 组两侧也相同）。按此规则逐对处理左右两半的所有对应块，两组都会拼出完美重复串。|Both blocks give `A` to group 1 and leave `BC` for group 2. Repeating this block by block across both halves makes both groups valid repeated strings.')
 ],Q('左右两半各选出 `ABB`。按顺序合起来，能得到两个完全相同的半串吗？|Each half contributes `ABB`. Does the resulting string consist of two identical halves?', ['符合|Yes','不符合|No'],0,'连接起来是 `ABBABB`，前后完全相同。|Their concatenation is `ABBABB`, two identical halves.'),'splits-full');
 
 
 // 9. Find and remove repeated work.
-L('9.1','更新一项后，哪些结果会变？|Reuse the result after an edit',[
- S('改一天的气温，影响几个比较？|Which comparisons can one edit change?',
- '气温依次为 4、7、6、8。若某天比前一天暖，就算一次升温。现在把第二天从 7 改成 5。原来算出的结果有多少还能用？\n\n一次比较只读取相邻两天。只有读过第二天的比较才可能改变。|Temperatures are 4, 7, 6 and 8. Count a rise whenever one day is warmer than the day before it. Correct day two from 7 to 5. Which parts of the old count can we keep?\n\nOne comparison reads two adjacent days. Only a comparison that read day two can change.',
- T(['天|Days','修改前|Before','修改后|After'],[['1 → 2','4 < 7 ✓','4 < 5 ✓'],['2 → 3','7 < 6 ×','5 < 6 ✓'],['3 → 4','6 < 8 ✓','6 < 8 ✓']]),
- '最后一对不用再看。前两对原来贡献 1，改后贡献 2。旧总数 2 减 1 加 2，得到 3。|Leave the last pair alone. The first two pairs contributed one before and two afterward. Update the old total: 2 − 1 + 2 = 3.'),
- S('从改动位置找到受影响的比较|Which pair starts should we check?',
- '用每对中左边的下标代表这次比较。比如下标 1 代表比较 `a[1]` 和 `a[2]`。如果改的是 `a[1]`，它可能是某对的左边，也可能是另一对的右边。先找出这两对。|Name each comparison by its left index. For example, index 1 represents comparing `a[1]` with `a[2]`. An edited value `a[1]` could be the left member of one pair and the right member of another. Which pairs are those?',
- W(['改动下标|Edited index','作为右项|As right member','作为左项|As left member'],[[1,'(0, 1)','(1, 2)'],[0,'无|None','(0, 1)'],[3,'(2, 3)','无|None']]),
- '改下标 i 时，两对的起点分别是 i−1 和 i。若起点是 −1 或最后一项，就没有这对。下一页让函数 `rise` 给不存在的比较返回 0，这样在两端也能用同一条算式。|For an edit at i, the starts are i−1 and i. A pair cannot start at −1 or at the last item. On the next page `rise` returns 0 for a missing pair so we can use the same calculation at the ends.'),
- S('先去掉旧贡献，再写入新贡献|Remove the old contribution first',
- '把每一对用左端下标 j 表示。若改的是下标 i，可能变化的两对从 i−1 和 i 开始。数组首尾只有一对，所以函数先检查下标。|Identify each pair by its left index j. Editing index i may change the pairs starting at i−1 and i. At an end only one pair exists, so check the index first.',
+L('9.1','单点修改后增量更新结果|Reuse the result after an edit',[
+ S('单点修改只影响包含该位置的相邻比较|One edit affects only comparisons that read that index',
+ '气温依次为 `4, 7, 6, 8`，统计“比前一天暖”的次数。把第 2 天从 `7` 改成 `5` 时，只有读取了第 2 天的两次比较可能变化，其余比较结果全部可以复用。|Temperatures are `4, 7, 6, 8`, and we count days warmer than the previous day. Changing day 2 from `7` to `5` can only affect comparisons that read day 2; every other pair stays unchanged.',
+ T(['相邻两天|Days','修改前|Before','修改后|After'],[['1 → 2','4 < 7 ✓','4 < 5 ✓'],['2 → 3','7 < 6 ×','5 < 6 ✓'],['3 → 4','6 < 8 ✓','6 < 8 ✓']]),
+ '前两对修改前贡献 `1`，修改后贡献 `2`，直接用旧总数增量更新：`2 − 1 + 2 = 3`，无需重扫整段数组。|The two affected pairs contributed `1` before and `2` after, so update incrementally: `2 − 1 + 2 = 3` without rescanning.'),
+ S('列出修改下标 i 影响到的所有比较起点|Identify all pair starts affected by editing index i',
+ '用左端下标 `j` 代表比较 `(a[j], a[j + 1])`。修改 `a[i]` 时，它只可能作为右项出现在 `(i - 1, i)`，或作为左项出现在 `(i, i + 1)`。|Name each comparison `(a[j], a[j + 1])` by its left index `j`. Editing `a[i]` can only change the pairs starting at `i - 1` and `i`.',
+ W(['改动下标 i|Edited index i','作为右项的起点|Start as right item','作为左项的起点|Start as left item'],[[1,'0 → (0, 1)','1 → (1, 2)'],[0,'无（越界）|None (out of bounds)','0 → (0, 1)'],[3,'2 → (2, 3)','无（越界）|None (out of bounds)']]),
+ '把边界检查写进辅助函数 `rise(j)`（下标越界返回 `0`），就能在数组首尾也用同一套公式更新。|Putting the bounds check inside a helper `rise(j)` (returning `0` out of bounds) lets endpoints use the exact same update code.'),
+ S('先减旧贡献、再改值、再加新贡献|Subtract old contribution, edit, then add new contribution',
+ '增量更新固定分三步：1. 从总数减去受影响位置的旧贡献；2. 修改 `a[i]`；3. 把受影响位置的新贡献加回总数。|Incremental updates always follow three steps: (1) subtract old contributions at affected starts, (2) update `a[i]`, (3) add back the new contributions.',
  C('a = [4, 7, 6, 8]\ndef rise(j):\n    if 0 <= j < len(a) - 1 and a[j] < a[j + 1]:\n        return 1\n    return 0\n\ntotal = 0\nfor j in range(len(a) - 1):\n    total += rise(j)\ni = 1\ntotal -= rise(i - 1) + rise(i)\na[i] = 5\ntotal += rise(i - 1) + rise(i)\nprint(total)','','3'),
- '`and` 先检查左边，左边为假时不再读右边。开始扫一遍是 O(n)，此后每次修改只需固定次数的检查。q 次修改总共 O(n+q)，而每次重扫要 O(nq)。|`and` tests the left side first and skips the right if the left is false. One initial scan costs O(n). Each edit takes a fixed number of checks. For q edits that is O(n+q), compared with O(nq) for rescanning.')
+ '初始扫描 `O(n)`，之后每次修改只做常数次检查 `O(1)`，`q` 次修改总计 `O(n + q)`（相比每次重扫的 `O(nq)` 大幅提速）。|Initial scan is `O(n)` and each edit is `O(1)`, reducing `q` edits from `O(nq)` to `O(n + q)`.',
+ K('total -= contrib(i - 1) + contrib(i)   # 1. remove old\na[i] = new_val                         # 2. apply edit\ntotal += contrib(i - 1) + contrib(i)   # 3. add new','单点修改增量维护模板：先减旧贡献，再改数组，最后加新贡献。|Incremental point-update pattern: remove old, mutate, add new.'))
 ],Q('若统计连续三个字符组成的片段，修改下标 i，可能受影响的起点是？|For groups of three consecutive characters, which starts can an edit at i affect?', ['i','i−1, i','i−2, i−1, i'],2,'i 可能在三字符的末位、中间或首位。只保留合法起点。|The edited character can be last, middle or first. Keep only valid starts.'),'cheese');
 
 L('9.2','用已经见过的数代替内层循环|Replace a repeated search with a lookup',[
- S('已知一个数，另一个是多少？|If you know one value, what is missing?',
- '有 2、2、5、5，求和为 7 的位置对个数。第一个 5 到来时，它能和前面的两个 2 配对。第二个 5 到来时，也能与这两个 2 配对。\n\n每次只问“之前的数里，7 减去当前值出现了几次？”保存之前的频数就能直接回答。|Count index pairs summing to 7 in 2, 2, 5, 5. The first 5 pairs with both earlier 2’s. The second 5 also pairs with both 2’s.\n\nEach time, ask “How often have I already seen 7 minus this value?” Store earlier frequencies to answer directly.',
- W(['读到|Value','要找|Needed','已有几次？|Earlier count','累计|Pairs so far'],[[2,5,0,0],[2,5,0,0],[5,2,2,2],[5,2,2,4]])),
- S('为什么每对恰好数一次？|Why is each pair counted once?',
- '每对位置都有一个更晚出现的位置。走到这个位置时，较早的数已经在字典里。先查，再把当前数加入，就不会跟自己配对。|Each pair has a later index. When we reach it, the earlier value is in the dictionary. Look up matches before adding the current value so an item cannot pair with itself.',
+ S('已知当前数 x，直接查补数 target − x 出现过几次|Look up how often target − x appeared earlier',
+ '在 `2, 2, 5, 5` 中统计和为 `7` 的位置对。读到第一个 `5` 时，不需要回头扫一遍列表，只要查“前面出现过几个 `7 − 5 = 2`”即可——答案是 `2`，直接加上去。|To count pairs summing to `7` in `2, 2, 5, 5`, when you reach `5`, you only need how many times `7 − 5 = 2` appeared earlier—2 times—without scanning backward.',
+ W(['读到 x|Value x','需要的补数 7−x|Need 7−x','前面已有次数|Earlier count','累计对数|Pairs so far'],[[2,5,0,0],[2,5,0,0],[5,2,2,2],[5,2,2,4]])),
+ S('先查字典、再存当前数，避免自配且每对只算一次|Look up first, then insert, so every pair is counted once',
+ '每对 `(i, j)`（`i < j`）都在遍历到较晚位置 `j` 时被统计一次。循环里**先查询 `seen.get(target - x, 0)`，再把 `x` 记入 `seen`**，保证不会把自己和自己配成一对。|Each pair `(i, j)` with `i < j` is counted once when reaching `j`. **Query `seen.get(target - x, 0)` before inserting `x`** so an element never pairs with itself.',
  C('seen = {}\npairs = 0\nfor x in [2, 2, 5, 5]:\n    pairs += seen.get(7 - x, 0)\n    seen[x] = seen.get(x, 0) + 1\nprint(pairs)','','4'),
- '每次只做固定次数字典操作，平均用时 O(n)。最多需要记 n 种数。我们用这部分额外空间替代了逐对检查。|Each step does a fixed number of dictionary operations. Time is O(n) on average. We store at most n different values, trading that extra space for fewer comparisons.')
+ '每次只做常数次字典操作，总时间从 `O(n²)` 降到平均 `O(n)`，以 `O(n)` 空间换取时间。|Dictionary lookups cut time from `O(n²)` down to `O(n)` on average, trading `O(n)` extra space for speed.',
+ K('seen = {}\npairs = 0\nfor x in a:\n    pairs += seen.get(target - x, 0)\n    seen[x] = seen.get(x, 0) + 1','两数之和计数模板：先查补数频数，再记录当前数。|Two-sum pair-counting pattern: query complement first, then record `x`.'))
 ],Q('目标和为 8，必须选两个不同位置。列表只有一个 4。先把它存入再找配对，会多算几对？|The target is 8 and positions must differ. The list is `[4]`. How many false pairs do you count if you store the 4 before looking for its partner?', ['0','1','2'],1,'刚存进去的 4 会和自己配上。|The newly stored 4 would match itself.'),'largepairs');
 
 L('9.3','把快程序和简单程序对照|Compare a fast method with a simple one',[
- S('怎么知道改快时没改错？|Did the shortcut change the answer?',
- '现在有两种数位置对的方法。逐对检查比较慢，优点是它的每一步都直接对应题目。把它保留给小输入，就能用它来检验更快的方法。\n\n试一份故意写错的版本：它只记住某个值是否出现过。运行前想想，什么输入能让它少算？|We now have two ways to count pairs. Checking every pair is slow, but each step follows the statement directly. Keep it for small inputs to check the faster version.\n\nTry a deliberately faulty shortcut that remembers only whether a value appeared. Before running it, find an input where it undercounts.',
+ S('用慢速暴力法对拍，快速抓出优化漏洞|Stress-test a fast algorithm against a simple brute-force version',
+ '逐对枚举的 `slow(a)` 虽然大数据会超时，但逻辑直接对应题面、极难写错。把它保留下来，与优化版 `trial(a)` 在一批小测试上对比输出（对拍），就能立刻发现隐藏错误。下面故意写错的 `trial` 用集合代替频数字典，在 `[2, 2, 5]` 上立刻露馅：|A brute-force `slow(a)` is slow on huge inputs, yet simple enough to trust. Running it alongside a faster `trial(a)` on small tests catches bugs immediately. Below, `trial` wrongly uses a set instead of counts and fails on `[2, 2, 5]`:',
  C('def slow(a):\n    total = 0\n    for i in range(len(a)):\n        for j in range(i):\n            if a[i] + a[j] == 7:\n                total += 1\n    return total\n\ndef trial(a):\n    seen = set()\n    total = 0\n    for x in a:\n        if 7 - x in seen:\n            total += 1\n        seen.add(x)\n    return total\n\nfor a in [[2], [2, 5], [2, 2, 5]]:\n    if slow(a) != trial(a):\n        print(a, slow(a), trial(a))\n        break','','[2, 2, 5] 2 1')),
- S('让第一个失败例子告诉你改哪里|Use the first disagreement',
- '手算最后一步。5 前面有两个 2。集合只能告诉你“有”，程序因此只加 1。这里要换成频数字典。\n\n在上一步点击**试一试**，只改 `trial`，让两种方法得到相同结果。然后自己添加几个列表。两者相同只能说明这些例子没发现错误，仍需解释为什么对所有输入都对。|Trace the last step. Two 2’s precede 5. A set answers only “present,” so the program adds one. We need a frequency dictionary here.\n\nClick **Try** on the previous page and edit only `trial` until the methods agree. Add a few lists of your own. Agreement means those tests exposed no error. You still need a reason covering all inputs.',
- T(['测试|Test','目的|Purpose'],[['[2, 5, 2]','重复项出现在两边|Duplicates on both sides'],['[7, 0]','补数是 0|Missing value is zero'],['[1]','没有合法位置对|No possible pair']]))
+ S('根据首个反例定位并修复，再补全边界测试|Fix from the first counterexample and add edge tests',
+ '在 `[2, 2, 5]` 上，5 前面有两个 2，但集合只能记“存在”，导致 `trial` 少算了 1 对；换成频数字典即可修复。修复后再补充关键边界用例继续核对：|On `[2, 2, 5]`, two 2s precede 5, but a set only tracks presence and undercounts by 1; switching to a frequency dictionary fixes it. Always add targeted edge tests afterward:',
+ T(['测试|Test','检验的边界|Edge case checked'],[['[2, 5, 2]','重复值分布在两侧|Duplicates on both sides'],['[7, 0]','包含 0 的配对|Zero complement'],['[1]','无解/单元素输入|No valid pair / single item']]))
 ],Q('两程序不同，能直接断定快的错了吗？|If the programs differ, must the fast one be wrong?', ['能|Yes','不能|No'],1,'先手算核实。简单程序也可能把题意理解错。|Check by hand first. Even the simple method could misread the task.'));
 
 L('9.4','换一个顺序做加法|Count each item’s contribution',[
- S('一个数被加了几遍？|How often is one number added?',
- '求 `[2, 5, 3]` 所有非空连续段的和，再把这些和相加。可以按段列出 2、5、3、7、8、10，共 35。也可以问：中间那个 5 被加了几遍？|Take every nonempty segment of `[2, 5, 3]` and add all their sums. One approach lists segment sums 2, 5, 3, 7, 8 and 10 for a total of 35. Instead ask: how often was the middle 5 added?',
+ S('贡献法：改为统计每个元素被加了多少次|Contribution technique: count how many times each item is added',
+ '要求 `[2, 5, 3]` 所有非空连续段的和之总和。直接按段相加是 `2 + 5 + 3 + 7 + 8 + 10 = 35`。换个视角：直接数中间的 `5` 出现在多少个连续段里。|To sum every nonempty segment of `[2, 5, 3]`, listing all segments gives `2 + 5 + 3 + 7 + 8 + 10 = 35`. Instead, count how many segments contain the middle `5`:',
  T(['含 5 的段|Contains 5','左端下标|Left','右端下标|Right'],[['[5]',1,1],['[2, 5]',0,1],['[5, 3]',1,2],['[2, 5, 3]',0,2]]),
- '左端有两个选择，每一个都能接两个右端，所以 5 出现 4 次，贡献 20。|Two possible left ends each pair with two right ends. So 5 appears four times and contributes 20.'),
- S('换个顺序加，为什么总数没变？|Why can we rearrange the sum?',
- '刚才找到了四个包含 5 的区间。现在把每一项都分开写。表格中每一行代表一个区间，空位表示这个位置没有被选中。先横着加，再竖着加。|We found four segments containing 5. Now separate every term in the sum. Each row represents one segment. A dash means that position was left out. Add across the rows first, then down the columns.',
+ '左端可选 0 或 1（2 种），右端可选 1 或 2（2 种），搭配出 `2 × 2 = 4` 个段，因此 `5` 对总和贡献了 `4 × 5 = 20`。|Two left endpoints pair with two right endpoints for `2 × 2 = 4` segments, so `5` contributes `4 × 5 = 20`.'),
+ S('按列求和与按行求和总和完全相同|Summing by column gives the same total as summing by row',
+ '把每个段展开成一行，每一列对应一个下标。按行求和是逐段加，按列求和是把每个元素的总贡献加起来——加的是完全相同的格子，所以总和必然相等。|Laying out each segment as a row shows that summing by rows (per segment) and summing by columns (per element) add the exact same cells.',
  T(['区间|Segment','i = 0','i = 1','i = 2','和|Sum'],[['[2]',2,'—','—',2],['[5]','—',5,'—',5],['[3]','—','—',3,3],['[2, 5]',2,5,'—',7],['[5, 3]','—',5,3,8],['[2, 5, 3]',2,5,3,10]]),
- '竖着看，2 出现三次，5 出现四次，3 出现三次。`3 × 2 + 4 × 5 + 3 × 3 = 35`。每个格子仍只加了一次。能否不写出这张表就算出每列有几个数？|The columns contain three 2s, four 5s and three 3s. So `3 × 2 + 4 × 5 + 3 × 3 = 35`. We still added each occupied cell exactly once. Can we count the entries in each column without building the table?'),
- S('把观察写成对任意位置都成立的式子|Count choices at any position',
- '要让下标 i 在段里，左端可以从 0 选到 i，共 i+1 种。右端从 i 选到 n−1，共 n−i 种。任意左右端搭配都是一个合法段，且每个段只对应一对端点。|To include index i, choose the left end from 0 through i, giving i+1 options. Choose the right from i through n−1, giving n−i options. Every combination is valid and describes exactly one segment.',
+ '按列直接计算：`3 × 2 + 4 × 5 + 3 × 3 = 35`。下一页用公式直接算出每列的出现次数，无需建表。|Summing columns gives `3 × 2 + 4 × 5 + 3 × 3 = 35`. Next, we compute each column’s count by formula in `O(1)`.'),
+ S('单层循环公式：(i + 1) × (n − i)|Single-pass formula: (i + 1) * (n - i)',
+ '要包含下标 `i`，左端点可取 `0..i` 共 `i + 1` 种，右端点可取 `i..n−1` 共 `n − i` 种，共有 `(i + 1) * (n - i)` 个连续段包含 `a[i]`。|To cover index `i`, pick a left end in `0..i` (`i + 1` choices) and a right end in `i..n−1` (`n − i` choices), giving `(i + 1) * (n - i)` segments.',
  C('a = [2, 5, 3]\nn = len(a)\ntotal = 0\nfor i in range(n):\n    times = (i + 1) * (n - i)\n    total += a[i] * times\nprint(total)','','35'),
- '把加法换个顺序，原本按段加的每一项仍恰好被加一次。现在只用一轮循环。|Reordering additions keeps every occurrence in the original sum exactly once. A single pass now suffices.')
+ '原本需要 `O(n²)` 或 `O(n³)` 枚举所有区间的问题，改用贡献法后只需单层循环 `O(n)`。|Counting per-element contributions turns an `O(n²)` or `O(n³)` enumeration into one `O(n)` pass.',
+ K('for i in range(n):\n    total += a[i] * (i + 1) * (n - i)','下标 `i` 在长度为 `n` 的序列中被 `(i + 1) * (n - i)` 个连续段包含。|Index `i` belongs to `(i + 1) * (n - i)` contiguous segments in a length-`n` array.'))
 ],Q('五项列表中第一项出现在多少段里？|In a list of five, how many segments contain the first item?', ['1','5','10'],1,'左端只能是 0，右端有五种。|Only index 0 can start the segment. Five ends are possible.'),'total');
 
 // 10. No technique labels on the independent problems.
 L('10.1','独立读一道陌生题|Read an unfamiliar problem',[
- S('合上提示，你能复述问题吗？|Can you restate the problem without help?',
- '从这里开始，题目不再告诉你该用哪种方法。先试一次：有一排整数，可以删掉恰好一项。剩下的数能否全部相等？\n\n先读“恰好”，再读“能否”。它们分别限定你必须做的事和需要输出的结果。先给自己写一个肯定的例子和一个否定的例子。|From here on, the next problem comes without a suggested method. Try this: given a row of integers, delete exactly one entry. Can all remaining values be equal?\n\nRead “exactly” and “can.” One specifies the action and the other the result. Write one yes example and one no example yourself.',
- T(['输入|Input','结论|Conclusion'],[['4 4 6','能，删 6|Yes: remove 6'],['4 5 6','不能，任何两项都不同|No: every pair differs'],['4 4 4','能，删任意一项|Yes: remove any one']])),
- S('写代码前留一句判断|Write down one claim before coding',
- '例如，上题剩下的 n−1 项要相同，所以某个值必须至少出现 n−1 次。反过来，若确实有这样的值，删掉那个例外即可。全都相同就随便删一项。\n\n进入真题后，先把自己的判断写进 **我的思路**。遇到卡点，写下你还不能解释的是哪一步。先自己找反例，再决定是否需要一条提示。|In this example, the remaining n−1 items must agree. Some value must therefore occur at least n−1 times. Conversely, if one does, remove the exception, or any item if all agree.\n\nIn the next problem write your own claim under **My notes**. If stuck, identify the exact step you cannot explain. Try to break your claim before opening a hint.')
+ S('不依赖章节提示，直接拆解关键词|Break down an unlabeled problem from its key words',
+ '从本章起不再给出解法标签。例如：“给出一排整数，**恰好**删掉 1 项，剩下的数**能否**全部相等？”先拆出动作限制（恰好删 1 项）和输出目标（判断能否），再自己写一组 YES 和一组 NO 样例确认题意。|From here on, problems carry no technique label. Example: “Given a row of integers, delete **exactly** one item. **Can** all remaining values be equal?” Separate the exact action from the required output, then write one YES and one NO example.',
+ T(['输入|Input','结论|Conclusion'],[['4 4 6','能：删掉 6|Yes: delete 6'],['4 5 6','不能：删任意一项都剩两个不同的数|No: any two left still differ'],['4 4 4','能：任意删掉一个 4|Yes: delete any 4']])),
+ S('写代码前先写下一句核心结论|Write one clear claim before coding',
+ '上例的核心结论：剩下的 `n − 1` 项必须相同，当且仅当某个值在原数组里至少出现 `n − 1` 次（全相等时删任意一项即可）。\n\n进入本课真题后，先在 **我的思路** 里写下你的核心判断，再尝试自己找反例验证，最后才编码。|Core claim here: the remaining `n − 1` values can match if and only if some value appears at least `n − 1` times. Before coding the next problem, write your claim in **My notes** and try to break it with a counterexample.')
 ],Q('题目要求“恰好删一项”。原来已经全部相同，且至少两项。需要怎么办？|Exactly one deletion is required. At least two items are present and all agree. What works?', ['什么都不做|Delete nothing','任意删一项|Delete any one','无解|Impossible'],1,'删掉任意一项后仍然全部相同。|Deleting any one keeps the others equal.'),'palin');
 
 L('10.2','独立验证你的判断|Try to disprove your plan',[
- S('什么证据会让你改变主意？|What would change your mind?',
- '有人说：“一串数的平均值是整数，就一定有一项等于平均值。”先找最短的反例。只有一个数时，结论总成立。两个数呢？|A claim: “If a list has an integer average, some entry must equal that average.” Try to find the shortest counterexample. With one number it always holds. What about two?',
- W(['列表|List','平均值|Mean','出现了吗？|Present?'],[['2, 2',2,'是|Yes'],['2, 4',3,'否|No']])),
- S('留下能分辨两种做法的测试|Keep a test that separates two plans',
- '反例可以直接变成测试。对 `2, 4`，只检查整除的程序会答“有”，真正检查成员的程序会答“没有”。在改完代码后保留这个输入，以后再次修改还能检查同一个错误。\n\n下一题中，先试一个两个判断会得出不同答案的输入。用手算决定相信哪一个。|The counterexample gives you a test. On `2, 4`, a program checking only divisibility says yes. A program checking membership says no. Keep this case after fixing the code to catch the same mistake in future edits.\n\nFor the next problem try an input on which two plausible plans disagree. Decide by hand which one to trust.')
+ S('主动寻找最短反例检验猜想|Actively hunt for the shortest counterexample',
+ '检验猜想：“如果一串数的平均值是整数，那么列表里一定有一项等于这个平均值。”从最短输入试起：1 个数成立，2 个数 `[2, 4]` 平均值为 3 却不在列表里，立刻证伪。|Test the claim: “If a list’s average is an integer, that average appears in the list.” Check length 1 (holds), then length 2: `[2, 4]` has mean 3, which is absent—disproved immediately.',
+ W(['列表|List','平均值|Mean','是否在列表中|Present?'],[['2, 2',2,'是|Yes'],['2, 4',3,'否|No']])),
+ S('把反例留作回归测试|Save counterexamples as permanent tests',
+ '像 `[2, 4]` 这样能区分正确做法和错误做法的小输入，改完代码后继续保留用来复测，防止后续修改把老错误改回来。|Keep small discriminating inputs like `[2, 4]` after fixing your code so later edits never reintroduce the bug.')
 ],Q('一个合法反例能说明什么？|What does one valid counterexample establish?', ['原结论并非总成立|The claim is not always true','相反的结论总成立|The opposite is always true','所有测试都会失败|Every test fails'],0,'反例只需要推翻“对所有输入都成立”。|One case is enough to refute a universal claim.'),'dice');
 
 L('10.3','争取有把握的测试点|Secure the cases you can solve',[
- S('先写哪个版本？|Which version should you implement first?',
- '设有一题共 10 个等分测试点，前 4 个的 n 不超过 60，剩下的 n 可以到 100,000。你有一个能解释清楚的 O(n²) 做法，却还没想出怎样改快。\n\n如果剩余时间有限，先写出这个版本并检查输入输出。它能解出规定的小范围，之后还可以用来核对更快的版本。|Imagine ten equally weighted tests. Four have n at most 60; the rest allow 100,000. You can justify an O(n²) method but have no faster plan yet.\n\nIf time is limited, implement that version and check its input and output. It solves the smaller range and can later check a faster version.',
+ S('时间紧张时，先稳拿小数据部分分|Implement the safe small-range solution first when time is tight',
+ '假设一题 10 个等分测试点，前 4 个满足 `n ≤ 60`，其余到 `100,000`。如果你已有稳妥的 `O(n²)` 做法但还没想出 `O(n)` 优化，先实现并验证 `O(n²)` 版本拿下 40% 部分分，再拿它当对拍标准去优化。|Suppose 4 of 10 tests have `n ≤ 60` and the rest reach `100,000`. If you have a solid `O(n²)` plan, implement and verify it first to lock in 40% credit and build a reference for stress-testing a faster version.',
  T(['范围|Range','n² 上界|Maximum n²'],[['n ≤ 60','3,600'],['n ≤ 100,000','10,000,000,000']])),
- S('阅读真题的评分说明|Read the scoring section',
- '先在官方原题中找到 **Scoring**，把每一组额外条件单独读一遍。有时更小的是答案，有时固定了某些参数。问自己：“加上这一条限制，我能保证解对吗？”\n\n保存能工作的版本，再尝试改进。若不同方法只适用于不同输入，要让最终程序能根据输入自己选择。本站本地测试的比例不能换算成官方分数。|Read **Scoring** on the official page. Inspect each extra promise separately. Sometimes the answer is smaller; sometimes certain parameters are fixed. Ask what you can guarantee under that promise.\n\nSave working code before improving it. If different methods apply to different inputs, the final program must choose based on the input. Local test counts do not translate to official points.')
+ S('逐条读清官方 Scoring 分组条件|Read every group in the official Scoring section',
+ '打开官方原题的 **Scoring**，逐行核对每组额外保证（有时限制 `n`，有时限制答案大小或某些参数固定）。保存能通过部分分的版本后再继续优化；注意本站本地测试通过率不等同于官方得分。|Inspect each extra promise in **Scoring** (it may bound `n`, the answer, or a parameter). Keep your working partial solution saved before optimizing, and remember local test counts do not map directly to official points.')
 ],Q('一个子任务保证答案不超过 10。也能认定输入数值不超过 10 吗？|A subtask guarantees the answer is at most 10. Can we assume input values are at most 10?', ['能|Yes','不能|No'],1,'保证的是输出。要逐字确认哪一个量被限制。|The promise concerns the output. Check exactly which quantity is bounded.'),'chips');
 
 L('10.4','独立完成一套往届比赛|Take a full past contest',[
- S('先练习提交自己的 Python 文件|Practice submitting a Python file',
- '先回到一道已经独立做过的真题，例如 2.2 的 Daisy Chains。在编辑器上方点 **main.py**，选择 **下载 main.py**。这是你的源文件，里面应该只有代码。样例输入由评测程序提供。|Return to a past problem you solved independently, such as Daisy Chains in 2.2. Click **main.py** above the editor, then **Download main.py**. That file should contain only your code. The judge supplies the input.',
- T(['操作|Action','检查|Check'],[['点题目下的「官方原题」|Click Official problem','确认题名和输入输出格式|Check the title and input and output format'],['登录官方题库|Sign in on USACO','选择 Python 3 和刚下载的文件|Select Python 3 and the file you downloaded'],['提交并查看结果|Submit and read the result','是算错、运行出错，还是超时？|Wrong answer, runtime error or time limit?']]),
- '本站的 **检查** 只用本站的测试。把同一份代码交到官方题库，再把结果记在 **我的思路** 下面的 **官方评测结果** 里。|**Check** only uses this workbook’s tests. Submit the same file on USACO. Record how it went under **My notes** → **USACO practice result**.'),
- S('怎样读懂官方评测结果？|What does the judge’s result mean?',
- '假设样例通过了，后来有一个红格。先读里面的符号。如果程序在规定时间内没算完，换一个输出格式并不能解决这个问题。|Suppose the sample passed, but you see a red box for a later input. Read its symbol first. If the program ran out of time, changing the output format will not solve that problem.',
- T(['符号|Symbol','含义|Meaning','先检查什么？|What to check first'],[
-  ['X','答案错误|Wrong answer','找一个能让程序算错的小输入。|Find a small input that gives a wrong answer.'],
-  ['T','运行超时|Time limit exceeded','代入最大的 n，估算最内层操作的次数。|Count the innermost operations for the largest n.'],
-  ['!','运行出错或内存超限|Runtime error or memory limit','检查下标、除数、列表大小。|Check indices, divisors and list sizes.'],
-  ['E','输出为空|Empty output','程序能否执行到打印语句？|Can the program reach the print statement?'],
-  ['M','找不到输出文件|Missing output file','旧题要求的文件名是什么？|Check the required filename on older problems.']]),
- '例如，n 可以到 100000 时，双重循环可能执行 100 亿次。看到 T，就先找这两层循环里重复最多的工作。|For example, at n = 100,000 two nested loops may take ten billion steps. If you see T, look for the work those loops repeat most often.'),
- S('准备一套没看过的题|Choose a paper you have not seen',
- '选一套没有看过题目或题解的 **Bronze** 整卷。留出连续四小时。计时开始后，在上方切换三题，编辑器分别保存。**运行**只用当前输入；**提交**会检查当前题的本站测试。刷新不会暂停倒计时。\n\n先读完三题。展开样例下的 **原题评分条件**，记下自己能做的范围，再决定顺序。模拟期间独立完成，不看题解。为了解实际通过情况，结束后还要把自己的版本交给官方练习评测。|Choose a **Bronze** paper whose problems and solutions you have not seen. Reserve four uninterrupted hours. Switch among the three problems at the top. Each editor is saved separately. **Run** uses your input; **Submit** checks local tests for that problem. Reloading does not pause the clock.\n\nRead all three problems. Open **Scoring** below each sample and note which cases you can solve before choosing an order. Work independently, without solutions. Afterward submit your versions to the official practice judge for a full check.'),
- S('复盘只选一个最值得改的问题|Pick one problem to repair',
- '先找到最接近解出的那一题。记录第一次判断和让它失效的输入。关掉原代码，从空白重新做，再找一道没见过的题检验能否自己想到方法。|Choose the closest miss. Record your first claim and an input that breaks it. Close the original code and start over from a blank editor. Test the same skill later on an unfamiliar problem.',
- T(['最先卡住的地方|First difficulty','下一步|Next step'],[['读错条件|Misread condition','用自己的例子改写条件|Restate the rule with an example'],['代码和手算不同|Code differs from hand work','找到第一次不同的变量值|Locate the first differing value'],['正确但太慢|Correct but too slow','找出重复最多的操作|Locate the most repeated step']]),
- '正式比赛前阅读当场规则，检查账号和编程环境。正式比赛时关闭本站和 AI 工具。晋级依据官方评测和该场公布的分数线。|Before a live contest check the current rules, account and programming setup. Close this site and AI tools for the contest. Promotion depends on official judging and that contest’s cutoff.')
+ S('演练下载并提交 Python 源文件|Practice downloading and submitting main.py',
+ '回到一道已独立通过的真题（例如 2.2 的 Daisy Chains），点击编辑器上方的 **main.py → 下载 main.py**。提交文件只含代码，不含样例输入。|Reopen a solved past problem (such as Daisy Chains in 2.2) and click **main.py → Download main.py**. Submit only your source code; the judge supplies the input.',
+ T(['步骤|Step','核对|Check'],[['点击「官方原题」|Open Official problem','核对题名与输入输出格式|Verify title and I/O format'],['登录 USACO 提交|Submit on USACO','语言选 Python 3 并上传 `main.py`|Choose Python 3 and upload `main.py`'],['记录结果|Log result','记到「我的思路 → 官方评测结果」|Save under My notes → USACO practice result']]),
+ '本站的 **检查** 只覆盖本地测试；做完往届真题务必到 USACO 官方练习评测确认全部测试点和时限。|Local **Check** only tests this site’s cases; submit past problems on USACO to verify full test data and time limits.'),
+ S('对照官方评测符号快速定位错因|Diagnose USACO judge verdict symbols',
+ '官方评测出现红格时，先看格内字母再对症排查——例如看到 `T`（超时）说明需要降复杂度，改输出格式没有用。|When a test box turns red on USACO, read its letter first so you fix the right kind of bug:',
+ T(['符号|Symbol','含义|Meaning','排查起点|First step'],[
+  ['X','答案错误|Wrong answer','构造一个让程序算错的最短小输入|Build a small input where output disagrees with hand work'],
+  ['T','运行超时|Time limit exceeded','代入最大 n，找出最内层的重复计算|Plug in max n and find the bottleneck loop'],
+  ['!','运行出错或内存超限|Runtime error or memory limit','检查数组下标、除数为 0、递归深度或超大列表|Check indices, division by zero, recursion depth, or memory'],
+  ['E','输出为空|Empty output','检查是否提前退出或未执行 print|Check whether print was reached'],
+  ['M','找不到输出文件|Missing output file','仅老题适用：核对题面要求的文件名|Old problems only: verify required filename']]),
+ '例如 `n = 100,000` 时两层循环达 `10¹⁰` 次必然报 `T`，此时优先消除内层扫描。|For `n = 100,000`, nested loops reach `10¹⁰` steps and always return `T`; eliminate the inner scan first.'),
+ S('按真实 4 小时节奏完成一套 Bronze 模拟|Run a 4-hour timed Bronze mock',
+ '选一套未见过的 **Bronze** 卷，留出连续 4 小时。开考后先通读三题并展开 **原题评分条件**，按把握程度排序动手。模拟期间独立作答不看提示；交卷后把代码提交到官方练习评测核对真实得分。|Pick an unseen **Bronze** paper and reserve 4 uninterrupted hours. Read all three problems and their **Scoring** tables first, then solve in order of confidence. Work without hints, and submit your solutions to USACO afterward for official judging.'),
+ S('赛后复盘：优先修补最接近通过的一题|Post-mock review: repair your closest miss first',
+ '先选最接近做出的那一题：记录当时卡住的第一步和失败反例，合上旧代码从空白独立重写，并在几天后找一道新题检验是否真正掌握。|Pick your closest miss first. Note the first flaw and failing input, close your old code, re-solve from blank, and test the same skill on a fresh problem later.',
+ T(['首个卡点|First blocker','对应改进|Fix'],[['读错条件|Misread condition','用小样例逐条改写题目规则|Restate each rule on a small example'],['代码与手算不符|Code differs from hand trace','单步定位变量首次偏离的行|Step through to the first wrong variable value'],['正确但超时|Correct but too slow','定位最内层重复计算并替换数据结构或公式|Eliminate the innermost repeated work']]),
+ '正式比赛前提前检查账号、本地编辑器与当季规则；比赛期间关闭本站和 AI 工具。|Before a live contest, check your account, editor, and current rules, and close this site and AI tools during the contest.')
 ],Q('某题在本站全过，下一步怎样核实？|A problem passes every local check. How do you verify it?', ['直接当成官方满分|Assume a perfect score','在官方练习评测提交|Submit to the official practice judge','再跑一次样例|Rerun the sample'],1,'自编测试不覆盖全部官方数据和时间限制。|Local tests do not reproduce the full official inputs or time limits.'));

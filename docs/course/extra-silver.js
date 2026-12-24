@@ -10,7 +10,7 @@ extra(572, "2015 年 12 月|December 2015",
     ["2 1\n2\n1\n2 2","1 0 0"]
   ],
   "第 2 到 4 头依次是 3、1、2，每种各一头。|Positions 2–4 hold 3, 1 and 2, one of each.",
-  "前 b 头中，有哪些不属于区间？|Which cows among the first b lie outside the interval?",
+  "建三个前缀和数组 `pref[i][1..3]`（第 0 项全 0），每次询问 `[a, b]` 对每个品种输出 `pref[b][k] - pref[a - 1][k]`。|Build three prefix-sum arrays `pref[i][1..3]` (row 0 all zeros) and answer each `[a, b]` query with `pref[b][k] - pref[a - 1][k]`.",
   [
     "把前 i 头的三个累计数放在第 i 行。第 0 行表示空队列。|Row i stores the three totals among the first i cows. Row zero represents no cows.",
     "抄上行，只给当前品种加一。准备 N 行只需扫描一次。|Copy the preceding row and increment the current breed. One pass fills the table.",
@@ -44,7 +44,7 @@ extra(835, "2018 年美国公开赛|US Open 2018",
     ["4\n5 5 5 5","4"]
   ],
   "让 2、1 先来，两头都入队。剩下两头看到两头在排队就离开。|Let 2 and 1 arrive first. Both join. The two zeros now see two waiting and leave.",
-  "如果有 k 头牛都愿意等至少 k−1 头，最后可能不到 k 头吗？|If k cows tolerate at least k−1 others, can the line finish shorter than k?",
+  "将耐心值从大到小排序后依次检查：只要当前牛的耐心值 `>= waiting` 就让 `waiting++`，首次遇到 `< waiting` 时立刻停止。|Sort patience values descending and scan: increment `waiting` while `patience[i] >= waiting`, and stop at the first cow with `< waiting`.",
   [
     "耐心从大到小排序。只要下一头愿意加入，就更新长度。|Order by decreasing patience. Grow the line while the next cow will join.",
     "第一头拒绝后，剩下的更没耐心，也都会离开。设此时有 k 头入队。|Once one refuses, the rest also refuse. Suppose k cows joined.",
@@ -74,7 +74,7 @@ extra(666, "2016 年 12 月|December 2016",
     ["2 2\n7 5\n8 9\n0 4","0\n0"]
   ],
   "4 和 8 都包含在第一个区间，第二个区间没有草捆。|Both 4 and 8 count for the first interval. The second is empty.",
-  "把第一个不再属于区间的位置当成终点，该怎样算长度？|How do you measure length when the end points just beyond the interval?",
+  "排序坐标后，对每次询问 `[A, B]` 直接计算 `upper_bound(x.begin(), x.end(), B) - lower_bound(x.begin(), x.end(), A)`。|After sorting coordinates, answer each `[A, B]` query directly with `upper_bound(..., B) - lower_bound(..., A)`.",
   [
     "排序后所有符合条件的坐标连成一段。只要找出两个分界点即可。|Sorting puts the matching coordinates together. Only the two boundaries matter.",
     "lower_bound 找第一个不小于 A 的位置，upper_bound 找第一个大于 B 的位置。|lower_bound finds the first position at least A. upper_bound finds the first position greater than B.",
@@ -105,7 +105,7 @@ extra(944, "2019 年美国公开赛|US Open 2019",
     ["2 1\n9 0\n0 4\n2 1","26"]
   ],
   "第二组宽 0，高 2，周长是 4。|The second group has width zero and height two, giving four.",
-  "从一头未访问的牛出发，把沿联系找到的所有牛一起处理。|Start from an unvisited cow and collect everyone reachable from it.",
+  "对每个未访问的连通分量做 BFS/DFS，实时更新该组坐标的 `min_x`、`max_x`、`min_y`、`max_y`，并用 `2 * (max_x - min_x + max_y - min_y)` 更新最小周长。|Run BFS/DFS per unvisited component, tracking `min_x`, `max_x`, `min_y`, `max_y`, and update the answer with `2 * (max_x - min_x + max_y - min_y)`.",
   [
     "按联系建立邻接表。队列里放已发现但还没检查邻居的牛，入队时标记，避免重复。|Build neighbor lists. Queue discovered cows whose neighbors remain unchecked. Mark them when queued to avoid repeats.",
     "队列清空时，整个群体都已访问。用最左、最右、最高、最低的坐标确定最紧的矩形。|An empty queue completes one group. Its four coordinate extremes give the tightest enclosing rectangle.",
@@ -154,7 +154,7 @@ extra(691, "2017 年 1 月|January 2017",
     ["6\nS\nH\nS\nH\nS\nH","4"]
   ],
   "前两局用 P 全赢，后两局用 S 赢一局。|P wins the first two. S wins one of the remaining two.",
-  "固定一段只出一种手势，最多能赢几次？|How many wins can one constant gesture earn in a segment?",
+  "先统计全场三种手势次数作为右段，再从左到右移动分界点并把当前手势从右段移到左段；每次用左右两段的最大频数之和更新答案（包含不换手势的初始状态）。|Start with all counts in the right segment and slide the split left to right, moving each gesture to the left counts; maximize `max(left) + max(right)` including the initial unsplit state.",
   [
     "一种手势只克制另一种。该段中出现最频繁的对手手势决定了能赢的最多次数。|Each gesture beats exactly one opposing gesture. Its most common opposing target gives the best win count.",
     "把分界点从开头移向结尾。每步把一种手势从右段的统计表转到左段。|Slide a boundary from start to finish. Each step transfers one gesture from the right counts to the left.",
@@ -192,7 +192,7 @@ extra(764, "2017 年 12 月|December 2017",
     ["5\n3 3 3 3 3","1"]
   ],
   "4 先空，1 下一轮也空。2 和 3 每轮互相补充。|4 empties first and 1 next. Positions 2 and 3 keep supplying each other.",
-  "没有任何位置指向的点会怎样？去掉它又会影响谁？|What happens to a position nobody points to? Who depends on it?",
+  "统计每个位置的入度并将所有 `in[i] == 0` 入队；每次出队 `u` 时将剩余计数减一并执行 `--in[to[u]]`，归零时继续入队，最终剩余点数即为答案。|Compute indegrees and queue all `in[i] == 0`; pop `u`, decrement the remaining count, decrement `in[to[u]]`, and queue `to[u]` whenever it hits zero.",
   [
     "把每个位置连向目的地。没有入边的位置一轮后永远为空，先把它们入队。|Draw an arrow to each destination. A point without incoming arrows stays empty after round one. Queue these points.",
     "删除一个点时，给它的目的地减一条入边。若入边归零，说明所有来源最终都会消失。|Removing a point deletes one incoming arrow at its destination. If the count reaches zero, every source eventually disappears.",
@@ -228,7 +228,7 @@ extra(894, "2019 年 1 月|January 2019",
     ["5\n1 2\n2 3\n3 4\n4 5","3"]
   ],
   "三块外围地之间都只隔两条路，还都与中心相邻。四块必须各不相同。|All three outer fields are two roads apart and adjacent to the center. All four must differ.",
-  "若一个点有 d 个邻居，包含它自己一共需要几种？|For d neighbors, how many types are needed including the center?",
+  "读入每条边时累加两端点的度数 `degree[a]++`、`degree[b]++`，最终答案恰好是所有点的最大度数加 1。|Increment `degree[a]` and `degree[b]` for each road; the minimum number of grass types is simply the maximum degree across all fields plus 1.",
   [
     "邻居之间相距两条边。所以度数最大的点和它的邻居至少用最大度数加一种。|Neighbors are two edges apart. A vertex of maximum degree and its neighbors need at least that degree plus one types.",
     "任选根，先给根和孩子不同的颜色。再逐层处理每个父节点。|Choose a root and assign different colors to it and its children. Process parents level by level.",
@@ -259,7 +259,7 @@ extra(594, "2016 年 1 月|January 2016",
     ["3 3\n5\n10\n3","0"]
   ],
   "中心 3 覆盖 1 和 5，中心 10 覆盖 9 和 12。半径 1 时连第一对也无法同时覆盖。|Centers 3 and 10 cover the first and last pairs. Radius one cannot even cover the first pair together.",
-  "把第一个待覆盖点放在区间左端，右端能到哪？|Put the first uncovered point at the left endpoint. How far does the interval reach?",
+  "排序坐标后二分半径 `R`（`0` 到 `10⁹`）；检查函数从左到右贪心：遇到未覆盖点 `x > end` 时开启新覆盖并令 `end = x + 2LL * R`，判断是否用不超过 `K` 次。|Sort coordinates and binary-search `R` in `[0, 10⁹]`; in the greedy check, whenever `x > end`, start a new blast covering up to `x + 2LL * R` and verify `used <= K`.",
   [
     "按位置排序。若最左未覆盖点是 p，任何覆盖它的区间右端最多到 p+2R。|Sort the points. For the first uncovered point p, no interval covering it can reach beyond p+2R.",
     "选择这个最远右端不会漏掉左边的点。不断跳过已覆盖点，得到固定半径下最少的区间数。|Choosing that farthest endpoint misses nothing earlier. Repeating gives the fewest intervals for this radius.",
@@ -299,7 +299,7 @@ extra(919, "2019 年 2 月|February 2019",
     ["2 2\n0 0 1 1\n1 1 2 2","0"]
   ],
   "重叠部分横向从 1 到 3，纵向从 1 到 2，面积为 2。|The overlap spans x from 1 to 3 and y from 1 to 2, for area two.",
-  "在左下角加一会影响右上整片。要在哪两条边撤销？|A plus one at the lower left affects the entire upper right. Where should it stop?",
+  "开 `1001 × 1001` 的二维差分数组，对每个矩形 `(x₁, y₁, x₂, y₂)` 做 `d[x₁][y₁]++`、`d[x₂][y₁]--`、`d[x₁][y₂]--`、`d[x₂][y₂]++`，再对 `0..999` 做二维前缀和并统计等于 `K` 的格子数。|In a `1001 × 1001` 2D difference array, apply `+1` at `(x₁, y₁)` and `(x₂, y₂)` and `-1` at `(x₂, y₁)` and `(x₁, y₂)`, then take 2D prefix sums over `0..999` and count cells equal to `K`.",
   [
     "先想一行：左端加一，右端减一，累加后就只在区间内部多一层。|In one row add one at the start and subtract one at the end. Accumulation adds a coat only inside.",
     "在底边做这两个标记，再在顶边做完全相反的标记。于是沿纵向累加时，影响在顶边停止。|Put those two marks on the bottom edge and their opposites on the top. Vertical accumulation cancels the effect at the top.",
@@ -338,7 +338,7 @@ extra(860, "2018 年 12 月|December 2018",
     ["2 2\n2000000000\n1122000000","0000000000\n2000000000"]
   ],
   "三个 1 消去，第二列的 2 落到底部。|The three ones vanish. The two in the second column drops.",
-  "这一轮的连通性应该根据下落之前还是之后的棋盘判断？|Which board determines the groups for this round: before or after falling?",
+  "每轮先对整张棋盘用 BFS/DFS 找出所有大小 `>= K` 的同色连通块并全部清零（暂不下落）；若本轮有清除，再把每列非零格从底向上紧排后进入下一轮。|Each round, BFS/DFS the whole board to clear every same-color component of size `>= K` before applying gravity; if any cell was cleared, compact each column downward and repeat.",
   [
     "从每个未访问的有色格出发，只沿相同颜色扩展。把整组坐标存起来，结束后就知道组大小。|Start from each unvisited colored cell and expand only through matching colors. Keep the coordinates to measure group size.",
     "达到门槛就清零。不同块互不连通，因此只要暂时不下落，清零不影响其他块的判定。|Clear qualifying groups. Separate groups cannot affect each other’s membership as long as nothing falls yet.",
@@ -394,7 +394,7 @@ extra(643, "2016 年美国公开赛|US Open 2016",
     ["4 4\n1\n3\n4\n5","4"]
   ],
   "一柜放 1、2，另一柜放 4、5，9 无法再加入。|Use 1 and 2 in one case, 4 and 5 in the other. There is no room for 9 within the allowed spread.",
-  "固定入选的最小值，把所有与它差不超过 K 的入选钻石归到同一柜会有问题吗？|Can all selected diamonds within K of the smallest selected one share its case?",
+  "排序后用双指针算出每个左端点 `l` 对应的最右位置 `end[l]`（首个 `a[r] - a[l] > K`）；再倒序预处理后缀最大单柜数量 `best[i]`，枚举第一柜左端 `i` 取 `end[i] - i + best[end[i]]` 的最大值。|After sorting, use two pointers to record `end[l]` (first `r` with `a[r] - a[l] > K`), precompute suffix best single-case size `best[i]` backward, and maximize `end[i] - i + best[end[i]]`.",
   [
     "排序后，把能和最小入选值同柜的全部入选项移到第一柜。第二柜只会减少，仍然合法。于是可以用一个分界点隔开两柜。|Sort. Move all selected items fitting with the smallest selected size into its case. The other case only shrinks. Now a boundary separates the cases.",
     "对每个左端点，把右端延伸到最大合法位置。左端向右移动时右端无需回退。|For each left endpoint extend the right endpoint as far as valid. Moving the left end right never forces the right end backward.",
@@ -429,7 +429,7 @@ extra(896, "2019 年 1 月|January 2019",
     ["3\n2 2\n4 2\n6 2","3"]
   ],
   "(2,2) 落在 (4,4) 的左坡上，另两峰可见。|The peak (2,2) lies on the left slope of (4,4). The other two remain visible.",
-  "把山写成区间后，怎样让可能遮挡它的山都先出现？|How can you order intervals so a possible covering mountain appears first?",
+  "把每座山转成底边区间 `[x - y, x + y]`，按左端升序、左端相同时右端降序排序；扫描时维护历史最大右端 `far`，仅当当前右端严格大于 `far` 时计为可见并更新 `far`。|Convert each peak to base interval `[x - y, x + y]` and sort by ascending left, descending right; sweep while tracking max right `far`, counting a mountain only when its right end exceeds `far`.",
   [
     "坡度是正负一，底边就是 [x−y,x+y]。另一座山的峰在这座山内或边上，恰好等价于它的底边被包含。|Slopes of plus or minus one give a base [x−y,x+y]. The same slopes make peak coverage equivalent to containment of the whole base.",
     "按左端递增排序。左端相同时右端较大的先来，用负右端作为第二排序键。|Sort by increasing left endpoint. For ties put the larger right endpoint first by sorting on its negative.",
@@ -466,7 +466,7 @@ extra(859, "2018 年 12 月|December 2018",
     ["3\n1 1\n1 3\n1 2","4"]
   ],
   "第二头从 1 吃到 5。第一头在 5 到达，优先于第三头，所以第三头从 2 等到 7。|Cow two eats from 1 to 5. Cow one arrives at 5 with priority over cow three, who waits from 2 until 7.",
-  "等待队列用输入编号排序，未到达的牛应该按什么排序？|Waiting cows use input priority. How should you order future arrivals?",
+  "按到达时间排序一份下标数组，用小根堆存当前等待牛的输入编号；堆空时把当前时间 `now` 跳到下一头到达时刻，将所有 `start <= now` 的牛入堆后弹出堆顶更新最大等待时间并推进 `now`。|Sort indices by arrival time and keep waiting indices in a min-heap; if the heap is empty jump `now` to the next arrival, push all cows with `start <= now`, then pop the smallest index and advance `now`.",
   [
     "给牛保留输入编号，再按到达时刻排一份顺序表。维护当前草地空闲的时刻。|Keep input indices and sort a separate list by arrival time. Track when the pasture next becomes free.",
     "把到达时间不晚于此刻的全部编号放进小根堆。堆顶就是编号最小的等待者。|Insert every arrival up to that time into a min-heap of indices. The smallest index has priority.",
@@ -505,7 +505,7 @@ extra(1038, "2020 年美国公开赛|US Open 2020",
     ["2 2\n100 100\n0 0","100"]
   ],
   "可放在 0、6、9。若间隔至少 4，两段都只能放一头。|Use 0, 6 and 9. At a gap of four each interval fits just one cow.",
-  "上一头在 x，这段左端是 a。满足间隔 d 的最早位置是多少？|The last cow is at x and the interval starts at a. Where can the next cow first sit with gap d?",
+  "按左端排序草地后二分最大间距 `d`（`1` 到 `10¹⁸`）；检验时维护下一头最早允许位置 `next`，每段从 `first = max(next, a)` 起可放 `add = 1 + (b - first) / d` 头，并更新 `next = first + add * d`。|Sort intervals and binary-search `d` in `[1, 10¹⁸]`; track earliest allowed coordinate `next`, place `add = 1 + (b - first) / d` cows from `first = max(next, a)` when `first <= b`, and set `next = first + add * d`.",
   [
     "把区间排序。下一头放在 a 和 x+d 中较大的位置，若已超出右端就换一段。|Sort the intervals. Start at the larger of a and x+d. Skip the interval if this exceeds its right end.",
     "每次尽量靠左不会减少后续空间。从起点 p 到右端 b 可放 1 加上 (b−p) 除以 d 向下取整头。|Moving each cow left leaves at least as much room later. From p through b, fit one plus floor((b−p)/d) cows.",
@@ -548,7 +548,7 @@ extra(968, "2019 年 12 月|December 2019",
     ["3 1\nHGH\n1 2\n2 3\n1 3 G","1"]
   ],
   "前两座只有 H，走到第三座才看到 G。|The first two farms have only H. Farm three supplies G.",
-  "同色连通块内部两点之间，还能有一条经过别种牛的路吗？|Inside a single-breed component, could a second path visit another breed?",
+  "建图时只连两端品种相同的边，用 BFS/DFS 给每个同色连通块编号 `group[i]`；每次询问 `(a, b, c)` 只需判断 `group[a] != group[b]` 或 `breed[a] == c` 即可 O(1) 回答。|Add edges only between equal-breed neighbors and label each component `group[i]`; answer each query `(a, b, c)` in O(1) by checking whether `group[a] != group[b]` or `breed[a] == c`.",
   [
     "先只保留同品种之间的边。遍历得到若干同色块，给每个点记下块编号。|Keep only edges between identical breeds. Traverse the resulting components and label each vertex.",
     "若两端属于同一块，树上的唯一路径就是块内路径，只需检查起点品种。|Within one component the unique tree path stays inside. Check just the starting breed.",
@@ -598,7 +598,7 @@ extra(992, "2020 年 1 月|January 2020",
     ["3 2\n2 3 1\n1 2 8\n2 3 1","1"]
   ],
   "直接交换只能用宽度 4。沿 1、2、3 这条路径可以只用宽度至少 6 的通道。|A direct swap uses width four. The path through position two allows swaps using only widths of at least six.",
-  "把所有窄于下限的边删掉，再给各连通块编号。|Discard narrower edges and label the remaining connected components.",
+  "先判断是否已有序（是则直接输出 `-1`）；否则二分最大宽度 `w`，每次仅沿宽度 `>= w` 的边求连通块编号，检验所有 `i` 是否满足 `group[i] == group[p[i]]`。|First check if `p` is already sorted (print `-1`); otherwise binary-search maximum width `w`, label connected components using edges with width `>= w`, and verify `group[i] == group[p[i]]` for every `i`.",
   [
     "固定宽度 w。牛只能在保留边的连通块内移动，因此 pᵢ 与 i 必须同块。|Fix width w. A cow cannot leave its component, so pᵢ and i must belong together.",
     "沿路径可以交换任意两端而恢复中间位置。于是同块内可以任意重排，条件也充分。|Path swaps can exchange endpoints and restore the interior. That permits any rearrangement inside a component, so the test is sufficient.",
@@ -659,7 +659,7 @@ extra(1015, "2020 年 2 月|February 2020",
     ["4\n0 0\n1 0\n3 0\n0 2","8"]
   ],
   "矩形的每个角都能作直角顶点，各贡献 2×3。|Each corner of the rectangle contributes 2×3 as the right angle.",
-  "固定直角顶点，把每个底长与每个高相乘再求和，能否提取公因式？|For one right angle, can you factor the sum of all base times height products?",
+  "按同行（相同 `y`）和同列（相同 `x`）分别分组排序，先算最左（或最下）点的距离和，再右移递推 `sum += (2LL * j - m) * gap`；最后把每个点的行距离和与列距离和相乘并在 `mod 10⁹+7` 下累加。|Group and sort points by `y` and by `x`, compute the first point’s distance sum, update across each gap via `sum += (2LL * j - m) * gap`, and sum `(rowSum[i] % mod) * (colSum[i] % mod)` modulo `10⁹+7`.",
   [
     "每个三角形的直角唯一。这个点的贡献是同行距离之和乘以同列距离之和，展开就是所有合法搭配。|Each triangle has one right angle. Multiply the sum of horizontal distances there by the sum of vertical ones. Expanding gives every pairing.",
     "同行的横坐标排序。先算最左点的距离和，再向右移动。左侧距离增加，右侧距离减少。|Sort x coordinates in a row. Compute the first sum from the leftmost point, then move right. Distances to the left grow and those to the right shrink.",
@@ -707,7 +707,7 @@ extra(1159, "2021 年 12 月|December 2021",
     ["2\n6 1\n2 5\n1 0","2\n0"]
   ],
   "在 3 中转，费用 2²+2²。单独直连要 4²。|Going through 3 costs 2²+2². Direct connection costs 4².",
-  "先求每个点到起点所在连通块的最小编号差，再按所在块取最小值。|Find each vertex’s nearest label in the starting component, then minimize per component.",
+  "先给各连通块编号，再分别对起点块和终点块从左到右、从右到左各扫一遍编号，求出每个块到两端的最小平方代价 `start[g]` 与 `finish[g]`，枚举中间块取 `start[g] + finish[g]` 的最小值（用 `long long`）。|Label components, then sweep vertex indices left-to-right and right-to-left to get each component’s minimum squared cost `start[g]` and `finish[g]` to the start and end components; minimize `start[g] + finish[g]` in `long long`.",
   [
     "先标记连通块。新路径最多经过一个中间块，因为只有两条新边。|Label components. Two new roads allow at most one intermediate component.",
     "对每个块分别求连到起点块和终点块的最小费用。块内已有路，两条新边可选不同端点。|Find each component’s cheapest connections to the start and end components. Internal roads allow different entry and exit vertices.",
@@ -766,7 +766,7 @@ extra(1303, "2023 年 2 月|February 2023",
     ["1 2\n1 1 3\n2 1 3\n1 3 4","2"]
   ],
   "第一条行踪正好在中点。第二条离起点的距离超过 2，两单位时间赶不到。|The first sighting is halfway. The second is farther than two units from the start, too far in two time units.",
-  "把证词插入时间序列，原来的哪些相邻行程需要换掉？|Which consecutive trips change when a sighting is inserted?",
+  "把事件按时间排序，对每条行踪用 `lower_bound` 找到紧邻的后一条与前一条事件，用 `long long` 比较 `dx*dx + dy*dy > dt*dt`；任一侧赶不上即计入排除。|Sort events by time, locate the adjacent next and previous events for each sighting with `lower_bound`, and exclude the cow if either fails `dx*dx + dy*dy <= dt*dt` in `long long`.",
   [
     "按时间把事件排序。原先的相邻行程都可行，插入一条记录只会新增前后两段。|Sort events by time. Original consecutive trips were possible. Inserting one sighting creates at most two new trips.",
     "用二分查找第一条时间不早于记录的事件。检查它和它的前一条，忽略不存在的一侧。|Binary search for the first event at or after the sighting. Check it and its predecessor when present.",
@@ -805,7 +805,7 @@ extra(1063, "2020 年 12 月|December 2020",
     ["3\n1 2\n2 3\n3 1","8"]
   ],
   "除了只选首尾两点以外，所有子集都能得到。包含首尾的矩形一定包含中点。|Only the subset containing just the two extremes fails. A rectangle containing both must include the middle point.",
-  "固定最低点和最高点后，最左点必须在这两点的左边或与其中一点重合。最右点呢？|Once the bottom and top are fixed, how far right may the leftmost point be? Where can the rightmost point lie?",
+  "按 `y` 排序并将 `x` 离散化为 `1..N` 排名，建二维前缀和 `pref[i][j]` 统计前 `i` 个点中排名 `<= j` 的个数；枚举上下两点 `i <= j`，把带内左侧点数与右侧点数相乘累加，初值设为 `1` 计入空集。|Sort by `y`, compress `x` to ranks `1..N`, and precompute `pref[i][j]` (first `i` points with rank `<= j`); for each bottom/top pair `i <= j`, multiply band counts on the left and right and add to a `long long` total starting at `1`.",
   [
     "按高度排序，枚举上下两点，可重合。只看这两个高度之间的点。把非空矩形缩紧，让每条边都贴住选中的点。|Sort by height. Pick bottom and top points, possibly identical. Consider their inclusive height band. Tighten the rectangle until each side touches a selected point.",
     "左端可选横坐标不超过两点较小横坐标的任一点。右端对称处理。两个选择独立，每种搭配确定一个点集。|The left extreme can be any band point at or left of both fixed points. The right extreme works symmetrically. Each independent pair determines one subset.",
@@ -851,7 +851,7 @@ extra(1302, "2023 年 2 月|February 2023",
     ["2\n1 4 4\n3 1 13\n1 2 4\n1 3 8","1\n2"]
   ],
   "总耗时分别从 9 降到 7 以下或等于 7。只改一种一次会让另一单仍需 8。两种各减一就够。|Each order starts at nine. One upgrade leaves one order at eight. Reducing both times once brings both to six.",
-  "给定剩余耗时总和 S，若饼干用时为 x，松饼就用时 S−x。|For a fixed remaining time sum S, cookie time x forces muffin time S−x.",
+  "二分最少升级次数 `k`（令 `S = C + M - k`），先将 `x` 限定在 `[max(1LL, S - M), min(C, S - 1)]`，再由每条订单 `(a - b) * x <= c - b * S` 分别收紧上下界（负系数改写为向上取整），检验区间是否非空。|Binary-search upgrades `k` with `S = C + M - k`: start `x` in `[max(1LL, S - M), min(C, S - 1)]`, tighten bounds from each order `(a - b) * x <= c - b * S` (using ceiling division when `b > a`), and check `left <= right`.",
   [
     "升级次数为 k 时 S=C+M−k。由两种耗时的上下限，x 最小为 max(1,S−M)，最大为 min(C,S−1)。|For k upgrades S=C+M−k. Bounds on both times give x from max(1,S−M) to min(C,S−1).",
     "订单变成 (a−b)x ≤ c−bS。a 大时收紧上界，b 大时收紧下界。相等时直接检查 bS。|Each order becomes (a−b)x ≤ c−bS. Larger a sets an upper bound, larger b a lower bound. For equal coefficients check bS directly.",
@@ -901,7 +901,7 @@ extra(1327, "2023 年美国公开赛|US Open 2023",
     ["3 2\nGHG\nHHG","1\n1"]
   ],
   "第一队与第三队所有位置都不同，第二队与第三队前两位不同。|Teams one and three differ everywhere. The middle team differs from the third in its first two positions.",
-  "把所有 G 和 H 对换后，原先相同的位置变成什么？|Swap every G and H in one team. What happens at matching positions?",
+  "把每队编码为 `C` 位整数，将所有输入串以距离 `0` 同时入队做多源 BFS（相邻边为 `u ^ (1 << i)`）；对每个队伍 `mask`，输出 `C - dist[mask ^ ((1 << C) - 1)]`。|Encode each team as a `C`-bit integer, run multi-source BFS from all input masks via `u ^ (1 << i)`, and print `C - dist[mask ^ ((1 << C) - 1)]` for each team.",
   [
     "把 G 记为 0、H 记为 1。每个可能串是图上的一个点，翻转一位是一条边。最短路就是不同位数。|Encode G as zero and H as one. Connect strings that differ by one bit. A shortest path flips exactly the positions that differ.",
     "把所有输入串同时以距离零入队。广度优先搜索依次到达距离一、二等的点，因此记录的是到最近输入串的距离。|Queue all input strings at distance zero. Breadth-first search reaches distance one, then two and so on, recording the nearest input string for every point.",
@@ -945,7 +945,7 @@ extra(1350, "2023 年 12 月|December 2023",
     ["3 5 2\n1 1\n2 1\n3 1","3"]
   ],
   "两座塔都可以让 8 支撑 5。三个重量不可能同时进入同一塔。|Each tower can place a five above an eight. No tower fits all three weights.",
-  "刚放过重量 w 的塔，要等到当前重量降到多少才能再次使用？|After placing weight w, when can that tower accept a new cow?",
+  "按重量降序处理各组，用队列记录已占用塔的 `{恢复重量 w - K, 数量}`；处理重量 `w` 前把队首所有 `>= w` 的塔归还给 `available`，尽可能多放并将新批次 `{w - K, use}` 入队。|Process weight groups descending while keeping `{w - K, count}` in a queue; before handling weight `w`, reclaim all queued batches with threshold `>= w` into `available`, place `use = min(available, count)`, and enqueue `{w - K, use}`.",
   [
     "重量从大到小处理。初始 M 个空位。放入重量 w 后，塔在处理到 w−K 或更轻时才重新可用。|Process decreasing weights. Start with M available towers. A tower used at w becomes available again at w−K or below.",
     "有位置就尽量放。若某个最优方案把一个可用位置留给更轻的牛，把那头替换成当前较重的牛，下面能承受，上面也仍然可放。|Fill as many slots as possible. If an optimum saves a usable slot for a lighter cow, replace that cow by the current heavier one. The base can support it and anything above still fits.",
@@ -984,7 +984,7 @@ extra(1471, "2025 年 1 月|January 2025",
     ["1\n4 6\n0 0 3 3","6"]
   ],
   "把 9 加到 10，把 1 减到 0。三项现在都能被 10 整除。|Increase 9 to 10 and decrease 1 to 0. All three are divisible by ten.",
-  "目标固定时，每个余数都可以平移若干个 M。应该用离目标最近的哪一份？|For a fixed target, which copy of each residue shifted by whole multiples of M is nearest?",
+  "将每项取 `a[i] % M` 后排序，再把整列各加 `M` 拼到末尾并建前缀和；枚举每个长度 `N` 的窗口 `[l, l + N)`，用中位数 `a[l + N / 2]` 在 O(1) 内算出左右两侧距离和并取最小值。|Sort `a[i] % M`, append a copy shifted by `+M`, and build prefix sums; for every length-`N` window `[l, l + N)`, compute total distance to its median `a[l + N / 2]` in O(1) and take the minimum.",
   [
     "把余数排成圆。固定目标，选与它相距至多半圈的各个代表，正好半圈时统一选同一侧。展开后得到连续的一圈。|Place residues on a circle. For a fixed target choose each representative within half a turn, breaking ties toward the same side. Unrolling gives one consecutive turn.",
     "排序后把整列加 M 再接在末尾。每段连续 N 项恰好代表所有数。对这一段，距离和在中位数最小，因为左右配对后中间任一点使每对距离和最小。|Append a sorted copy shifted by M. Each window of N represents all entries. On the line a median minimizes total distance: pair outer points inward, and the median lies between both ends of every pair.",

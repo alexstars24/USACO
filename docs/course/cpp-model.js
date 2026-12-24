@@ -1,6 +1,6 @@
 import {C,P,lessonOf} from './model.js';
 import {cppSyntax} from './cpp-syntax.js';
-export {L,S,Q,T,W} from './model.js';
+export {L,S,Q,T,W,K} from './model.js';
 
 // Every displayed example is a whole, portable program, including its headers.
 export function program(body,helpers='',fast=false){

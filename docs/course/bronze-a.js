@@ -1,211 +1,231 @@
-import {L,S,Q,C,T,W} from './model.js';
+import {L,S,Q,C,T,W,K} from './model.js';
 
 // 1. Simulation
 L('1.1','逐条执行规则|Follow the rules in order',[
- S('水箱里还剩多少水？|How much water is left?',
- '一个水箱最多装 8 升，现在有 6 升。先倒入 5 升，溢出的水流走。然后取走 4 升。\n\n如果把两个变化合起来，6 + 5 − 4 = 7。但装满时溢出的水已经流走了。试着只算第一步，再算第二步。|A tank holds at most 8 liters. It starts with 6. Add 5 liters, let any overflow drain away, then remove 4.\n\nCombining the changes gives 6 + 5 − 4 = 7. But some of that water has already spilled. Work out the first step on its own before doing the second.',
- W(['操作|Action','计算|Calculation','实际水量|Water left'],[['开始|Start','',6],['加入 5|Add 5','6 + 5 = 11 → 8',8],['取走 4|Remove 4','8 − 4 = 4',4]])),
- S('下一步需要知道什么？|What does the next step need?',
- '取水时，只要知道当时有 8 升就够了。之前溢出了多少并不影响下一步。我们给“继续操作所需的当前信息”取个名字，叫**状态**。这里用一个数 `water` 表示状态。\n\n按原顺序对状态做每一次修改，这种解题方法叫**模拟**。|To remove water we only need to know that 8 liters are present. The amount lost earlier no longer matters. The information you keep so you can perform the next action is the **state**. Here one number, `water`, is enough.\n\nFollowing the actions in order and updating that state is called **simulation**.',
+ S('按步骤计算，不能合并溢出|Apply steps in order because overflow is lost',
+ '一个水箱容量为 8 升，现有 6 升。先倒入 5 升（超出的水流走），再取走 4 升。\n\n直接合并变化量会算出 `6 + 5 − 4 = 7`，这是错的，因为第一步溢出的 3 升已经流失。必须先完成第一步并截断到容量上限，再执行第二步。|A tank holds at most 8 liters and starts with 6. First pour in 5 liters (excess drains away), then remove 4.\n\nCombining the changes gives `6 + 5 − 4 = 7`, which is wrong because 3 liters spilled in step 1. You must cap the water after step 1 before doing step 2.',
+ W(['操作|Action','计算|Calculation','实际水量|Water left'],[['开始|Start','',6],['加入 5|Add 5','6 + 5 = 11 → 截断为 8|6 + 5 = 11 → cap at 8',8],['取走 4|Remove 4','8 − 4 = 4',4]])),
+ S('维护状态并逐步模拟|Track state and simulate each step',
+ '执行第二步时，只需要知道当前水量是 8 升，不需要记住之前溢出了多少。像这样为了让下一步继续执行而保存的当前信息叫做**状态（state）**。按输入顺序逐步更新状态的方法叫做**模拟（simulation）**。|Step 2 only needs the current water level (8 liters), not how much spilled earlier. The information you keep to perform the next step is the **state**. Updating that state in order is **simulation**.',
  C('water = 6\ncapacity = 8\nfor change in [5, -4]:\n    water += change\n    water = min(water, capacity)\n    print(water)','','8\n4'),
- '`min` 留下两个数中较小的那个。这里保证不会取走比现有水量更多的水。把两个操作交换，预测输出，再运行。|`min` keeps the smaller of the two numbers. Here we are guaranteed never to remove more than is present. Swap the actions and predict the output before running it.')
+ '`min(water, capacity)` 把超过上限的值截回 `capacity`；若还可能出现负数，再加一行 `water = max(water, 0)`。把 `[5, -4]` 换成 `[-4, 5]` 后，输出变为 `2` 和 `7`。|`min(water, capacity)` caps the value at `capacity`; if the level can also drop below 0, add `water = max(water, 0)`. Swapping `[5, -4]` to `[-4, 5]` changes the output to `2` and `7`.',
+ K('val += delta\nval = min(val, cap)   # cap upper bound\nval = max(val, 0)     # cap lower bound','每步更新后立即把状态限制在合法区间 `[0, cap]` 内。|Clamp the state into `[0, cap]` immediately after each step.'))
 ],Q('如果还要输出总共溢出多少，除了当前水量，需要另记什么？|If we also need the total spilled, what else should we keep?', ['上一次操作|The last action','每次超出容量的部分之和|The sum of the excess at each fill','历史最高水量|The highest level'],1,'每次截到容量之前累加多出来的部分。截过之后就看不出溢出了多少。|Add the excess before capping the level. Once capped, the amount lost is no longer visible.'),'battery');
 
 L('1.2','同时修改两个数|Change two values together',[
- S('一次到底能倒多少？|How much can you pour?',
- 'A 桶有 7 升，B 桶有 4 升且容量为 9 升。从 A 尽量往 B 倒。先只看 A，最多倒 7 升。再只看 B，还能装 9 − 4 = 5 升。\n\n两个限制要同时满足，所以最多能倒 5 升。|Bucket A contains 7 liters. B contains 4 and can hold 9. Pour as much as possible from A into B. Looking at A alone, you can pour at most 7. Looking at B alone, it can take 9 − 4 = 5.\n\nBoth limits must hold at once. You can pour 5 liters.',
+ S('一次倒水量由两个上限共同决定|Two limits determine the transfer amount',
+ 'A 桶现有 7 升，B 桶现有 4 升、容量 9 升。从 A 尽量往 B 倒水，同时受两个上限约束：\n- A 最多倒出自己现有的量：`7` 升。\n- B 最多装下剩余的空位：`9 − 4 = 5` 升。\n\n实际倒水量取两者的较小值：`min(7, 5) = 5` 升。|Bucket A holds 7 liters; bucket B holds 4 liters with capacity 9. Pouring from A to B is bounded by two limits:\n- A can give at most what it holds: `7` liters.\n- B can accept at most its empty space: `9 − 4 = 5` liters.\n\nThe actual pour is the smaller limit: `min(7, 5) = 5` liters.',
  T(['A','B','能倒的量|Can pour'],[[7,4,'min(7, 5) = 5'],[2,4,'min(2, 5) = 2'],[2,9,'min(2, 0) = 0']])),
- S('先算出同一个转移量|Compute the transfer once',
- 'A 减少多少，B 就增加多少。若先改 A，再用变化后的 A 去计算 B，你其实是在计算另一次倒水。先把这一次的量存在 `moved` 里。|Whatever leaves A enters B. If you change A and then use its new value to calculate the gain for B, you are calculating a different pour. Save this pour in `moved` first.',
+ S('先算出转移量，再同时更新两桶|Compute the transfer once before updating both buckets',
+ 'A 减少的量必须等于 B 增加的量。如果先修改 `a`，再用改过的 `a` 去算 `b`，结果就会错。先用 `moved` 保存本次转移量，再分别更新 `a` 和 `b`。|What leaves A must enter B. Modifying `a` before computing the change to `b` breaks the rule. Store the transfer in `moved` first, then update both.',
  C('a = 7\nb = 4\nmoved = min(a, 9 - b)\na -= moved\nb += moved\nprint(a, b)','','2 9'),
- '倒之前一共 11 升，倒之后仍是 11 升。试试把 B 的初始水量改成 9；两只桶都应该保持原样。|The total is 11 both before and after. Start B at 9 instead. Both amounts should stay the same.')
+ '转移前后总水量都是 `7 + 4 = 11`。把 `b` 的初值改成 `9` 时，`moved` 为 `0`，两只桶保持不变。|Total water stays `7 + 4 = 11` before and after. Starting with `b = 9` gives `moved = 0`, leaving both buckets unchanged.',
+ K('moved = min(a, cap_b - b)\na -= moved\nb += moved','先算转移量 `moved`，再同步增减两个状态变量。|Compute `moved` once, then subtract from source and add to target.'))
 ],Q('A 有 3 升水。B 的容量是 9 升，已有 1 升。从 A 往 B 尽量多倒。最后 A、B 各有几升？|A has 3 liters. B holds up to 9 and has 1. Pour as much as possible from A into B. How much is in A and B now?', ['0, 4','0, 9','3, 4'],0,'B 有 8 升空位，但 A 只能给 3 升。|There is room for 8, but A can supply only 3.'));
 
 L('1.3','所有位置一起变化|Update all positions at once',[
- S('第二盏灯应该看到哪个值？|Which value does the next lamp see?',
- '三盏灯用 `1` 表示亮，`0` 表示灭。每秒开始时，每盏灯记住左边那盏灯的状态，随后一起变成记住的状态。最左边的灯每次都熄灭。\n\n从 `1 0 0` 出发，第一秒后应该是 `0 1 0`。如果先把第一盏改成 0，第二盏再去看它，就会得到 0。|Three lamps use `1` for on and `0` for off. At the start of each second each lamp reads the lamp on its left, then all adopt what they read. The leftmost lamp always turns off.\n\nStarting at `1 0 0`, we expect `0 1 0` after a second. If we turn the first lamp off before the second one looks, the second lamp sees 0.',
+ S('同步更新必须读取旧状态|Simultaneous updates must read from the old row',
+ '三盏灯用 `1` 表示亮、`0` 表示灭。每秒所有灯**同时**变化：最左边的灯熄灭，其余每盏灯变成左邻在**上一秒**的状态。\n\n从 `1 0 0` 出发，1 秒后应为 `0 1 0`。如果直接把第一盏改写成 `0`，第二盏再去读它就会错读成 `0`。|Three lamps use `1` for on and `0` for off. Every second all lamps update **simultaneously**: the leftmost turns off, and every other lamp copies its left neighbor’s **previous** state.\n\nFrom `1 0 0`, the next state is `0 1 0`. Overwriting lamp 0 with `0` in place would cause lamp 1 to read `0` instead of `1`.',
  T(['位置|Index','读旧的一行|Read old row','写入新的一行|Write new row'],[[0,'无左邻|No neighbor',0],[1,'old[0]',1],[2,'old[1]',0]])),
- S('同一秒里，哪一行可以读？|Which row can we read?',
- '从 `[1, 0, 0]` 开始。假如从左向右改原列表，写完第一个 0 后，第二盏灯就读不到原来的 1 了。单独开一个空列表来收集结果，原来的一行先保留。写下每一步结束后的两个列表。|Start at `[1, 0, 0]`. Overwriting the first light with 0 would erase the 1 needed by the second light. Keep the old list intact and collect the answers in an empty list. Predict both lists after each step.',
+ S('保留旧列表，用新列表收集结果|Keep the old list intact while building the new list',
+ '逐步跟踪从 `[1, 0, 0]` 生成下一行的过程：原列表 `lights` 全程只读，新结果逐项写入 `new`。|Trace building the next row from `[1, 0, 0]`: `lights` stays read-only while `new` collects the next values.',
  W(['动作|Action','lights','new'],[['开始|Start','[1, 0, 0]','[]'],['最左边熄灭|First turns off','[1, 0, 0]','[0]'],['读 `lights[0]`|Read `lights[0]`','[1, 0, 0]','[0, 1]'],['读 `lights[1]`|Read `lights[1]`','[1, 0, 0]','[0, 1, 0]']]),
- '到最后一行才可以换成 `lights = new`。下一秒，哪一盏灯会读到这个 1？|Only now can we set `lights = new`. Which light will read that 1 in the next second?'),
- S('分开读和写|Read from one list, write to another',
- '先把第一盏的结果放入新列表。其余位置 i 读取旧列表的 i−1。整行写完才用它替换旧行。|Start a fresh list with the answer for the first lamp. For every other position i, read i−1 in the old list. Replace the old list only after the new row is complete.',
+ '整行构造完成后，再执行 `lights = new` 一次性切换。下一秒，下标 2 的灯会读到下标 1 里的 `1`，整行变成 `[0, 0, 1]`。|Only after the whole row is finished do you run `lights = new`. In the next second, index 2 reads that `1` from index 1, producing `[0, 0, 1]`.'),
+ S('分离读写的代码模板|Separate reading and writing in code',
+ '每一秒先创建全新的 `new = [0]`，其余位置从旧列表 `lights[i - 1]` 读取并追加到 `new`，循环结束再替换 `lights`。|Each second, build a fresh `new = [0]`, read every other lamp from `lights[i - 1]`, and assign `lights = new` only after the inner loop ends.',
  C('lights = [1, 0, 0]\nfor second in range(2):\n    new = [0]\n    for i in range(1, len(lights)):\n        new.append(lights[i - 1])\n    lights = new\n    print(lights)','','[0, 1, 0]\n[0, 0, 1]'),
- '`new = lights` 只会让两个名字指向同一张列表。要单独保存结果，用新列表，或者用 `lights.copy()` 复制这一行的数。|`new = lights` would give the same list a second name. To keep the results separate, create a new list or use `lights.copy()` to copy this row of numbers.')
+ '注意不要写 `new = lights`，那只会让两个名字指向同一张列表。需要拷贝已有列表时写 `new = lights.copy()`。|Never write `new = lights`, which only makes an alias to the same list. To copy an existing list, write `new = lights.copy()`.',
+ K('for step in range(t):\n    nxt = [...]          # build fresh list from cur\n    for i in range(n):\n        nxt[i] = rule(cur, i)\n    cur = nxt            # swap only after full row','同步更新模板：全程读 `cur`、写 `nxt`，一整轮结束后再 `cur = nxt`。|Simultaneous update pattern: read from `cur`, write to `nxt`, then assign `cur = nxt`.'))
 ],Q('灯的初始状态是 `1 1 0 1`。最左一盏熄灭，其余同时变成左邻原来的状态。一秒后是什么？|Start at `1 1 0 1`. The first light turns off. All others copy their left neighbor’s old value at the same time. What is the new row?', ['0 0 0 0','0 1 0 1','0 1 1 0'],2,'第一位是 0，其余三位依次读取原来的前三位。|Write 0 first, then the original first three values.'),'lamps');
 
-L('1.4','起点未知时怎么办？|Try an unknown starting position',[
- S('交换后，标记去了哪儿？|Where did the marker go?',
- '桌上有三个位置，编号从 1 到 3，每个盖着一个杯子。标记在其中一只杯子下，跟着杯子移动。交换位置 1 和 3 的杯子。如果标记从 1 出发，它就到了 3；从 2 出发，它还在 2。\n\n我们只关心标记。记下标记所在的位置比记录三只杯子的身份更简单。|Three positions numbered 1 to 3 each hold a cup. A marker moves with one cup. Swap the cups at 1 and 3. If the marker started at 1, it moves to 3. If it started at 2, it stays there.\n\nWe care only about the marker. It is enough to track its position instead of the identities of all three cups.',
- T(['原位置|Before','交换 1 和 3|Swap 1 and 3','再交换 2 和 3|Then swap 2 and 3'],[[1,3,2],[2,2,3],[3,1,1]])),
- S('怎样记下一次交换？|How do we store a swap?',
- '交换 1 和 3 是一个动作，需要两个位置。把它们写成一个元组 `(1, 3)`。第二次交换是 `(2, 3)`。列表 `swaps` 按发生的顺序存这两个动作。|Swapping 1 and 3 is one action with two positions. Store them together as a tuple, `(1, 3)`. The second swap is `(2, 3)`. The list `swaps` keeps these actions in order.',
+L('1.4','枚举未知起点分别模拟|Try every unknown starting position',[
+ S('只追踪标记所在的位置|Track only the marker’s position',
+ '桌上有 1、2、3 三个位置，各放一只杯子，标记藏在其中一只下面。每次交换两个位置的杯子，标记跟着移动。我们只关心标记在哪，因此只需追踪一个位置数字 `pos`，不必追踪每只杯子的身份。|Three cups sit at positions 1, 2, and 3, with a marker under one cup. Swapping two cups moves the marker if it is under either cup. Because only the marker matters, track a single position number `pos` instead of all three cups.',
+ T(['原位置|Start','交换 1 和 3|Swap 1 and 3','再交换 2 和 3|Then swap 2 and 3'],[[1,3,2],[2,2,3],[3,1,1]])),
+ S('用元组列表保存每一次交换|Store each swap as a tuple in a list',
+ '把一次交换的两个位置打包成元组 `(a, b)`，按顺序放进列表 `swaps`。遍历时可以直接拆包取出 `a` 和 `b`。|Pack each swap’s two positions into a tuple `(a, b)` inside a list `swaps`, then unpack `a` and `b` as you loop.',
  C('swaps = [(1, 3), (2, 3)]\nfor pair in swaps:\n    a, b = pair\n    print(a, b)','','1 3\n2 3'),
- '第一轮 `pair` 是 `(1, 3)`，所以 a 是 1，b 是 3。第二轮呢？把前两行循环代码合起来写成 `for a, b in swaps:`，Python 每次取出一对数就直接分给 a 和 b。下一页用这个写法。|On the first pass `pair` is `(1, 3)`, so a is 1 and b is 3. What are they on the next pass? We can combine the loop header and the assignment into `for a, b in swaps:`. Python assigns each pair directly to a and b. We’ll use that form next.'),
- S('每种起点都重新模拟|Simulate each start from scratch',
- '只知道最后在 2？把表格最后一列等于 2 的那一行找出来。代码里每次给 `pos` 赋一个新起点，再重复相同的交换。|What if we know only that it ended at 2? Find the row whose last entry is 2. In code we give `pos` a fresh start for each row and repeat the same swaps.',
+ '上面的两行循环可以简写成 `for a, b in swaps:`，每轮直接把一对数拆给 `a` 和 `b`。下一页直接用这种简写。|The loop header and unpacking combine into `for a, b in swaps:`, which assigns each pair directly to `a` and `b`.',
+ K('for a, b in swaps:\n    # a and b hold the two values of each tuple','直接拆包遍历元组列表。|Unpack each tuple directly in the `for` header.')),
+ S('枚举每个可能的起点分别模拟|Simulate every possible start from scratch',
+ '如果不知道标记最初在哪个位置，只知道它最后停在位置 2，就把 1、2、3 三个起点各模拟一遍，保留最终 `pos == 2` 的起点。|If the start is unknown and you only know the marker ended at 2, simulate all three starts (1, 2, 3) from scratch and keep the start that finishes at `pos == 2`.',
  C('swaps = [(1, 3), (2, 3)]\nfor start in range(1, 4):\n    pos = start\n    for a, b in swaps:\n        if pos == a:\n            pos = b\n        elif pos == b:\n            pos = a\n    if pos == 2:\n        print(start)','','1'),
- '这里用 `elif` 是因为一次交换最多移动标记一次。两个独立的 `if` 会让刚从 a 到 b 的标记立刻又回到 a。|`elif` matters: one swap moves the marker at most once. Two separate `if` statements could move it straight from a to b and back again.'),
- S('怎样把相同的交换再做一遍？|How can we replay the same swaps?',
- '如果交换记录来自输入，试完第一个起点，`input()` 就已经读到最后一行了。要让第二个起点也用上这些记录，我们可以先把每一行存成一对数。|Suppose the swaps come from the input. After trying the first start, `input()` would already be at the end. To replay the moves for a second start, first save each line as a pair of numbers.',
+ '这里必须用 `elif` 而不是两个独立的 `if`：如果写成两个 `if`，刚从 `a` 移到 `b` 的标记会立刻命中第二个 `if` 又被移回 `a`。|`elif` is essential: two separate `if` statements would move a marker from `a` to `b` and immediately move it back to `a`.'),
+ S('先读入全部操作，再多次重放|Read all operations into a list before replaying',
+ '`input()` 读完一次就到输入末尾，无法倒带。要把同一批交换重放多次，先用循环把每行输入存进 `swaps` 列表，再对每个起点重复遍历 `swaps`。|`input()` can only be read once. To replay the same swaps for multiple starts, read every line into a `swaps` list first, then iterate over `swaps` as many times as needed.',
  C('n = int(input())\nswaps = []\nfor i in range(n):\n    a, b = map(int, input().split())\n    swaps.append((a, b))\n\nprint(swaps)\nfor a, b in swaps:\n    print(a, b)','2\n1 3\n2 3','[(1, 3), (2, 3)]\n1 3\n2 3'),
- '在 `append((a, b))` 中，内层括号把两个位置组成一个元组，外层括号用来调用 `append`。下面的循环每次取出一对，依次交给 a 和 b。列表还在，所以可以再走一遍。|In `append((a, b))`, the inner parentheses group two positions into a tuple. The outer ones call `append`. The last loop takes one pair at a time and assigns its values to a and b. The list is still there for another pass.')
+ '`swaps.append((a, b))` 里有两层括号：内层 `(a, b)` 构造元组，外层 `append(...)` 调用方法。存入列表后，任意循环都可以反复读取。|In `swaps.append((a, b))`, the inner parentheses create the tuple and the outer ones call `append`. Once stored, the list can be replayed for every candidate start.',
+ K('ops = []\nfor _ in range(n):\n    a, b = map(int, input().split())\n    ops.append((a, b))','先把多行输入存成元组列表，方便后续多次模拟重放。|Store multi-line input as a list of tuples so you can replay it for multiple starts.'))
 ],Q('有 s 个起点，每个要模拟 m 次交换。共检查几次交换？|For s starts and m swaps per start, how many swaps are examined?', ['s + m','s × m','m'],1,'表格有 s 行，每行做 m 步。|There are s rows and m steps per row.'),'marker');
 
 // 2. Complete search
 L('2.1','找出所有位置对|List every pair once',[
- S('两张票能选出几种组合？|How many pairs of tickets are there?',
- '三张票上的数分别是 2、2、5。要选两张不同的票，使和为 7。票的下标是 0、1、2。先在纸上列出所有下标对。\n\n如果 0 和 2 算过了，2 和 0 是同一对。可两张写着 2 的票是不同的票。|Three tickets read 2, 2 and 5. Pick two different tickets with sum 7. Their indices are 0, 1 and 2. List the possible pairs of indices on paper.\n\nPicking 2 then 0 is the same pair as 0 then 2. But the two tickets marked 2 are separate tickets.',
+ S('按位置区分元素，每对只数一次|Distinguish items by index and count each pair once',
+ '三张票上的数值为 `2, 2, 5`（下标 `0, 1, 2`），要求选两张不同的票使其和为 7。注意两条规则：\n- 下标 0 和 2 与下标 2 和 0 是同一对，只数一次。\n- 下标 0 和下标 1 虽然数值都是 2，但位置不同，所以 `(0, 2)` 和 `(1, 2)` 是两对不同的票。|Three tickets hold `2, 2, 5` at indices `0, 1, 2`, and we want pairs of distinct tickets summing to 7. Follow two rules:\n- Indices `(0, 2)` and `(2, 0)` are the same pair; count it once.\n- Indices 0 and 1 are different tickets even though both hold 2, so `(0, 2)` and `(1, 2)` are two distinct pairs.',
  W(['i','j','和|Sum'],[[0,1,4],[0,2,7],[1,2,7]])),
- S('固定较小的下标|Fix the smaller index',
- '一对不同的下标总有较小的一个。让它叫 i，另一个叫 j。选定 i 后，j 必须从 i+1 开始。这样不会用同一张票两次，也不会颠倒顺序再算一次。|Of two distinct indices, one must be smaller. Call that one i and the other j. Once i is fixed, start j at i+1. This rules out reusing a ticket and counting a reversed pair.',
+ S('规定 i < j，避免重复与自配|Enforce i < j to avoid duplicates and self-pairs',
+ '任选两个不同下标，必有一小一大。让外层循环枚举较小下标 `i`，内层循环从 `i + 1` 开始枚举较大下标 `j`。这样既不会自己配自己（`i == j`），也不会正反各数一遍。|In any pair of distinct indices, one is smaller. Loop `i` from `0` to `n - 1` and `j` from `i + 1` to `n - 1`. This automatically prevents self-pairs and reversed duplicates.',
  C('tickets = [2, 2, 5]\nn = len(tickets)\nfor i in range(n):\n    for j in range(i + 1, n):\n        if tickets[i] + tickets[j] == 7:\n            print(i, j)','','0 2\n1 2'),
- '这样把所有候选情况都列出并检查，叫作**完全搜索**。这里恰好打印两对。试着把第二张票改成 3，哪一对还在？|Listing and checking every candidate is called **complete search**. This program prints two pairs. If the second ticket changes to 3, which pair remains?'),
- S('一共会检查多少对？|How many pairs do we check?',
- '先暂时允许两种顺序。第一张可以选任意一张，共 n 种。第二张不能重复，所以还剩 n−1 种。每种第一张都有这么多选法，合起来就是 n(n−1) 种。|For a moment, allow both orders. There are n choices for the first ticket. We cannot reuse it, so n−1 remain for the second. Each first ticket offers this many choices, giving n(n−1) orders.',
- T(['三张票|Three tickets','这两种顺序算同一对|Two orders, one pair'],[['0, 1','(0, 1)  (1, 0)'],['0, 2','(0, 2)  (2, 0)'],['1, 2','(1, 2)  (2, 1)']]),
- '每一对在刚才的乘法里都算了两次。要求较小的下标在前，只剩一半，即 n(n−1)/2 对。它不超过 n²，所以用 O(n²) 估算。|Each pair appeared twice in our product. Putting the smaller index first leaves half: n(n−1)/2 pairs. This is bounded by n², giving an O(n²) estimate.')
+ '把所有候选方案不重不漏地枚举并检验，这种方法叫做**完全搜索（complete search）**。|Systematically generating and testing every candidate is called **complete search**.',
+ K('for i in range(n):\n    for j in range(i + 1, n):\n        # check pair (i, j) once','枚举所有无序不同位置对 `(i, j)`（`0 ≤ i < j < n`）的标准模板。|Standard pattern to visit every unordered pair `(i, j)` with `0 ≤ i < j < n` exactly once.')),
+ S('计算位置对总数：n(n−1)/2|Count total pairs: n(n−1)/2',
+ '如果暂时区分顺序：第一张有 `n` 种选法，第二张不能重复有 `n−1` 种选法，共 `n(n−1)` 种有序对。每对无序组合被算了两次（`(i, j)` 和 `(j, i)`），除以 2 就得到 `n(n−1)/2` 对。|If order mattered, there would be `n` choices for the first ticket and `n−1` for the second, giving `n(n−1)` ordered pairs. Dividing by 2 removes reversed duplicates, leaving `n(n−1)/2` unordered pairs.',
+ T(['三张票|Three tickets','对应两种顺序|Two orders, one pair'],[['0, 1','(0, 1)  (1, 0)'],['0, 2','(0, 2)  (2, 0)'],['1, 2','(1, 2)  (2, 1)']]),
+ '`n(n−1)/2` 随 `n²` 增长，因此枚举所有位置对的时间复杂度是 `O(n²)`。|`n(n−1)/2` grows quadratically with `n`, so checking all pairs takes `O(n²)` time.')
 ],Q('四张票都写着 5。要选出和为 10 的两张，多少种？|All four tickets read 5. How many pairs sum to 10?', ['1','6','12'],1,'固定第一张有 3 种，再往后有 2、1、0 种。|Fixing each first ticket gives 3, 2, 1 and 0 choices.'),'pairs');
 
 L('2.2','找出所有连续段|List every contiguous segment',[
- S('什么时候可以只取一个位置？|Can a segment contain one item?',
- '一排有 A、B、C 三盏灯。选一段相邻的灯拍照，至少选一盏。这样的连续部分叫**区间**。A 和 C 中间隔着 B，不能单独选 A 和 C。\n\n先选最左端 `l`，再选最右端 `r`，两端都算进去。只取一盏时两个端点相同。|Three lamps A, B and C stand in a row. Pick a continuous part of the row for a photo, with at least one lamp. This is a **contiguous segment**. You cannot pick just A and C because B lies between them.\n\nChoose a left endpoint `l` and a right endpoint `r`, including both ends. A single lamp has the same endpoint twice.',
+ S('用左右端点 [l, r] 确定连续段|Specify a contiguous segment by endpoints [l, r]',
+ '一排灯为 `A, B, C`。从中选取一段相邻且不间断的灯（至少一盏），叫做**连续段（contiguous segment）**或**区间**。`A` 和 `C` 中间隔着 `B`，不是连续段。\n\n任意连续段由左端点 `l` 和右端点 `r`（`0 ≤ l ≤ r < n`）唯一确定；当 `l == r` 时表示只含 1 盏灯的连续段。|Three lamps stand in a row: `A, B, C`. A **contiguous segment** is any nonempty uninterrupted stretch (so `A` and `C` alone do not form one).\n\nEvery segment is uniquely defined by its left endpoint `l` and right endpoint `r` with `0 ≤ l ≤ r < n`. When `l == r`, the segment has length 1.',
  T(['l','可用的 r|Possible r','连续段|Segments'],[[0,'0, 1, 2','A, AB, ABC'],[1,'1, 2','B, BC'],[2,'2','C']])),
- S('为什么右边要加一？|Why add one to the right end?',
- '选下标 1 到 2，一共有 2 − 1 + 1 = 2 盏。Python 的切片不包含停止下标，所以要写 `row[1:3]` 才能保留位置 2。|Indices 1 through 2 contain 2 − 1 + 1 = 2 lamps. Python slicing leaves out the stop index. Use `row[1:3]` to keep index 2.',
- C('row = "ABC"\nn = len(row)\nfor l in range(n):\n    for r in range(l, n):\n        print(row[l:r + 1])','','A\nAB\nABC\nB\nBC\nC')),
- S('打印六段，要读几个字符？|How much gets copied?',
- '刚才的程序只打印六行。可复制 `"ABC"` 要读三个字符，复制 `"A"` 只要一个。按左端点分组，先算每一组实际要复制的字符数。|The last program prints six lines. Copying `"ABC"` takes three characters, while `"A"` takes one. Group the slices by their starting index. How many characters does each group copy?',
+ S('枚举所有连续段：切片右端要写 r + 1|Enumerate all segments with slice row[l:r + 1]',
+ '下标 `l` 到 `r`（含两端）共有 `r − l + 1` 个元素。因为 Python 切片 `[start:stop]` 不包含 `stop`，所以取到下标 `r` 必须写 `row[l:r + 1]`。|Indices `l` through `r` inclusive contain `r − l + 1` items. Because Python slices `[start:stop]` exclude `stop`, write `row[l:r + 1]` to include index `r`.',
+ C('row = "ABC"\nn = len(row)\nfor l in range(n):\n    for r in range(l, n):\n        print(row[l:r + 1])','','A\nAB\nABC\nB\nBC\nC'),
+ '',
+ K('for l in range(n):\n    for r in range(l, n):\n        seg = a[l:r + 1]   # includes both l and r','枚举所有非空连续段的标准两层循环。注意 `r` 从 `l` 开始，切片右端是 `r + 1`。|Standard loop over all nonempty contiguous segments: `r` starts at `l`, and the slice stops at `r + 1`.')),
+ S('把每段内部的复制与扫描计入工作量|Account for work done inside each segment',
+ '上页虽然只打印了 6 段，但不同长度的切片复制成本不同：`"ABC"` 复制 3 个字符，`"A"` 复制 1 个字符。按左端点分组统计实际复制的字符数：|Even though the loop printed 6 segments, slicing `"ABC"` copies 3 characters while `"A"` copies 1. Grouping by start index shows the true character count:',
  W(['起点|Start','切片|Slices','复制的字符数|Characters copied'],[[0,'A, AB, ABC','1 + 2 + 3 = 6'],[1,'B, BC','1 + 2 = 3'],[2,'C','1']]),
- '共复制 10 个字符。仅数循环次数会漏掉这部分工作。对于长度为 n 的一行，不必算出精确总数也能判断是否太慢：先估计最多有几段，再估计每段最多要读多少项。|That is 10 characters for six slices. Counting only the loop iterations misses this work. For a row of length n, we can estimate the total without finding an exact formula. How many segments could there be at most? How long could each one be?'),
- S('算上检查每段的花费|Count the work inside a segment',
- '有至多 n² 对端点。如果每段都逐项查看，检查一段最多读 n 个值。总次数上界就是 n² × n = n³，写作 O(n³)。复制一个长切片也要逐项复制。|There are at most n² endpoint pairs. Scanning one segment looks at up to n items. This bounds the total by n² × n = n³, written O(n³). Copying a long slice also takes work per item.',
- T(['n','n³'],[[100,'1,000,000'],[10000,'1,000,000,000,000']]),'这只是上界。短段实际检查得更少。|This is an upper bound. Shorter segments cost less.')
+ '6 段共复制了 10 个字符。估算时间复杂度时不能只数外层循环次数，还要把每段内部扫描或切片的工作量乘进去。|Those 6 segments copy 10 characters in total. Always include the work done inside each segment when estimating time complexity.'),
+ S('三层工作量的上界：O(n³)|Upper bound for scanning every segment: O(n³)',
+ '长度为 `n` 的序列最多有 `n²` 对端点 `(l, r)`，每段长度最多为 `n`。如果每段都做一次切片或遍历，总操作次数上界为 `n² × n = n³`，即 `O(n³)`。|A sequence of length `n` has at most `n²` endpoint pairs `(l, r)`, and each segment has length at most `n`. Slicing or scanning every segment therefore takes at most `n² × n = n³` steps, or `O(n³)`.',
+ T(['n','n³'],[[100,'1,000,000'],[10000,'1,000,000,000,000']]),'实际操作数约为 `n³/6`（因为多数段更短），但增长率仍是 `O(n³)`：`n ≤ 100` 很快，`n = 10,000` 必然超时。|The exact count is around `n³/6` because shorter segments cost less, but the growth rate is still `O(n³)`: fast for `n ≤ 100`, far too slow for `n = 10,000`.')
 ],Q('四个位置中有多少个非空连续段？|How many nonempty segments are there in a row of four?', ['6','10','16'],1,'按左端点分组，有 4 + 3 + 2 + 1 个。|Group by left end to get 4 + 3 + 2 + 1.'),'daisy');
 
 L('2.3','顺序也算一种选择|Try every ordering',[
- S('谁站在中间？|Who stands in the middle?',
- 'A、B、C 都要上场，顺序不同算不同方案。把每个对象恰好用一次排出来，得到一个**排列**。\n\n先选第一位，有 3 种。选好后只有 2 人能排第二，最后一位只剩 1 种。|A, B and C must all appear. Different orders count separately. An ordering that uses every object exactly once is a **permutation**.\n\nThere are three choices for the first place. That leaves two choices for second and one for last.',
- T(['第一位|First','可能的排列|Possible orders'],[['A','ABC, ACB'],['B','BAC, BCA'],['C','CAB, CBA']]),'3 × 2 × 1 写作 3!，读作“三的阶乘”。8! 是 40,320，12! 已有 479,001,600。先看 n 多大。|We write 3 × 2 × 1 as 3!, pronounced “three factorial.” 8! is 40,320; 12! is already 479,001,600. Check n first.'),
- S('先看 Python 怎样列出排列|What does Python give us?',
- '我们已经手写了六种顺序。Python 自带一个名为 `itertools` 的模块，里面有一个函数 `permutations` 可以逐个生成这些排列。第一行把这个函数引入程序。先看只有两个字母的情形。|We listed six orders by hand. Python includes a module called `itertools`, a collection of tools for loops. The first line below makes one of its functions, `permutations`, available to our program. Try just two letters first.',
+ S('排列与阶乘 n!|Permutations and factorial n!',
+ '把 `A, B, C` 每个字母恰好使用一次并排成一行，不同顺序算不同方案，每一种排法叫做一个**排列（permutation）**。第一位有 3 种选法，第二位剩 2 种，第三位剩 1 种，共 `3 × 2 × 1 = 6` 种。|An ordering that uses each of `A, B, C` exactly once is a **permutation**. There are 3 choices for position 1, 2 for position 2, and 1 for position 3, giving `3 × 2 × 1 = 6` orders.',
+ T(['第一位|First','可能的排列|Possible orders'],[['A','ABC, ACB'],['B','BAC, BCA'],['C','CAB, CBA']]),'`n × (n−1) × … × 1` 写作 `n!`（n 的阶乘）。`8! = 40,320` 适合直接枚举，而 `12! = 479,001,600` 已经太大。使用排列枚举前务必先看 `n` 的上限。|We write `n × (n−1) × … × 1` as `n!` (“n factorial”). `8! = 40,320` is easy to enumerate, whereas `12! = 479,001,600` is too large. Always check the maximum `n` first.'),
+ S('用 itertools.permutations 生成全部排列|Generate permutations with itertools.permutations',
+ 'Python 标准库 `itertools` 提供 `permutations(items)`，可以逐个生成所有排列。每轮返回的是一个元组（tuple），可用下标 `row[0]`、`row[1]` 访问各位置。|Python’s standard `itertools` module provides `permutations(items)`, which yields each ordering one by one as a tuple indexed by `row[0]`, `row[1]`, and so on.',
  C('from itertools import permutations\nfor row in permutations("AB"):\n    print(row, row[0])','',"('A', 'B') A\n('B', 'A') B"),
- '每一轮 `row` 是一个元组。`row[0]` 取第一个字母。把输入改成 `"ABC"`，对照手写的六种顺序。要检查中间那一位，应该读哪个下标？|Each `row` is a tuple. `row[0]` reads the first letter. Change the input to `"ABC"` and compare with the six orders you listed. Which index would you read to check the middle letter?'),
- S('生成顺序，再检查条件|Generate orders, then test the rule',
- '现在只保留 B 站中间的排列。下标从 0 开始，三个人里中间那一位是 `row[1]`。运行前，先圈出上页六种排列中会打印的两种。|Keep just the orders with B in the middle. Indices start at 0, so the middle of three letters is `row[1]`. Which two of the six orders will be printed? Predict them before running.',
+ '把 `"AB"` 改成 `"ABC"` 会依次生成上页表格里的 6 个三元组；中间位置对应下标 `row[1]`。|Changing `"AB"` to `"ABC"` yields all 6 triples from the previous table, with the middle letter at `row[1]`.',
+ K('from itertools import permutations\nfor row in permutations(items):\n    ...','逐个枚举 `items` 的全部排列；每轮 `row` 是一个元组。|Iterate through all permutations of `items`; each `row` is a tuple.')),
+ S('先生成排列，再按条件筛选|Generate permutations and filter by rules',
+ '下面枚举 `"ABC"` 的所有排列，只保留中间字母为 `"B"`（即 `row[1] == "B"`）的方案，并用 `"".join(row)` 把元组拼回字符串输出。|Below, we generate every permutation of `"ABC"`, keep only those with `"B"` in the middle (`row[1] == "B"`), and join each tuple back into a string with `"".join(row)`.',
  C('from itertools import permutations\nfor row in permutations("ABC"):\n    if row[1] == "B":\n        print("".join(row))','','ABC\nCBA'),
- '`"".join(row)` 把字符串依次接起来，中间用空字符串隔开。这里字母都不同。如果输入有重复的字母，两种位置顺序可能印出相同的字符串。|`"".join(row)` joins the strings with nothing between them. Here the letters are distinct. Repeated letters could make different position orders print the same text.')
+ '注意：`permutations` 按位置区分元素。如果输入字符串含重复字母（例如 `"AAB"`），不同位置顺序可能拼出相同的文本。|Note that `permutations` treats positions as distinct, so duplicate input characters (like `"AAB"`) can produce identical strings.',
+ K('text = "".join(row)   # tuple of strings -> one string','把字符元组拼接成一个字符串。|Join a tuple of single-character strings into one string.'))
 ],Q('5 人排队，第一人已定。还要试多少种顺序？|Five people line up. The first person is fixed. How many orders remain?', ['5','24','120'],1,'剩下四人有 4 × 3 × 2 × 1 种排法。|Four people remain, giving 4 × 3 × 2 × 1 orders.'),'lineup');
 
 L('2.4','每一件都可以选或不选|Choose a subset',[
- S('要拿哪些物品？|Which items will you take?',
- '有一个重 2 的包和一个重 5 的包。可以空手，也可以全拿。只在意选了谁，不在意拿起的顺序。这样选出来的一组物品叫**子集**。|One bag weighs 2, another weighs 5. Taking neither or both is allowed. We care about which bags we take, regardless of order. Such a selection is a **subset**.',
+ S('子集数量随物品数翻倍：2ⁿ|Subsets double with each item: 2ⁿ',
+ '有重量为 2 和 5 的两只包，每只包都可以选择“拿”或“不拿”，不关心拿起的顺序。这样挑出的一组物品叫做**子集（subset）**。|You have bags of weights 2 and 5. Each bag can be taken or left behind, and order does not matter. Any such selection is a **subset**.',
  W(['选 2？|Take 2?','选 5？|Take 5?','总重|Weight'],[['否|No','否|No',0],['否|No','是|Yes',5],['是|Yes','否|No',2],['是|Yes','是|Yes',7]]),
- '再加一只包，表里的每一行都有拿和不拿两种后续，行数翻倍。n 只包给出 n 个 2 相乘，即 2ⁿ 种。|Add a bag. Each row now has two continuations, take it or leave it, so the row count doubles. For n bags this gives 2 multiplied n times, or 2ⁿ choices.'),
- S('为什么需要另一张列表？|Why make a second list?',
- '只考虑重 2 的包时，总重可以是 0 或 2。现在加一只重 5 的包。先写下不拿它的两种总重，再分别算拿了它的两种。|With just the 2-unit bag, the possible totals are 0 and 2. Now add the 5-unit bag. Write the totals for leaving it behind. Then work out one new total for each way of taking it.',
- W(['之前|Old','不拿 5|Leave 5','拿 5|Take 5'],[[0,0,'0 + 5 = 5'],[2,2,'2 + 5 = 7']]),
- '如果把新的 5 立刻放进正在遍历的列表，循环还会读到它，再加 5 就是 10。哪只包被拿了两次？所以先把 5 和 7 放在另一个列表里，等旧列表读完再合并。|If we append 5 to the list we are looping over, the loop will eventually read that new 5. Adding 5 again would give 10. Which bag did we use twice? Keep 5 and 7 in a separate list until the loop finishes.'),
- S('把上一步的结果扩成两组|Extend the previous totals',
- '没有物品时，只有总重 0。处理新包时，原来每个总重都可以保留，也可以加上新包的重量。先单独收集后一组，免得把新包取两次。|With no items, zero is the only total. For a new bag, keep every old total and also make a copy with the new weight added. Build these new totals separately so the bag cannot be taken twice.',
+ '每增加 1 只包，已有方案都分成“不拿”和“拿”两条分支，方案总数翻倍。因此 `n` 件物品共有 `2ⁿ` 个子集。|Each added bag splits every existing choice into two (leave or take), doubling the count. Therefore `n` items have `2ⁿ` subsets.'),
+ S('先收集新总重，再合并，避免同一件拿两次|Collect new totals separately so each item is used at most once',
+ '处理完重 2 的包后，已有总重 `[0, 2]`。加入重 5 的包时，每个旧总重对应两种后续：保持不变（不拿 5），或加上 5（拿 5）。|After the 2-unit bag, the reachable totals are `[0, 2]`. Adding the 5-unit bag keeps each old total (leave 5) and creates one shifted total (take 5).',
+ W(['旧总重|Old','不拿 5|Leave 5','拿 5|Take 5'],[[0,0,'0 + 5 = 5'],[2,2,'2 + 5 = 7']]),
+ '不能在遍历 `totals` 的同时直接 `totals.append(old + 5)`，否则循环稍后会读到刚加进去的 `5` 并再加一次 `5` 得到 `10`（把 5 号包拿了两次）。先放进临时列表 `extra`，循环结束再合并。|Do not append `old + 5` directly into `totals` while iterating over it, or the loop will visit that new `5` and add `5` a second time (taking the same bag twice). Collect new totals in `extra` first, then merge.'),
+ S('用列表逐步扩展所有子集总重|Extend all subset sums step by step',
+ '从空集总重 `totals = [0]` 出发。每读入一件物品 `w`，把所有 `old + w` 收集到 `extra`，再用 `totals.extend(extra)` 合并。|Start from the empty subset `totals = [0]`. For each item `w`, collect `old + w` in `extra`, then merge with `totals.extend(extra)`.',
  C('totals = [0]\nfor w in [2, 5]:\n    extra = []\n    for old in totals:\n        extra.append(old + w)\n    totals.extend(extra)\n    print(totals)','','[0, 2]\n[0, 2, 5, 7]'),
- '`extend` 把另一张列表的元素逐个接到末尾。每个子集在这里占一个位置。20 件时已经超过一百万个总重。|`extend` appends the elements of another list one by one. Each subset takes one spot. With 20 items there are already over a million totals.')
+ '`totals.extend(extra)` 把 `extra` 中的所有元素逐个追加到 `totals` 末尾。`n = 20` 时子集数就超过 `10⁶`，因此该方法适用于 `n ≤ 20` 左右的小规模问题。|`totals.extend(extra)` appends every item of `extra` to `totals`. At `n = 20`, `2ⁿ` already exceeds `10⁶`, so subset enumeration fits small `n` (roughly `n ≤ 20`).',
+ K('totals = [0]\nfor w in weights:\n    extra = [old + w for old in totals]\n    totals.extend(extra)','子集和扩展模板：先用 `extra` 生成“选当前项”的结果，再合并回 `totals`。|Subset-sum extension pattern: build the “take” results in `extra`, then extend `totals`.'))
 ],Q('两只不同的包都重 3。总重 3 出现几次？|Two different bags each weigh 3. How often does total 3 occur?', ['1','2','3'],1,'只拿第一只和只拿第二只是不同的子集。|Taking just the first bag and taking just the second are distinct subsets.'),'packs');
 
-L('2.5','一个函数能调用自己吗？|How can a function call itself?',[
- S('只负责当前这一步|Handle one step at a time',
- '让程序从 3 倒数到 1。一个办法是循环。为了理解下一课的搜索，换种写法：先打印 3，剩下的任务就是从 2 倒数。\n\n如果一个函数能从任意正整数倒数，那么它也能完成这个更小的任务。函数在运行时调用自身叫**递归**。|Count down from 3 to 1. A loop works. To prepare for the next search, try a different description: print 3, then count down from 2.\n\nA function that counts down from any positive number can handle this smaller job too. When a function calls itself, we call that **recursion**.',
+L('2.5','用递归拆解问题|Solve smaller subproblems with recursion',[
+ S('用递归拆解问题：先做一步，剩下的交给自己|Break work down with recursion: one step plus a smaller call',
+ '从 3 倒数到 1，除了写循环，还可以描述为：先打印 `n`，再把“从 `n − 1` 倒数”交给同一个函数。函数在内部调用自身叫做**递归（recursion）**。|Counting down from 3 to 1 can be written as: print `n`, then hand “count down from `n − 1`” to the same function. A function calling itself is **recursion**.',
  C('def down(n):\n    if n == 0:\n        return\n    print(n)\n    down(n - 1)\n\ndown(3)','','3\n2\n1'),
- '每次调用都有自己的 n。执行 `down(2)` 时，`down(3)` 暂停等待。n 减到 0，`return` 结束当前这次调用。这一条停下来的规则叫**终止条件**。|Each call has its own n. While `down(2)` runs, `down(3)` waits. When n reaches 0, `return` ends that call. This stopping rule is the **base case**.'),
- S('一次返回会结束所有调用吗？|Does one return end every call?',
- '先只看 `down(2)`。每次调用开始时都会得到自己的 n。调用另一个函数时，当前这次调用会等到它返回。试着说出每一行之后，是哪一次调用在等。|Trace `down(2)` alone. Each call receives its own n. A call waits while the function it called is running. After each row, name the call that is waiting.',
- W(['执行中|Running','动作|Action','等待中|Waiting'],[['down(2)','打印 2，调用 down(1)|Print 2, call down(1)','—'],['down(1)','打印 1，调用 down(0)|Print 1, call down(0)','down(2)'],['down(0)','直接返回|Return immediately','down(2), down(1)'],['down(1)','已到结尾，返回|End reached, return','down(2)'],['down(2)','已到结尾，返回|End reached, return','—']]),
- '返回只结束当前这一次。上一层会从调用语句之后继续。这里后面没有其他语句，于是也返回。|A return ends just the current call. Its caller continues after the call. Here nothing follows, so it returns too.'),
- S('返回后从哪里继续？|Where does execution resume?',
- '在调用的下一行再加一句打印。先自己写出 `visit(2)` 的输出顺序。|Add a print on the line after the call. Write the output of `visit(2)` on paper first.',
+ '每次调用都有自己独立的参数 `n`。开头的 `if n == 0: return` 是**终止条件（base case）**，确保递归不会无限调用下去。|Each call has its own `n`. The opening `if n == 0: return` is the **base case** that stops recursion from running forever.',
+ K('def solve(n):\n    if n == 0:        # 1. base case (stop)\n        return\n    # 2. do one step\n    solve(n - 1)      # 3. smaller recursive call','递归函数的三要素：终止条件、当前一步、更小规模的自身调用。|Three parts of a recursive function: base case, current step, and smaller self-call.')),
+ S('每次 return 只结束当前这一层调用|Each return ends only the current call',
+ '跟踪 `down(2)` 的执行过程：当外层调用内层函数时，外层会暂停等待；内层 `return` 后，控制权回到上一层继续执行。|Trace `down(2)`: when a call invokes a deeper call, it pauses and waits; when the deeper call returns, execution resumes in its caller.',
+ W(['执行中|Running','动作|Action','等待中|Waiting'],[['down(2)','打印 2，调用 down(1)|Print 2, call down(1)','—'],['down(1)','打印 1，调用 down(0)|Print 1, call down(0)','down(2)'],['down(0)','触发终止条件，返回|Hit base case, return','down(2), down(1)'],['down(1)','函数结束，返回|End reached, return','down(2)'],['down(2)','函数结束，返回|End reached, return','—']]),
+ '每一层调用互不干扰，返回顺序与调用顺序正好相反（后进先出）。|Each call keeps its own state and returns in reverse order of entry (last in, first out).'),
+ S('递归调用之后的语句在返回时执行|Code after the recursive call runs on the way back',
+ '在 `visit(n - 1)` 后面再加一行 `print("end", n)`，就能看到每一层返回后从哪里恢复执行：先依次打印 `start 2`、`start 1`，等 `visit(0)` 返回后，再依次打印 `end 1`、`end 2`。|Adding `print("end", n)` after `visit(n - 1)` shows where each caller resumes: `start 2` and `start 1` print on the way down, then `end 1` and `end 2` print on the way back up.',
  C('def visit(n):\n    if n == 0:\n        return\n    print("start", n)\n    visit(n - 1)\n    print("end", n)\n\nvisit(2)','','start 2\nstart 1\nend 1\nend 2'),
- '0 立即返回，1 才能打印 `end 1`。1 结束后，2 才能继续。递归适合这里很短的选择过程；层数很深时 Python 可能报 `RecursionError`。|Zero returns immediately, so 1 can print `end 1`. Only when 1 finishes can 2 continue. Recursion fits the short choice sequences here. Too many nested calls can cause a Python `RecursionError`.'),
- S('调用者怎样用返回值？|How does a caller use a result?',
- '让 `total(3)` 求 1 + 2 + 3。假如已经知道 `total(2)` 的结果，接下来只需要加几？把这个较小的结果叫作 `earlier`。当 n 为 0，没有数要加，总和是 0。|Let `total(3)` compute 1 + 2 + 3. If you already knew `total(2)`, what would you add to finish the job? Call that smaller result `earlier`. At n = 0 there are no numbers to add, so the sum is 0.',
+ '下一课的回溯正是利用这一特性：在递归调用**之前**做出选择，在递归调用**之后**撤销选择。Python 默认递归深度上限约 1000 层，过深会报 `RecursionError`。|Backtracking in the next lesson relies on this exact order: make a choice **before** the recursive call, and undo it **after** the call returns. Python limits recursion depth to roughly 1000 calls (`RecursionError` if exceeded).'),
+ S('递归函数向上层返回计算结果|Return values back up the recursion',
+ '计算 `1 + 2 + … + n` 时，`total(n)` 可以先把更小的和 `earlier = total(n - 1)` 算出来，再返回 `earlier + n`。当 `n == 0` 时没有数要加，直接返回 `0`。|To compute `1 + 2 + … + n`, `total(n)` asks for `earlier = total(n - 1)` and returns `earlier + n`. At `n == 0`, there are no terms left, so it returns `0`.',
  C('def total(n):\n    if n == 0:\n        return 0\n    earlier = total(n - 1)\n    return earlier + n\n\nprint(total(3))','','6'),
- '调用 `total(1)` 时，`earlier` 收到 0，于是返回 1。`total(2)` 收到 1，返回 3。`total(3)` 收到 3，返回 6。只有最外面的 `print` 打印结果。把最后一行改为 `print(total(4))`，这次最后一个 `earlier` 是几？|In `total(1)`, `earlier` receives 0 and the call returns 1. Then `total(2)` receives 1 and returns 3. Finally `total(3)` receives 3 and returns 6. Only the outer `print` displays a result. Try `print(total(4))`. What value does `earlier` hold in that outermost call?')
+ '逐层回传结果：`total(0)` 返回 `0` → `total(1)` 返回 `1` → `total(2)` 返回 `3` → `total(3)` 返回 `6`。若改为 `total(4)`，最外层的 `earlier` 为 `6`，最终返回 `10`。|Values flow back up: `total(0)` → `0`, `total(1)` → `1`, `total(2)` → `3`, `total(3)` → `6`. For `total(4)`, the outermost `earlier` is `6` and the result is `10`.')
 ],Q('如果 n 从 3 开始，每次减 2，但只在恰好为 0 时停，会怎样？|Start n at 3 and subtract 2 each time. What if we stop only at exactly 0?', ['正常结束|It finishes','跳过 0，继续调用|It skips zero and keeps calling','只调用一次|Only one call'],1,'3、1、−1、−3……不会等于 0。若任务允许，改成 n ≤ 0 时停。|3, 1, −1, −3… never hits zero. If the task permits it, stop at n ≤ 0.'));
 
 L('2.6','试完一种选择，再试另一种|Backtrack after a choice',[
- S('怎样逐个生成方案？|How do we generate choices one at a time?',
- '要写长度为 2 的字符串，每位可用 A 或 B。用 `path` 存当前写下的字母。写好第一位 A 后，试 AA，再试 AB。回到开头，换成 B 开头。\n\n为了让第二种尝试从正确的位置开始，需要撤销刚才的选择。这种“选择、继续、撤销”的搜索叫**回溯**。|Build a two-letter word from A and B. Store the letters so far in `path`. Start with A, try AA and AB, then go back and try starting with B.\n\nEach alternative needs the same starting point, so undo the last choice before trying another. Searching by choosing, continuing and undoing is **backtracking**.',
+ S('回溯的核心：选择、继续、撤销|Backtracking: choose, recurse, undo',
+ '生成所有由 `A`、`B` 组成的 2 位字符串。用列表 `path` 记录当前已选字母：先放入 `A`，尝试完 `AA` 和 `AB` 后，撤销末位再换成 `B`。这种“做出选择 → 递归深入 → 撤销选择”的搜索叫做**回溯（backtracking）**。|Build all 2-letter strings over `A` and `B` using a list `path`: choose `A`, explore `AA` and `AB`, undo the last letter, then try `B`. Exploring by choosing, recursing, and undoing is **backtracking**.',
  W(['动作|Action','path'],[['写 A|Add A','A'],['再写 A，记录|Add A and record','AA'],['撤销末位|Undo last letter','A'],['改写 B，记录|Add B and record','AB']])),
- S('函数返回时，列表会自动恢复吗？|Does returning restore the list?',
- '上一课中，每次调用都有自己的参数 `n`。这次我们把 `path` 写在函数外。函数内部和外面读到的是同一张列表。预测下面第二行输出会是 A 还是 AB。|In the last lesson each call had its own parameter `n`. This time we create `path` outside the function. The function and its caller both read the same list. Will the second line print A or AB?',
+ S('共享列表不会在函数返回时自动恢复|A shared list stays modified after a function returns',
+ '与独立参数 `n` 不同，定义在函数外的列表 `path` 被所有调用共享。函数里 `path.append("B")` 的修改在返回后依然保留，必须显式调用 `path.pop()` 才能还原。|Unlike a local parameter `n`, a list `path` created outside the function is shared across every call. Anything appended stays in `path` after return until you explicitly remove it with `path.pop()`.',
  C('path = ["A"]\ndef add_b():\n    path.append("B")\n    print("".join(path))\n\nadd_b()\nprint("".join(path))\npath.pop()\nprint("".join(path))','','AB\nAB\nA'),
- '函数结束时，`append` 加的 B 仍在列表里。要从 A 再试另一个字母，就得用 `pop()` 去掉最后一项。下一页把 `add_b()` 换成一次递归调用：每一层只负责撤销自己加的那一项。|The B added by `append` remains after the function ends. To try a different letter after A, use `pop()` to remove the last item. In the recursive version, each call undoes only the additions it made itself.'),
- S('撤销应该写在哪里？|Where does the undo belong?',
- '调用 `build()` 试完以当前字母开头的全部后续。它返回时，刚才放入的字母还在末尾。`pop()` 去掉末尾元素，恢复到这一轮开始前。|The call to `build()` tries every continuation of the current word. When it returns, the letter just added is still at the end. `pop()` removes that last element to restore the earlier state.',
- C('path = []\ndef build():\n    if len(path) == 2:\n        print("".join(path))\n        return\n    for letter in "AB":\n        path.append(letter)\n        build()\n        path.pop()\n\nbuild()','','AA\nAB\nBA\nBB')),
- S('什么时候可以提前放弃？|When is it safe to skip a branch?',
- '现在禁止相邻的两个 A。若开头已经是 AA，后面写什么都无法补救。提前跳过整组不可能的后续叫**剪枝**。\n\n在 `append` 前检查：当前要加的是 A、列表非空、末位也是 A 时，就 `continue`，直接试下一个字母。先判断非空才能安全读 `path[-1]`。|Now forbid adjacent A’s. A word starting with AA can never be repaired by adding more letters. Skipping all such continuations is called **pruning**.\n\nBefore `append`, use `continue` to move to the next letter when the new letter is A, the list is nonempty and its last letter is A. Test that the list is nonempty before reading `path[-1]`.',
- C('path = []\ndef build():\n    if len(path) == 3:\n        print("".join(path))\n        return\n    for letter in "AB":\n        if letter == "A" and path and path[-1] == "A":\n            continue\n        path.append(letter)\n        build()\n        path.pop()\nbuild()','','ABA\nABB\nBAB\nBBA\nBBB')),
- S('只求个数时，函数返回什么？|What if we only need a count?',
- '仍然不能出现 AA，先把长度改回 2。`count()` 的任务是回答：“从当前的 `path` 出发，能写完几个合法的词？”已经写完一个合法的词时，就返回 1。试着从写完的词往回算。|Keep the rule against AA and go back to length 2. Let `count()` answer one question: how many valid words can we finish from the current `path`? A complete valid word contributes 1. Work backward from the finished words.',
+ '规则很简单：哪一层 `append` 了一个元素，就在该层递归返回后立刻 `pop()` 掉这一个元素。|Rule of thumb: every `append` is paired with a matching `pop()` right after the recursive call in the same loop iteration.'),
+ S('标准回溯框架|Standard backtracking template',
+ '当 `len(path) == 2` 时打印当前字符串并返回；否则依次尝试每个字母：`append` → 递归 `build()` → `pop()` 恢复现场。|When `len(path) == 2`, print the completed string and return. Otherwise, for each letter: `append`, call `build()`, and `pop()` to restore `path`.',
+ C('path = []\ndef build():\n    if len(path) == 2:\n        print("".join(path))\n        return\n    for letter in "AB":\n        path.append(letter)\n        build()\n        path.pop()\n\nbuild()','','AA\nAB\nBA\nBB'),
+ '',
+ K('def build():\n    if len(path) == target:\n        record(path)\n        return\n    for choice in choices:\n        path.append(choice)   # choose\n        build()               # recurse\n        path.pop()            # undo','通用回溯三步模板：做选择、递归、撤销。|Standard three-step backtracking template: choose, recurse, undo.')),
+ S('用剪枝提前跳过不可能合法的分支|Prune invalid branches early',
+ '现在要求不能出现相邻的两个 `A`。只要某一步会拼出 `AA`，后续无论补什么字母都不可能合法，可以直接用 `continue` 跳过整条分支。提前舍弃无效分支叫做**剪枝（pruning）**。|Now forbid adjacent `A`s. Any branch that would create `AA` can never become valid later, so skip it immediately with `continue`. Dropping impossible branches early is **pruning**.',
+ C('path = []\ndef build():\n    if len(path) == 3:\n        print("".join(path))\n        return\n    for letter in "AB":\n        if letter == "A" and path and path[-1] == "A":\n            continue\n        path.append(letter)\n        build()\n        path.pop()\nbuild()','','ABA\nABB\nBAB\nBBA\nBBB'),
+ '条件里把 `path` 写在 `path[-1] == "A"` 前面，利用短路求值先确认列表非空，防止空列表下标越界。|Checking `path` before `path[-1] == "A"` relies on short-circuiting so `path[-1]` is never accessed when `path` is empty.',
+ K('if violates_rule(path, choice):\n    continue   # prune before appending','剪枝放在 `append` 之前：只要当前选择必定导致非法，立刻 `continue`。|Place pruning checks before `append`: skip any choice that already breaks a rule.')),
+ S('把回溯改成计数：累加每条分支的返回值|Count valid solutions by summing branch returns',
+ '如果只要求合法字符串的个数（长度 2、不含 `AA`），让 `count()` 返回“从当前 `path` 出发能完成多少个合法词”：写满一个合法词返回 `1`，中间层把所有合法子分支的返回值加进局部变量 `total` 并返回。|When you only need the number of valid strings (length 2, no `AA`), let `count()` return how many valid completions exist from the current `path`: return `1` at a valid full length, and in earlier steps sum all branch returns into a local `total`.',
  W(['已有字母|So far','能写成|Completions','返回值|Return value'],[['AB','AB',1],['A','AB',1],['B','BA, BB','1 + 1 = 2'],['空|Empty','AB, BA, BB','1 + 2 = 3']]),
- '从空串出发，以 A 开头和以 B 开头的词没有重复，合起来又包含所有方案。所以每次调用都可以从 `total = 0` 开始，依次加上每种选择返回的数，再把总数返回。|No word starts with both A and B, and every word starts with one of them. That is why we can add the counts. Each call starts its own `total = 0`, adds the result of each allowed choice and returns the sum.')
+ '以 `A` 开头和以 `B` 开头的方案互不重叠且覆盖全部可能，因此直接相加即可。每层调用各自维护独立的 `total = 0`，避免互相干扰。|Branches starting with `A` and `B` are disjoint and cover every valid string, so summing them gives the exact count. Keep `total = 0` local inside each call.')
 ],Q('要求最后至少有一个 B，已写 A，仍有两位。能直接放弃吗？|We need at least one B. We have written A with two places left. Can we prune?', ['可以|Yes','还不能|Not yet'],1,'后面可以补 B。只有所有后续都失败才可剪枝。|A later B can still make it valid. Only prune when all continuations fail.'),'codes');
 
 // 3. Remember only the information the next step needs.
-L('3.1','相同的东西出现了几次？|Count repeated values',[
- S('三次请求能满足几次？|How many requests can you fill?',
- '你有两张 A 票和一张 B 票。三个人依次要 A、A、A。每张票只能用一次。如果每次只问“A 是否出现过”，就会答应三次。\n\n要做出正确的决定，需要知道 A 还剩几张。这个出现次数也叫**频数**。|You have two A tickets and one B ticket. Three people ask for A, A and A. Each ticket can be used once. Asking only “Have I seen A?” would let you accept all three requests.\n\nTo decide correctly, you need to know how many A tickets are left. The count of an item is also called its **frequency**.',
+L('3.1','用字典统计频数|Count repeated values with a dictionary',[
+ S('记录频数而不只是“是否出现”|Track frequencies, not just presence',
+ '你有 2 张 `A` 票和 1 张 `B` 票，依次收到 3 个 `A` 请求，每张票只能用一次。只记录“有没有 A”会错误地答应全部 3 次；必须记录每种票还剩几张。一项的出现次数叫做**频数（frequency）**。|You hold two `A` tickets and one `B` ticket, and three requests ask for `A`. Knowing only whether `A` exists would wrongly approve all three; you must track how many copies remain. An item’s count is its **frequency**.',
  W(['请求|Request','还剩几张 A？|A left','满足的请求数|Filled'],[['开始|Start',2,0],['A',1,1],['A',0,2],['A',0,2]])),
- S('第一次见到一个字母时怎么办？|What about a letter we have never seen?',
- '一开始字典是空的。这时读 `stock["A"]` 会出错。我们希望读到 0，表示还没有 A 票。`stock.get("A", 0)` 正好可以这样读。|The dictionary starts empty. Reading `stock["A"]` would fail. We want a zero because no A tickets have arrived. `stock.get("A", 0)` supplies that zero.',
+ S('用 dict.get(key, 0) 安全读取频数|Read missing keys safely with dict.get(key, 0)',
+ '空字典里还没有 `"A"`，直接写 `stock["A"]` 会报 `KeyError`。用 `stock.get("A", 0)` 读取时，若键不存在则返回默认值 `0`，不会报错。|Reading `stock["A"]` on an empty dictionary raises `KeyError`. Using `stock.get("A", 0)` returns `0` when the key is missing.',
  C('stock = {}\nold = stock.get("A", 0)\nprint(old)\nstock["A"] = old + 1\nprint(stock.get("A", 0))','','0\n1'),
- '第一次读取只得到 0。真正把 A 存入字典的是赋值那一行。下一次读取就得到 1。|The first read returns zero. The assignment is what adds A to the dictionary. The next read returns one.'),
- S('用字典把名字和次数放在一起|Keep the count under each name',
- '先读三张票 `AAB`，把每张票的次数加一。再处理请求 `AAAC`。每次发票前，先检查这种票还剩几张。|First read `AAB`, adding one to the count for each ticket. Then process requests `AAAC`. Before handing out a ticket, check how many of that type remain.' ,
+ '注意 `get` 只负责读取，不会把键写入字典；真正把 `"A"` 存入字典的是 `stock["A"] = old + 1` 这一行。|`get` only reads—it does not insert the key. The assignment `stock["A"] = old + 1` is what stores `"A"` in the dictionary.',
+ K('freq = {}\nfor x in items:\n    freq[x] = freq.get(x, 0) + 1','字典统计频数的标准模板：不存在时按 0 处理再加 1。|Standard frequency-counting pattern with a dictionary.')),
+ S('先建库存频数表，再按请求扣减|Build a frequency map and decrement per request',
+ '先遍历 `"AAB"` 统计库存，再遍历请求 `"AAAC"`：只要 `stock.get(c, 0) > 0`，就扣减 1 张库存并把 `filled` 加 1。|Count the tickets in `"AAB"` first, then scan requests `"AAAC"`: whenever `stock.get(c, 0) > 0`, decrement the stock and increment `filled`.',
  C('stock = {}\nfor c in "AAB":\n    stock[c] = stock.get(c, 0) + 1\nprint(stock)\nfilled = 0\nfor c in "AAAC":\n    if stock.get(c, 0) > 0:\n        stock[c] -= 1\n        filled += 1\nprint(filled)', '',"{'A': 2, 'B': 1}\n2"),
- '最后一个 C 从没在库存里出现过，`get` 返回 0。想一想同一种票能满足的请求数与库存、需求两个数有什么关系。|The final C was never stocked, so `get` returns 0. How does the number of requests filled for one letter relate to supply and demand?'),
- S('先数两边，再比较|Can we count both sides first?',
- '有 `AAB` 三张票，收到 `AAAC` 四个请求。上一页按顺序处理了每个请求。如果只要知道能满足几个，能否分别统计库存和请求，再逐个字母比较？|There are three tickets, `AAB`, and four requests, `AAAC`. We just handled the requests one at a time. If we only want the total filled, could we count tickets and requests separately, then compare one letter at a time?',
+ '遇到未入库的 `C` 时，`stock.get("C", 0)` 返回 `0`，自动跳过。|When request `C` arrives, `stock.get("C", 0)` returns `0` and skips it safely.'),
+ S('只求总匹配数时，直接对两边频数取 min|Match two frequency tables with min(supply, demand)',
+ '如果不需要关心具体满足了哪几个请求，只需统计总匹配数，可以分别统计库存和请求的频数，再对每个字母累加 `min(库存数, 请求数)`。|If you only need the total number of matches, count both supply and demand into two frequency tables and sum `min(supply[c], demand[c])` across each letter.',
  W(['字母|Letter','票|Tickets','请求|Requests','满足|Filled'],[['A',2,3,2],['B',1,0,0],['C',0,1,0]]),
- '每配成一对，两边就各少一张。先用完的一边限制了总数：`min(2, 3)` 是 2。换成两张 B 票和五个 B 请求，哪边先用完？如果某些票已被别人预留，应该在哪一步把它们扣掉？|Each match uses one ticket and one request. We stop when the smaller supply runs out: `min(2, 3)` gives 2. Which side runs out with two B tickets and five B requests? If some tickets are already reserved, when should you remove them?')
+ '每配成一对各消耗 1 张票和 1 个请求，因此单个字母的匹配上限就是较小一侧的次数。如果某些票已被精确匹配提前占用，先扣除那些位置，再对剩余部分做频数取 `min`。|Each match uses one ticket and one request, so the smaller count caps the matches for that letter. If certain items are reserved by exact matches first, exclude them before counting the remaining frequencies.')
 ],Q('有 4 张 B，只有 2 个请求要 B。可以用掉几张 B？|Four B tickets, two B requests. How many B tickets can be used?', ['2','4','6'],0,'每成功一次，消耗一张票和一个请求。能匹配的对数正好是两边数目中较小的那个。|Each success consumes one ticket and one request. The smaller of the two counts is exactly the number of matches.'),'herdle');
 
 L('3.2','区分“出现过”和“出现几次”|Track what you have seen',[
- S('这个标签已经印过了吗？|Have we printed this label?',
- '打印机依次收到 `B`、`R`、`B`、`G` 四个请求。每种标签只印一张。收到第二个 `B` 时，只需知道以前印过 B，不必记录它来过几次。\n\n用一个**集合**保存已经印过的字母。集合中的每个值只保留一份。先猜这一次要不要印，再看表的下一行。|A printer receives four requests: `B`, `R`, `B`, `G`. Print each label only once. When the second `B` arrives, it is enough to know whether we have printed B. We do not need its count.\n\nA **set** keeps one copy of each distinct value. Use it to remember the printed letters. Predict each decision before revealing the next row.',
+ S('只查是否出现过时，用集合 set|Use a set when only presence matters',
+ '打印机依次收到 `B, R, B, G`，每种标签只印一次。此时不需要知道每个字母出现几次，只需记住“已经印过哪些字母”。**集合（set）**对每个不同元素只保存一份，适合查重。|A printer receives `B, R, B, G` and must print each distinct label once. Counts are unnecessary—you only need to know whether a letter has already been printed. A **set** stores one copy of each distinct value.',
  W(['请求|Request','之前印过的字母|Letters already printed','要印吗？|Print?'],[['B','空集合|Empty set','是|Yes'],['R','B','是|Yes'],['B','B, R','否|No'],['G','B, R','是|Yes']])),
- S('先查看集合，再添加字母|Check the set before adding',
- '`set()` 创建空集合。`letter not in printed` 问这个字母是否还没印过。如果确实没印过，就打印它，再用 `add` 把它加入集合。|`set()` creates an empty set. `letter not in printed` asks whether the letter is missing from that set. If so, print it. Then use `add` to put it in the set.',
+ S('用 set()、in 和 add 去重|Deduplicate with set(), in, and add()',
+ '先用 `set()` 创建空集合（注意 `{}` 是空字典，不是空集合）。每次用 `letter not in printed` 检查是否首次出现，若是则打印并调用 `printed.add(letter)` 记录。|Create an empty set with `set()` (note that `{}` creates an empty dictionary, not a set). Check `letter not in printed`, print on first sight, and record it with `printed.add(letter)`.',
  C('printed = set()\nfor letter in "BRBG":\n    if letter not in printed:\n        print(letter)\n        printed.add(letter)','','B\nR\nG'),
- '若要统计每种标签出现几次，用上一课的字典。`{}` 创建空字典，`set()` 创建空集合。|For a count per label, use the dictionary from the previous lesson. Remember that `{}` creates an empty dictionary and `set()` creates an empty set.'),
- S('用列表查找会多做多少事？|Why not keep a list?',
- '要存放 n 个不同的整数。每来一个新数，就用 `in` 查它是否已经出现。列表要从头比较到哪里，才能确定一个数没有出现过？|Suppose n distinct integers arrive one by one. Each time we use `in` to test whether the new number has appeared. How far must a list search to establish that a number is missing?',
+ '需要次数用字典 `{}`，只需查重或去重用集合 `set()`。|Use a dictionary `{}` for counts, and a `set()` when you only check membership or deduplicate.',
+ K('seen = set()\nfor x in items:\n    if x not in seen:\n        seen.add(x)','集合查重模板：空集合必须写 `set()`，添加元素用 `.add()`。|Set deduplication pattern: initialize with `set()` and insert with `.add()`.')),
+ S('集合查找平均 O(1)，列表查找最坏 O(n)|Set lookups average O(1); list lookups take O(n)',
+ '如果把见过的数存进列表并用 `x in seen` 查找，每来一个新数都要从头扫到尾；`n` 个不同的数累计比较 `0 + 1 + … + (n−1) = O(n²)` 次。|Storing seen items in a list and checking `x in seen` scans from index 0 every time. Across `n` distinct values, that makes `0 + 1 + … + (n−1) = O(n²)` comparisons.',
  W(['新数|Incoming','之前的列表|List before lookup','比较次数|Checks'],[[8,'[]',0],[4,'[8]',1],[7,'[8, 4]',2],[1,'[8, 4, 7]',3]]),
- '列表得查到末尾。共比较 0 + 1 + … + (n−1) 次，正好等于 2.1 中的位置对数。集合用整数算出先到哪个位置查；如果不同的数落到同一位置，可能要再查几处。\n\n对一般的整数数据，集合和字典查找平均花费 O(1)，所以查 n 次平均共 O(n)。单次查找仍有可能较慢。|A list checks every earlier item. The total is 0 + 1 + … + (n−1), the pair count from 2.1. A set uses the integer to compute where to look first. Different numbers can lead to the same spot, so it may have to check other spots too.\n\nFor typical integer data, set and dictionary lookups take O(1) time on average. That makes n lookups O(n) on average, even though an individual lookup can be slower.')
+ '集合和字典通过哈希直接定位元素的存放位置，单次查找平均耗时 `O(1)`，因此 `n` 次查重总体平均只需 `O(n)`。|Sets and dictionaries jump straight to an element’s bucket via hashing, averaging `O(1)` per lookup and `O(n)` total for `n` lookups.')
 ],Q('`[3, 1, 3, 3]` 里有几个不同的数？|How many distinct values are in `[3, 1, 3, 3]`?', ['1','2','3'],1,'集合只有 1 和 3。|The set contains only 1 and 3.'),'visits');
 
 L('3.3','只改受影响的计数|Update only the affected counts',[
- S('擦掉一张标签，哪几项会变？|Which counts change after one edit?',
- '三个盒子的标签是 A、A、B。把第二个盒子改成 C。A 减一，C 加一，B 不变。若有很多次修改，仍然只需改这两项。|Three boxes are labeled A, A, B. Change the second box to C. A loses one, C gains one and B stays unchanged. Even with many edits, only those two counts need attention.',
+ S('单点修改只影响旧值和新值的频数|A single edit changes only two counts',
+ '三个盒子的标签是 `A, A, B`。把第 2 个盒子改成 `C` 时，只有 `A` 减 1、`C` 加 1，其他所有标签的计数都不变。即使修改十万次，每次也只需更新这两项。|Three boxes hold `A, A, B`. Changing box 2 to `C` decreases `A` by 1 and increases `C` by 1; every other label is untouched. Even with 100,000 edits, each edit updates only two counts.',
  W(['标签|Labels','A','B','C','不同种数|Distinct'],[['AAB',2,1,0,2],['ACB',1,1,1,3],['CCB',0,1,2,2]])),
- S('总种数什么时候变？|When does the total number of types change?',
- '把一个 A 拿走，只有当最后一个 A 也拿走时，种数才减一。加入 C 时，只有第一个 C 能增加种数。所以只需检查次数是否跨过 0。|Removing an A loses a type only when the last A leaves. Adding a C gains a type only for the first C. We only need to detect counts crossing zero.',
+ S('只在频数跨过 0 时增减种类数|Update the distinct count only when a frequency crosses 0',
+ '不同种类数 `kinds` 只有在两种瞬间变化：某标签的频数从 `1` 降到 `0`（减少 1 种），或从 `0` 升到 `1`（增加 1 种）。|The distinct type count `kinds` changes in only two moments: when an old label’s count drops from `1` to `0` (`kinds -= 1`), or when a new label’s count rises from `0` to `1` (`kinds += 1`).',
  C('boxes = list("AAB")\nfreq = {"A": 2, "B": 1, "C": 0}\nkinds = 2\nfor i, new in [(1, "C"), (0, "C")]:\n    old = boxes[i]\n    freq[old] -= 1\n    if freq[old] == 0:\n        kinds -= 1\n    if freq[new] == 0:\n        kinds += 1\n    freq[new] += 1\n    boxes[i] = new\n    print(kinds)','','3\n2'),
- '每次修改后还要写回盒子本身，否则下次改同一位置时就会减错。试试把 C 改成 C，看中间发生了什么。|Also write the new label into the box. Otherwise the next change at that position will subtract the wrong label. Try changing C to C and trace the intermediate steps.'),
- S('次数为零时，键还在吗？|Does a zero count remove a key?',
- '字典 `freq` 保存每种字母的出现次数。若想用 `len(freq)` 直接得到现有的种类数，最后一个 A 消失时会怎样？先预测两行输出。|The dictionary `freq` holds a count for each letter. Suppose we want `len(freq)` to tell us how many kinds remain. What happens when the last A disappears? Predict both lines.',
+ '最后别忘了写回 `boxes[i] = new`，否则下次修改同一位置时会减错旧标签。即使 `new == old`，先减 1 再加 1 也能保持 `kinds` 正确。|Always write back `boxes[i] = new` so later edits at the same index subtract the right label. Even when `new == old`, decrementing then incrementing keeps `kinds` exact.'),
+ S('频数归零时用 del 删除键，直接用 len(freq) 查种类数|Delete zero-count keys with del so len(freq) stays exact',
+ '把字典某个键的值减到 `0` 时，这个键仍然留在字典里，`len(freq)` 不会减少。在计数归零时调用 `del freq[key]` 把它删掉，就能始终用 `len(freq)` 直接读出当前种类数。|Decrementing a dictionary value to `0` leaves the key inside `freq`, so `len(freq)` does not shrink. Call `del freq[key]` whenever a count hits `0` so `len(freq)` always equals the number of active types.',
  C('freq = {"A": 1, "B": 3}\nfreq["A"] -= 1\nprint(len(freq), freq)\ndel freq["A"]\nprint(len(freq), freq)', '',"2 {'A': 0, 'B': 3}\n1 {'B': 3}"),
- '减到零只改了值，键 A 还在。`del freq["A"]` 把这一项删掉。以后若又来了 A，怎样在不引发错误的情况下读出它之前的次数？|Subtracting one changes the value but leaves the key A. `del freq["A"]` removes the entry. If another A arrives later, how could you read its previous count without an error?')
+ '删掉键之后，将来如果再次加入同一种字母，用 `freq[new] = freq.get(new, 0) + 1` 就能安全重建该键。|After deleting a key, `freq[new] = freq.get(new, 0) + 1` safely recreates it if that label appears again later.',
+ K('freq[old] -= 1\nif freq[old] == 0:\n    del freq[old]\nfreq[new] = freq.get(new, 0) + 1\ndistinct = len(freq)','增量维护不同元素种数：归零即 `del`，直接用 `len(freq)` 取答案。|Maintain distinct count incrementally: `del` keys at 0, then read `len(freq)`.'))
 ],Q('A 只剩一个，B 已有两个。把 A 换成 B，种数怎样变？|One A and two B remain. Change the A to B. What happens to the type count?', ['增加 1|Up one','不变|Unchanged','减少 1|Down one'],2,'A 消失，B 本来就有。|A disappears. B was already present.'),'badges');
 
 L('3.4','沿着指向关系前进|Follow a chain of links',[
- S('传球会停在哪里？|Where does the ball go?',
- '有四个队员。1 总传给 3，2 传给 4，3 传给 2，4 传给 3。用数字表示人，用箭头表示谁传给谁。这种一组对象以及它们之间的连接叫**图**；对象叫点，连接叫边。这里每条边有方向。|There are four players. Player 1 always passes to 3, 2 to 4, 3 to 2 and 4 to 3. Numbers stand for people and arrows tell who passes to whom. A **graph** consists of objects, called vertices, and connections, called edges. Each edge here has a direction.',
+ S('用数组表示每个点的唯一指向|Store each node’s single outgoing link in a list',
+ '4 名队员按固定规则传球：1 → 3、2 → 4、3 → 2、4 → 3。由对象（**点 / vertex**）和连接（**边 / edge**）组成的结构叫做**图（graph）**。这里每条边有方向，且每个点恰好只有一条出边。|Four players pass according to fixed links: 1 → 3, 2 → 4, 3 → 2, 4 → 3. Objects (**vertices**) connected by links (**edges**) form a **graph**. Here edges are directed and every vertex has exactly one outgoing edge.',
  T(['现在持球|Player','下一位|Next'],[[1,3],[2,4],[3,2],[4,3]]),
- '每人只有一个下一位，可以把接球人的编号放在传球人的下标上。空出下标 0，就能直接用队员编号。|Each player has one next player. Store the recipient at the index of the passer. Leave index 0 unused to match the player numbers.'),
- S('什么时候可以不再传？|When can you stop following links?',
- '从 1 开始，顺序是 1、3、2、4、3。第二次遇到 3，接下来仍会是 2、4、3。这段反复出现的路径叫**环**。因为接球规则始终没变，再走也遇不到新队员。|From 1 the visits are 1, 3, 2, 4, 3. On the second visit to 3, the next players must again be 2, 4 and 3. This repeating route is a **cycle**. Since the rules stay fixed, we can never reach a new player now.',
+ '把接球人编号存进列表 `to`，并在开头空出下标 `0`（例如 `to = [0, 3, 4, 2, 3]`），就能直接用 1 起始的队员编号 `to[p]` 读取下一位。|Store each recipient in a list `to` with a dummy entry at index `0` (e.g., `to = [0, 3, 4, 2, 3]`) so 1-based player IDs index directly via `to[p]`.'),
+ S('第一次重复访问即进入环，可以立即停止|Stop as soon as a vertex repeats (entering a cycle)',
+ '从 1 出发，路径是 `1 → 3 → 2 → 4 → 3`。第二次到达 3 之后，因为传球规则固定，后面只会无限重复 `3 → 2 → 4`。这段重复路径叫做**环（cycle）**。用集合 `seen` 记录走过的点，遇到重复立刻退出循环。|Starting from 1 gives `1 → 3 → 2 → 4 → 3`. On the second visit to 3, fixed rules force `3 → 2 → 4` to repeat forever—a **cycle**. Record visited players in a set `seen` and stop as soon as `p in seen`.',
  C('to = [0, 3, 4, 2, 3]\nseen = set()\np = 1\nwhile p not in seen:\n    seen.add(p)\n    p = to[p]\nprint(p, len(seen))','','3 4'),
- 'n 个人最多各第一次接到球一次。集合最多装 n 项。若传给谁取决于第几次接球，仅仅回到同一个人就不足以判断重复。|At most n players can receive the ball for the first time, so the set has at most n entries. If the next pass depended on the visit count, seeing the same player would no longer prove a repeat.')
+ '有 `n` 名队员时，最多访问 `n` 个新编号就会遇到重复，因此循环最多执行 `n` 步（`O(n)` 时间和空间）。注意：只有下一步完全由当前点 `p` 决定时，重访同一点才意味着进入死循环。|With `n` players, at most `n` steps can happen before a repeat (`O(n)` time and space). This stopping rule holds whenever the next step depends only on the current node `p`.',
+ K('seen = set()\nwhile p not in seen:\n    seen.add(p)\n    p = to[p]','沿单向指针前进并检测入环的标准循环。|Standard loop to follow single outgoing links and stop on the first repeat.'))
 ],Q('从 1 出发，按 1 → 2，2 → 2 移动。第一次重复的编号是几？|Start at 1 and follow 1 → 2 and 2 → 2. Which number repeats first?', ['1','2','没有|None'],1,'路径是 1、2、2。环可以只有一个点。|The visits are 1, 2, 2. A cycle can have one vertex.'),'relay');

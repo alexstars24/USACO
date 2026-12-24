@@ -17,10 +17,14 @@ export function reference(){
     $('#entries').innerHTML=words.map(([term,meaning,example,jump])=>`<details class="entry" ${words.length===1?'open':''}><summary>${fmt(term)}</summary>${prose(meaning)}${example?preview(example):''}${jump?`<a href="#learn/${jump}">${jump} ${fmt(byLesson(jump).title)} ${icon('arrow',14)}</a>`:''}</details>`).join('')||`<p>${t('试试更短的词。|Try a shorter search.')}</p>`;
   };input.oninput();input.focus();
 }
+function patternCard(pat){
+  if(!pat)return '';
+  return `<div class="syntax-card"><div class="syntax-card-label">${t('写法模板|Pattern')}</div><pre class="syntax-card-code">${esc(pat.code)}</pre>${pat.note?`<div class="syntax-card-note">${fmt(pat.note)}</div>`:''}</div>`;
+}
 function figure(f,i){
   if(!f)return '';
   if(f.type==='code')return `<div class="code-block"><pre class="code-block-pre">${esc(f.code)}</pre><div class="code-block-actions"><button class="code-try-btn" data-try="${i}">${t('试一试|Try')}</button><button class="code-run-btn" data-example="${i}">${t('运行|Run')}</button></div>${f.input?`<pre class="code-block-out pending">${t('输入|Input')}: ${esc(f.input)}</pre>`:''}<pre class="code-block-out" id="inline-output" hidden></pre></div>`;
-  if(f.type==='walk')return `<div class="walk">${table(f.heading,f.rows)}<button data-step="${i}" class="textlink">${t('下一步|Next step')} ${icon('arrow',14)}</button></div>`;
+  if(f.type==='walk')return `<div class="walk">${table(f.heading,f.rows)}<div class="walk-actions"><button data-step="${i}" class="textlink">${t('查看下一行|Show next row')}</button><button data-step-all="${i}" class="textlink muted-link">${t('全部展开|Show all')}</button></div></div>`;
   return table(f.heading,f.rows);
 }
 const forward=(path,label)=>`<a class="page-nav-btn primary" href="#${path}">${fmt(label)} →</a>`;
@@ -39,7 +43,7 @@ export function lesson(l){
     article.innerHTML=`<div class="lesson-top-row"><div class="lesson-chapter-tag">${l.ch?`${t('第|Chapter ')}${l.ch}${t(' 章|')}: `:''}${fmt(chapters[l.ch].name)}</div>
         <div class="page-steps">${[...l.pages,null].map((page,j)=>`<button class="page-step-pill ${j===i?'active':''}" aria-current="${j===i?'step':'false'}" data-page="${j}" title="${page?esc(t(page.title)):t('自测|Quiz')}">${page?j+1:t('自测|Quiz')}</button>`).join('')}${l.task&&!quiz?`<a class="page-step-pill" href="#task/${l.task}">${t('本课练习|Exercise')}</a>`:''}</div></div>
       <h1 class="lesson-title">${fmt(quiz?'检查理解|Check your understanding':p.title)}</h1>
-      <div class="page-stage"><div class="prose">${quiz?`<section class="quiz"><p>${fmt(q.ask)}</p><div id="options">${q.options.map((o,j)=>`<button data-answer="${j}">${fmt(o)}</button>`).join('')}</div><div id="feedback" role="status"></div></section>`:prose(p.body)+figure(p.figure,i)+(p.after?prose(p.after):'')}</div></div>
+      <div class="page-stage"><div class="prose">${quiz?`<section class="quiz"><p>${fmt(q.ask)}</p><div id="options">${q.options.map((o,j)=>`<button data-answer="${j}">${fmt(o)}</button>`).join('')}</div><div id="feedback" role="status"></div></section>`:prose(p.body)+patternCard(p.pattern)+figure(p.figure,i)+(p.after?prose(p.after):'')}</div></div>
       <nav class="page-nav-row">${i?`<button class="page-nav-btn" data-page="${i-1}">${t('← 上一步|← Back')}</button>`:prev?back('learn/'+prev.id,'上一课|Previous lesson'):'<span></span>'}${quiz?`<span class="actions">${skip}${target}</span>`:`<button class="page-nav-btn primary" data-page="${i+1}">${t('下一步 →|Next →')}</button>`}</nav>`;
     if(move){$('#reader').scrollTo({top:0,behavior:'instant'});state.scroll[state.last]=0}
     action(article,'page',j=>show(+j));
@@ -49,12 +53,19 @@ export function lesson(l){
       const rows=$$('tbody tr',walk),key=l.id+':'+i;
       let r=Math.min(rows.length,Math.max(1,state.walks[key]||1));
       rows.slice(r).forEach(row=>row.hidden=true);
-      const step=$('button',walk);
-      step.textContent=t('查看下一行|Show next row');
+      const step=$('[data-step]',walk), all=$('[data-step-all]',walk), bar=$('.walk-actions',walk);
       const following=[];
       for(let p=walk.nextElementSibling;p;p=p.nextElementSibling)following.push(p);
-      const update=()=>{step.hidden=r>=rows.length;for(const p of following)p.hidden=!step.hidden};
-      update();step.onclick=()=>{rows[r++].hidden=false;state.walks[key]=r;update();save()};
+      const update=()=>{
+        const done=r>=rows.length;
+        step.hidden=done;
+        if(all)all.hidden=done;
+        if(bar)bar.hidden=done;
+        for(const p of following)p.hidden=!done;
+      };
+      update();
+      step.onclick=()=>{rows[r++].hidden=false;state.walks[key]=r;update();save()};
+      if(all)all.onclick=()=>{while(r<rows.length)rows[r++].hidden=false;state.walks[key]=r;update();save()};
     }
     if(quiz){
       action(article,'answer',j=>answer(+j,true));
@@ -143,11 +154,12 @@ export function problem(m,exam=null,afterMock=null){
   const reveal=()=>{if(!solved()){d.assisted=true;save()}};
   function help(key){
     if(key==='syntax'){
-      modal('语法示例|Syntax example',prose(m.syntaxNote)+preview(m.syntax)+`<div class="samples">${m.syntaxInput?pair('输入|Input',m.syntaxInput):''}${pair('输出|Output',m.syntaxOutput)}</div>`);return;
+      modal('语法示例|Syntax example',prose(m.syntaxNote)+`<div class="syntax-card"><div class="syntax-card-label">${t('可运行示例|Working example')}</div><pre class="syntax-card-code">${esc(m.syntax)}</pre></div><div class="samples">${m.syntaxInput?pair('输入|Input',m.syntaxInput):''}${pair('输出|Output',m.syntaxOutput)}</div>`);return;
     }
     if(key==='hint'){
       reveal();d.hint=Math.max(d.hint||0,1);save();
-      const dlg=modal('提示|Hint',m.hints.slice(0,d.hint).map(h=>`<p>${fmt(h)}</p>`).join('')+(d.hint<m.hints.length?`<button class="btn ghost" id="more">${t('下一条提示|Next hint')}</button>`:''));
+      const cards=m.hints.slice(0,d.hint).map((h,idx)=>`<div class="hint-card"><div class="hint-card-label">${t(`提示 ${idx+1}|Hint ${idx+1}`)}</div><p>${fmt(h)}</p></div>`).join('');
+      const dlg=modal('提示|Hint',cards+(d.hint<m.hints.length?`<button class="btn ghost" id="more">${t('下一条提示|Next hint')}</button>`:''));
       if($('#more',dlg))$('#more',dlg).onclick=()=>{d.hint++;help('hint')};
     }else if(key==='explain'){reveal();explanation(m)}
     else{

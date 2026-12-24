@@ -5,7 +5,7 @@ import {workbench} from './studio.js';
 import {menu,home} from './training.js';
 import {mockList,review,examHead,examTimer,finish} from './contest.js';
 
-let dispose=()=>{}, locked=false;
+let dispose=()=>{}, locked=false, initialLoad=true;
 const defaultPage='learn/0.1';
 function theme(){document.documentElement.dataset.theme=state.dark?'dark':'light'}
 function languagePicker(){
@@ -60,13 +60,20 @@ function divider(el,vertical){
 }
 function render(){
   if(locked)return;
+  const isInit=initialLoad;initialLoad=false;
   const dlg=$('#dialog');if(dlg.open)dlg.close();
   document.documentElement.lang=state.lang==='en'?'en':'zh-CN';theme();
-  let path=location.hash.slice(1)||state.last||defaultPage;
+  const rawHash=location.hash.slice(1);
+  let rescued=false;
+  let path=rawHash||state.last||defaultPage;
+  if(isInit&&!state.active&&rawHash===defaultPage&&state.last&&state.last!==defaultPage&&(state.done['0.1']||(state.pages['0.1']||0)>0)){
+    path=state.last;rescued=true;
+  }
   if(!state.active&&/^(menu|practice|progress|reference|mock|retry|review)(\/\d+)?$/.test(path)){
     const wasHome=!!$('.home-view');
     const wasPlayground=!!$('#back-to-work');
-    history.replaceState(null,'','#'+(wasHome?'home':wasPlayground?'playground':state.last));
+    const cleanUrl=wasHome?'#home':wasPlayground?'#playground':(state.last===defaultPage?(location.pathname+location.search):'#'+state.last);
+    history.replaceState(null,'',cleanUrl);
     if(!$('#read')&&!wasHome&&!wasPlayground)render();
     if(path==='mock')mockList();else if(path==='reference')reference();else if(path.startsWith('review'))review(Number(path.split('/')[1]));else menu(path);return;
   }
@@ -88,10 +95,14 @@ function render(){
     history.replaceState(null,'',`#review/${state.exams[0].start}`);return render();
   }
   if((!overview&&!l&&!m)||(!exam&&(type==='exam'||(m?.exam&&!past)))){
-    history.replaceState(null,'','#'+defaultPage);return render();
+    history.replaceState(null,'',location.pathname+location.search);return render();
   }
   if(!exam&&!overview&&!playground)state.last=path;
-  if(location.hash!=='#'+path)history.replaceState(null,'','#'+path);
+  if(!exam&&(!rawHash||rescued)){
+    if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+  }else if(location.hash!=='#'+path){
+    history.replaceState(null,'','#'+path);
+  }
   const parent=m&&lessonOf(m.id);
   if(!playground&&(l||parent))state.course=type+'/'+id;
   const scratchTitle=t('自由练习|Playground');

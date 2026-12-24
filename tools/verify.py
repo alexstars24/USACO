@@ -78,6 +78,10 @@ for l in lessons:
     for s in [l['title'], q['ask'], *q['options'], q['explain']]: bilingual(name,s)
     for page in l['pages']:
         for key in ('title','body','after'): bilingual(name,page[key])
+        pat=page.get('pattern')
+        if pat:
+            check(isinstance(pat.get('code'),str) and pat['code'].strip(),name,'bad pattern')
+            bilingual(name,pat.get('note',''))
         f=page['figure']
         if not f: continue
         if f['type']=='code':

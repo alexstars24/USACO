@@ -23,7 +23,8 @@ export const L=(id,title,pages,quiz,task='')=>{
   if(lessons.some(l=>l.id===id||task&&l.task===task))throw Error('Duplicate lesson or exercise link: '+id+' '+task);
   lessons.push({id,ch,title,pages,quiz,task,lang:ch>=11?'cpp':'py'});
 };
-export const S=(title,body,figure=null,after='')=>({title,body,figure,after});
+export const S=(title,body,figure=null,after='',pattern=null)=>({title,body,figure,after,pattern});
+export const K=(code,note='')=>({code,note});
 export const Q=(ask,options,correct,explain)=>({ask,options,correct,explain});
 export const W=(heading,rows)=>({type:'walk',heading,rows});
 export const T=(heading,rows)=>({type:'table',heading,rows});
