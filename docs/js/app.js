@@ -3,6 +3,7 @@ import {byLesson,byTask,lessonOf} from '../course/index.js';
 import {lesson,problem,reference} from './learn.js';
 import {workbench} from './studio.js';
 import {menu,home} from './training.js';
+import {diagnostic} from './diagnostic.js';
 import {mockList,review,examHead,examTimer,finish} from './contest.js';
 
 let dispose=()=>{}, locked=false, initialLoad=true;
@@ -71,8 +72,9 @@ function render(){
   }
   if(!state.active&&/^(menu|practice|progress|reference|mock|retry|review)(\/\d+)?$/.test(path)){
     const wasHome=!!$('.home-view');
+    const wasDiag=!!$('.diag-body');
     const wasPlayground=!!$('#back-to-work');
-    const cleanUrl=wasHome?'#home':wasPlayground?'#playground':(state.last===defaultPage?(location.pathname+location.search):'#'+state.last);
+    const cleanUrl=wasDiag?'#diagnostic':wasHome?'#home':wasPlayground?'#playground':(state.last===defaultPage?(location.pathname+location.search):'#'+state.last);
     history.replaceState(null,'',cleanUrl);
     if(!$('#read')&&!wasHome&&!wasPlayground)render();
     if(path==='mock')mockList();else if(path==='reference')reference();else if(path.startsWith('review'))review(Number(path.split('/')[1]));else menu(path);return;
@@ -87,27 +89,29 @@ function render(){
   }
   // The scratch editor borrows the language of the last page, never its draft.
   const playground=path==='playground';
-  const [type,id,time]=(playground?state.last:path).split('/');
+  const diag=path==='diagnostic';
+  const [type,id,time]=(playground||diag?state.last:path).split('/');
   const l=type==='learn'&&byLesson(id),m=['task','exam'].includes(type)&&byTask(id);
   const past=!exam&&m?.exam?state.exams.find(p=>p.start===Number(time)&&p.ids.includes(id)):null;
   const overview=path==='home';
   if(!exam&&type==='exam'&&state.exams[0]?.ids.includes(id)){
     history.replaceState(null,'',`#review/${state.exams[0].start}`);return render();
   }
-  if((!overview&&!l&&!m)||(!exam&&(type==='exam'||(m?.exam&&!past)))){
+  if((!overview&&!diag&&!l&&!m)||(!exam&&(type==='exam'||(m?.exam&&!past)))){
     history.replaceState(null,'',location.pathname+location.search);return render();
   }
-  if(!exam&&!overview&&!playground)state.last=path;
+  if(!exam&&!overview&&!playground&&!diag)state.last=path;
   if(!exam&&(!rawHash||rescued)){
     if(location.hash)history.replaceState(null,'',location.pathname+location.search);
   }else if(location.hash!=='#'+path){
     history.replaceState(null,'','#'+path);
   }
   const parent=m&&lessonOf(m.id);
-  if(!playground&&(l||parent))state.course=type+'/'+id;
+  if(!playground&&!diag&&(l||parent))state.course=type+'/'+id;
   const scratchTitle=t('自由练习|Playground');
-  const title=overview?t('主页|Home'):playground?scratchTitle:l?`${l.id} ${fmt(l.title)}`:parent?`${parent.id} · ${t('本课练习|Exercise')}`:m.mixed?t('课外真题|Extra problems'):t('模拟复盘|Mock review');
-  document.title=overview?'USACO · Bronze to Gold':(playground?scratchTitle:t((l||m).title))+' · USACO';
+  const diagTitle=t('前置基础自检|Diagnostic test');
+  const title=overview?t('主页|Home'):diag?diagTitle:playground?scratchTitle:l?`${l.id} ${fmt(l.title)}`:parent?`${parent.id} · ${t('本课练习|Exercise')}`:m.mixed?t('课外真题|Extra problems'):t('模拟复盘|Mock review');
+  document.title=overview?'USACO Workbook':(diag?diagTitle:playground?scratchTitle:t((l||m).title))+' · USACO';
   const wordmark='<span class="brand-mark">US</span><span class="brand-name">ACO</span>';
   const outline=t('课程目录|Course outline');
   const drawer=exam||overview?'':`<button id="menu" class="icon-btn" aria-label="${outline}" title="${outline}">${icon('menu')}</button>`;
@@ -121,8 +125,9 @@ function render(){
   if(drawer)$('#menu').onclick=()=>menu('menu');
   $('#theme').onclick=()=>{state.dark=!state.dark;theme();$('#theme').innerHTML=icon(state.dark?'sun':'moon');save()};
   bindLanguage();
-  $('#app').className=overview?'home-view':'workspace';
+  $('#app').className=overview||diag?'home-view':'workspace';
   if(overview){home();save();return}
+  if(diag){diagnostic();save();return}
   const lang=(l||m).lang;
   const bench=`<section id="bench" class="workbench-pane" aria-label="${lang==='cpp'?'C++':'Python'}"></section>`;
   if(playground){

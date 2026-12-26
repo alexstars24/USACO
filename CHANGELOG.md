@@ -1,9 +1,10 @@
 # Changelog
 
+- 2026-12-26 · Antigravity · Added optional Stewart-style Python Diagnostic test (`#diagnostic`, 4 sections / 12 verified questions); generalized site title, stage labels, `layout.css`, and README; completed full-course clarity & linear-flow overhaul (removed Silver abrupt openers/detours in 13.2, 13.5, 14.1–14.2, 15.2, 16.2, 16.6, 17.4–17.5, 19.5; bulleted I/O specs and worked sample notes on all 145 tasks; 6 new pattern cards; 5 foundational Python glossary entries; `Cmd/Ctrl+/` comment toggle; expanded Python/C++17 error diagnostics; automated style guardrails in `tools/verify.py`).
 - 2026-12-24 (Antigravity): Upgraded all 108 lessons and 145 tasks to direct linear clarity (`0390988`): fixed root-URL resume & stale `#learn/0.1` bookmark rescue, added 117 explicit syntax/algorithm pattern cards, added one-click **Show all** on walkthroughs, upgraded bilingual Python/C++17 error diagnostics, structured I/O specs with bullet lists, replaced all Socratic question titles/prose, and rewrote all 290 problem hints into direct conceptual nudges.
 - 2026-12-15 (Codex): Unified Extra problems by bringing the remaining 46 archive problems into the workbook with bilingual explanations, local checks and existing practice records.
 - 2026-12-15 (Codex): Restored the in-course outline, added a separate Playground for small experiments and labeled mock papers consistently by season and contest number.
 - 2026-12-15 (Codex): Separated extra problems from lessons and timed papers, removed duplicate navigation and added worked steps to Bronze lessons while preserving saved positions.
 - 2026-12-13 (Codex): Added eight unlabeled Bronze problems, sample explanations and follow-up questions; kept failing tests available for debugging and corrected mock scoring groups.
-- 2026-12-12 (Codex): Built and tested the bilingual Bronze-to-Gold workbook, with Python and C++ editors, independent practice, four timed papers and local review.
+- 2026-12-12 (Codex): Built and tested the bilingual Bronze and Silver workbook, with Python and C++ editors, independent practice, four timed papers and local review.
 - 2026-12-11–12 (Codex): Mapped the Python prerequisites to a course that moves from guided reasoning to independent contest problems.

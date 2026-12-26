@@ -49,7 +49,7 @@ D('cpp-time','总时长|Total minutes','给定 h 小时和 m 分钟，计算总�
  '一小时有 60 分钟，h 小时有 60h 分钟，再加上原有的 m 分钟即得答案。样例 2 小时 15 分钟对应 120 + 15 = 135。|Each hour contributes 60 minutes, giving 60h plus the remaining m minutes. The sample gives 120 + 15 = 135.',
  r`int h, m;
 cin >> h >> m;
-cout << h * 60 + m << "\n";`);
+cout << h * 60 + m << "\n";`,{sample:'2 小时等于 120 分钟，加上 15 分钟共 135 分钟。|Two hours equal 120 minutes, plus 15 minutes gives 135.'});
 
 L('11.3','选择能装下结果的类型|Choose a large enough integer',[
  S('整数上限与溢出：int 与 long long|Integer limits and overflow: int vs. long long',
@@ -75,7 +75,7 @@ D('cpp-packs','装箱|Packing boxes','n 箱中每箱有 m 件物品。把所有�
  r`long long n, m, k;
 cin >> n >> m >> k;
 long long total = n * m;
-cout << total / k << " " << total % k << "\n";`);
+cout << total / k << " " << total % k << "\n";`,{sample:'3 箱每箱 5 件共有 15 件；按每袋 4 件可装满 3 袋，还剩 3 件。|Three boxes of 5 hold 15 items; repacking in bags of 4 fills 3 bags with 3 left over.'});
 
 L('11.4','判断一个条件|Test a condition',[
  S('条件分支：if / else if / else|Conditionals: if / else if / else',
@@ -140,7 +140,7 @@ for (int i = 0; i < n; i++) {
     cin >> x;
     if (a <= x && x <= b) answer++;
 }
-cout << answer;`);
+cout << answer;`,{sample:'在 `1 2 6 9 3` 中，落在闭区间 `[2, 6]` 内的读数是 2、6、3，共 3 个。|Among `1 2 6 9 3`, the readings in closed interval `[2, 6]` are 2, 6, and 3—three in total.'});
 
 L('11.6','保存一列数|Store a sequence in a vector',[
  S('定长动态数组：vector<int> a(n)|Fixed-size vectors: vector<int> a(n)',
@@ -181,7 +181,7 @@ int answer = 0;
 for (int i = 1; i + 1 < n; i++) {
     if (a[i] > a[i - 1] && a[i] > a[i + 1]) answer++;
 }
-cout << answer;`);
+cout << answer;`,{sample:'五个高度 `1 4 2 4 1` 中，两个 `4` 都严格大于各自的左右邻居；首尾两个 `1` 只有一个邻居，不计入。|In `1 4 2 4 1`, both `4`s strictly exceed both neighbors; the two outer `1`s have only one neighbor and do not count.'});
 
 L('11.7','区分字符和字符串|Characters and strings',[
  S('字符 char 与字符串 string|Single char vs. string',
@@ -216,7 +216,7 @@ for (int i = 0; i < n; i++) {
     if (a[i] != b[i]) differences++;
 }
 if (differences == 1) cout << "YES";
-else cout << "NO";`);
+else cout << "NO";`,{sample:'`MOO` 与 `MOM` 只在第 3 个字符不同（`O` 对 `M`），恰好一处不同，输出 `YES`。|`MOO` and `MOM` differ only at the third character (`O` vs `M`), exactly one position, so print `YES`.'});
 
 L('11.8','重复到条件改变|Repeat while a condition holds',[
  S('条件循环：while 循环|Condition-based loops with while',
@@ -272,7 +272,7 @@ for (int i = 0; i < q; i++) {
         if (l <= x && x <= r) sum += x;
     }
     return sum;
-}`});
+}`,sample:'区间 `[3, 7]` 包含分数 `3, 3, 7`（总和 13）；区间 `[1, 2]` 内没有分数，总和为 0。|Interval `[3, 7]` includes scores `3, 3, 7` (sum 13); interval `[1, 2]` contains no scores (sum 0).'});
 
 L('12.2','用一对数记录一件事|Keep two related values together',[
  S('配对类型：pair<T1, T2>|Pairing two values with pair',
@@ -325,7 +325,7 @@ sort(a.begin(), a.end(), before);
 for (auto row : a) cout << row.second << " ";`,{helpers:`bool before(pair<int,int> a, pair<int,int> b) {
     if (a.first != b.first) return a.first < b.first;
     return a.second > b.second;
-}`});
+}`,sample:'按用时从短到长依次是 4 号（2）、2 号（3），1 号和 3 号并列用时 5 且编号大的 3 号排在 1 号前面，故输出 `4 2 3 1`。|By finish time: runner 4 (2), runner 2 (3), then runners 3 and 1 tied at 5 with larger ID 3 first, giving `4 2 3 1`.'});
 
 L('12.4','用 map 和 set 记录信息|Remember values with maps and sets',[
  S('有序键值映射：map<K, V>|Ordered key-value map: map<K, V>',
@@ -359,7 +359,7 @@ int answer = 0;
 for (auto item : freq) {
     if (item.second == 1) answer++;
 }
-cout << answer;`);
+cout << answer;`,{sample:'在 `7 4 7 8 0` 中，`7` 出现了两次，恰好只出现一次的是 `4`、`8`、`0`，共 3 种。|In `7 4 7 8 0`, `7` appears twice, while `4`, `8`, and `0` each appear once—3 values.'});
 
 L('12.5','二维数据|Rows, columns and grids',[
  S('二维动态数组：vector<vector<int>>|2D vectors: vector<vector<int>>',
@@ -395,7 +395,7 @@ for (int r = 0; r < h; r++) {
         if (row[c] == '#') counts[c]++;
     }
 }
-for (int x : counts) cout << x << " ";`);
+for (int x : counts) cout << x << " ";`,{sample:'三列从左到右依次为 `#.`（1 个 `#`）、`.#`（1 个 `#`）和 `##`（2 个 `#`），故输出 `1 1 2`。|From left to right the columns are `#.` (1 `#`), `.#` (1 `#`), and `##` (2 `#`s), giving `1 1 2`.'});
 
 L('12.6','检查 C++ 程序|Debug a C++ program',[
  S('区分编译错误与逻辑错误|Compiler errors vs. logic bugs',
@@ -430,7 +430,7 @@ for (int i = 0; i < n; i++) {
     answer += seen[price];
     seen[price]++;
 }
-cout << answer;`,{syntax:X('int n = 4;\nlong long x = 1000000000;\ncout << n * x;',4000000000)});
+cout << answer;`,{syntax:X('int n = 4;\nlong long x = 1000000000;\ncout << n * x;',4000000000),sample:'三件价格为 `7` 的商品两两组成 3 对，两件价格为 `4` 的商品组成 1 对，共 4 对。|The three items priced `7` form 3 pairs and the two priced `4` form 1 pair, totaling 4 pairs.'});
 
 L('12.7','从练习到提交|From practice to submission',[
  S('本地编译与运行：clang++ / g++|Compile and run locally',

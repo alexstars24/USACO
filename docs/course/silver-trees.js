@@ -81,7 +81,7 @@ for (int i = n-1; i >= 1; i--) {
     answer = min(answer, abs(size[u] - (n-size[u])));
     size[parent[u]] += size[u];
 }
-cout << answer;`);
+cout << answer;`,{sample:'断开边 `1–2` 后分为 `{1, 3}`（2 站）和 `{2, 4, 5}`（3 站），大小之差为 `3 − 2 = 1`，是最小可能值。|Cutting edge `1–2` splits the tree into `{1, 3}` (size 2) and `{2, 4, 5}` (size 3), giving minimum difference `3 − 2 = 1`.'});
 
 L('17.3','当边也带有数值|When edges carry values',[
  S('路上的最小值|The smallest value on a path',
@@ -135,11 +135,11 @@ for (int i = 0; i < q; i++) {
     }
     cout << count << "\n";
 }`,{syntax:X(`vector<pair<int,int>> a = {{2,4}, {1,5}};
-for (auto [u,v] : a) cout << u + v << " ";`,'6 6',''),official:788,season:'2018 年 1 月|January 2018'});
+for (auto [u,v] : a) cout << u + v << " ";`,'6 6',''),official:788,season:'2018 年 1 月|January 2018',sample:'从视频 1 出发，只走权值 ≥ 4 的边可达 2、3、4（共 3 个）；要求 ≥ 7 时只可达 2（1 个）；从视频 5 出发连第一条边权 3 都小于 5（0 个）。|From video 1, edges ≥ 4 reach 2, 3, 4 (3 videos) and edges ≥ 7 reach only 2 (1 video); from video 5, its only edge has weight 3 < 5 (0 videos).'});
 
 L('17.4','每个点只有一个去处|One outgoing edge per vertex',[
  S('函数图沿出边走必会进入环|Following arrows in a functional graph reaches a cycle',
- '每个人指向一个人。每点都恰有一条出边，这种有向图叫**函数图**。用 `to[u]` 保存 u 指向的顶点。因为点数有限，而且总有下一步，沿箭头走迟早会重复。|Everyone points to one person. A directed graph with exactly one outgoing edge at every vertex is a **functional graph**. Store the destination of u in `to[u]`. There are finitely many vertices and always a next step. Eventually we must repeat one.',
+ '假设每个顶点都恰好选定**唯一一个**去处，记作 `to[u]`（例如每个人固定把消息传给下一个人）。这种每点恰有一条出边的有向图叫**函数图（functional graph）**。\n\n因为顶点总数有限且每一步都有出边，沿 `to[u]` 一直走下去必定会在某个点第一次重复，进入一个环。|Suppose every vertex has **exactly one** outgoing destination `to[u]` (for example, each person always passes a message to one fixed recipient). A directed graph with outdegree 1 at every vertex is a **functional graph**.\n\nBecause there are finitely many vertices and always a next step, following `to[u]` must eventually repeat a vertex and enter a cycle.',
  W(['步数|Steps',0,1,2,3,4,5],[['所在位置|Vertex',1,2,3,4,3,4]]),
  '第一次重复的点是 3。这个例子中，3 和 4 在环上，1 和 2 只负责通向环。|The first repeated vertex is 3. Here 3 and 4 are on the cycle. The route through 1 and 2 only leads into it.',
  K(`// vis[u]: 0 = unvisited, 1 = on stack, 2 = done
@@ -177,7 +177,7 @@ while (!q.empty()) {
 
 L('17.5','把一个顺序要求画成箭头|Turn an ordering requirement into an arrow',[
  S('用有向边表示先后依赖|Represent ordering requirements as directed edges',
- '若 A 想见 B，且轮到 B 时它一定会离开家，A 就得排在 B 前面。用 A → B 表示这个要求。先试着排列 A → B、B → C、C → A。|If A wants to meet B and B leaves home on taking a turn, A must go before B. Write A → B for that requirement. Try to order A → B, B → C and C → A.',
+ '当题目要求“对象 A 必须排在对象 B 之前”时（例如拜访别人前对方得还在家，或先修课必须先上），画一条有向边 `A → B` 表示这个先后约束。能否把所有对象排成一列，让每条箭头都从前指向后？先试着排列 `A → B`、`B → C`、`C → A`：|When a problem requires “A must come before B” (such as visiting a host before they leave, or finishing a prerequisite first), draw a directed edge `A → B`. Can you line up all items so every arrow points forward? Try ordering `A → B`, `B → C`, and `C → A`:',
  T(['顺序|Order','没满足的要求|Unmet requirement'],[['A B C','C → A'],['B C A','A → B'],['C A B','B → C']]),
  '沿环的要求全部满足，就得让 A 排在自己前面。至少要放弃一个要求。|Satisfying the entire cycle would require A to precede itself. At least one requirement must be given up.'),
  S('无环有向图一定存在拓扑序|Every acyclic directed graph has a topological order',
@@ -186,13 +186,22 @@ L('17.5','把一个顺序要求画成箭头|Turn an ordering requirement into an
 int smallest = value[0];
 for (int x : value) smallest = min(smallest, x);
 cout << smallest;`,3),
- '下一题中，不同要求的价值不同。先自己判断冲突时应该放弃什么，再试着证明保留的要求都能满足。|In the next problem the requirements have different values. Decide what to give up in a conflict, then prove you can satisfy everything you kept.')
+ '下一题中，不同要求的价值不同。先自己判断冲突时应该放弃什么，再试着证明保留的要求都能满足。|In the next problem the requirements have different values. Decide what to give up in a conflict, then prove you can satisfy everything you kept.',
+ K(`// Kahn's topological sort (DAG)
+queue<int> q;
+for (int u = 1; u <= n; u++) if (indeg[u] == 0) q.push(u);
+vector<int> topo;
+while (!q.empty()) {
+    int u = q.front(); q.pop();
+    topo.push_back(u);
+    for (int v : adj[u]) if (--indeg[v] == 0) q.push(v);
+}`,'每次弹出入度为 0 的顶点并删除其出边；若最终 `topo.size() == n`，则全图无环且 `topo` 为合法拓扑序。|Pop indegree-0 vertices and decrement neighbors; if `topo.size() == n` at the end, the graph is acyclic and `topo` is a valid topological order.'))
 ],Q('两个互不相交的环，至少要放弃几条要求？|For two disjoint cycles, how many requirements must be dropped at a minimum?', ['1','2','所有要求|All of them'],1,'每个环都得至少断开一处。|Each cycle needs its own break.'),'visits-silver');
 D('visits-silver','Visits','每头牛从自己的农场出发。你把所有牛排成一个顺序，每头牛轮到一次。轮到牛 i 时，如果牛 aᵢ 还在家，牛 i 就出发去拜访它，获得 vᵢ 点快乐。如果牛 aᵢ 已经离开，牛 i 就留在家中，获得 0 点快乐。\n\n离开的牛不会回来。留在家里的牛仍能接待后来者。求最大的快乐总和。|All cows start at home. Choose an order in which each cow takes one turn. On cow i’s turn, if cow aᵢ is still home, i leaves to visit her and earns vᵢ happiness. If aᵢ has already left, i stays home and earns zero.\n\nCows that leave never return. A cow that stays home can still receive later visitors. Maximize the total happiness.',
  '- 第 1 行读入 n（2 ≤ n ≤ 100000）。\n- 接下来 n 行，第 i 行给出 `aᵢ`、`vᵢ`（1 ≤ aᵢ ≤ n，aᵢ ≠ i，0 ≤ vᵢ ≤ 10⁹）。\n- 输出最大快乐总和。|- Line 1: n (2 ≤ n ≤ 100,000).\n- Next n lines: `aᵢ` and `vᵢ` for cow i (1 ≤ aᵢ ≤ n, aᵢ ≠ i, 0 ≤ vᵢ ≤ 10⁹).\n- Output: the maximum total happiness.',
  [['4\n2 8\n3 3\n1 6\n3 2',16],['2\n2 10\n1 10',10],['4\n2 1\n1 4\n4 7\n3 3',11],['5\n2 1\n3 2\n4 4\n5 8\n4 8',15],['4\n2 1000000000\n3 1000000000\n4 1000000000\n1 1000000000',3000000000],['3\n2 0\n1 8\n1 3',11],['2\n2 0\n1 0',0]],
  ['从每头牛 i 向 `a[i]` 连一条有向边形成函数图；在任意环中，最后轮到的牛必定扑空，因此每个环至少要放弃一条边。|Draw a directed edge from each cow i to `a[i]` to form a functional graph; on every cycle the last cow to move always finds her host gone, so each cycle must drop at least one edge.', '用队列剥离所有入度为 0 的点后，剩下的全是互不相交的环；沿每个环走一圈找出最小 `v[u]`，从 `long long` 总和中减去即可。|Peel all indegree-zero vertices with a queue to leave only disjoint cycles; walk each cycle to find its minimum `v[u]` and subtract it from the `long long` total.'],
- '**先看两头互相拜访的牛。** 第一头成功出发，第二头扑空，留在家里。后来者仍然能拜访第二头。因此，排在主人之前能保证访问成功，排在主人之后也有可能成功。\n\n**为什么每个环都要损失一次？** 假设环上每头牛都能成功出发。轮到环中最后一头时，它的主人也在这个环中，已经离开了。矛盾。每个环至少损失环上最小的一项。不同环没有公共点，所以从总和减去每个环的最小值，就是一个上界。\n\n**能达到吗？** 从 i 画箭头指向 aᵢ，表示希望把 i 排在主人之前。每个环去掉价值最小的一条箭头后，剩下的图没有环。按拓扑序安排，所有保留的箭头都能保证访问成功，因此上界可以达到。\n\n**代码怎样找到这些环？** 先从总和开始。反复移去没有入边的点，它们不在环上。剩下的点都有一条出边，且至少有一条入边。入边总数和出边总数相同，因此每点恰有一条入边，只剩互不相交的环。沿各环走一圈，标记访问并减去一个最小值。时间和空间都是 O(n)。|**Try two cows who want to visit each other.** The first leaves. The second cannot visit and stays home. Later cows can still visit the second cow. Going before a host guarantees success, but going later can sometimes work too.\n\n**Why must every cycle lose a visit?** Suppose every cow on a cycle succeeds. When the last one on the cycle takes her turn, her host is also on the cycle and has already left. That is impossible. Each cycle loses at least its smallest value. Cycles are disjoint, so subtracting each minimum from the total gives an upper bound.\n\n**Can we attain it?** Draw an arrow from i to aᵢ to request that i go before her host. Remove a least valuable arrow from each cycle. The remaining graph has no cycle. A topological order puts every remaining visitor before her host, guaranteeing every retained reward. This reaches the bound.\n\n**Find the cycles.** Start with the sum of all rewards. Repeatedly remove vertices with no incoming edges. They cannot be on cycles. Each remaining vertex has one outgoing edge and at least one incoming edge. The two totals agree, so each vertex has exactly one incoming edge. Only disjoint cycles remain. Walk each once, marking vertices and subtracting one minimum. Time and space are O(n).',
+ '**先看两头互相拜访的牛。** 第一头成功出发，第二头扑空，留在家里。后来者仍然能拜访第二头。因此，排在主人之前能保证访问成功，排在主人之后也有可能成功。\n\n**每个环都必然损失一次。** 假设环上每头牛都能成功出发。轮到环中最后一头时，它的主人也在这个环中，已经离开了。矛盾。每个环至少损失环上最小的一项。不同环没有公共点，所以从总和减去每个环的最小值，就是一个上界。\n\n**拓扑序可以达到这个上界。** 从 i 画箭头指向 aᵢ，表示希望把 i 排在主人之前。每个环去掉价值最小的一条箭头后，剩下的图没有环。按拓扑序安排，所有保留的箭头都能保证访问成功，因此上界可以达到。\n\n**用入度剥离找出所有环。** 先从总和开始。反复移去没有入边的点，它们不在环上。剩下的点都有一条出边，且至少有一条入边。入边总数和出边总数相同，因此每点恰有一条入边，只剩互不相交的环。沿各环走一圈，标记访问并减去一个最小值。时间和空间都是 O(n)。|**Try two cows who want to visit each other.** The first leaves. The second cannot visit and stays home. Later cows can still visit the second cow. Going before a host guarantees success, but going later can sometimes work too.\n\n**Every cycle must lose one visit.** Suppose every cow on a cycle succeeds. When the last one on the cycle takes her turn, her host is also on the cycle and has already left. That is impossible. Each cycle loses at least its smallest value. Cycles are disjoint, so subtracting each minimum from the total gives an upper bound.\n\n**A topological order reaches this bound.** Draw an arrow from i to aᵢ to request that i go before her host. Remove a least valuable arrow from each cycle. The remaining graph has no cycle. A topological order puts every remaining visitor before her host, guaranteeing every retained reward. This reaches the bound.\n\n**Find the cycles.** Start with the sum of all rewards. Repeatedly remove vertices with no incoming edges. They cannot be on cycles. Each remaining vertex has one outgoing edge and at least one incoming edge. The two totals agree, so each vertex has exactly one incoming edge. Only disjoint cycles remain. Walk each once, marking vertices and subtracting one minimum. Time and space are O(n).',
  `int n;
 cin >> n;
 vector<int> to(n+1), value(n+1), deg(n+1);
@@ -225,4 +234,4 @@ for (int s = 1; s <= n; s++) {
 }
 cout << total;`,{syntax:X(`vector<int> a = {0, 4, 1};
 int i = 2;
-cout << a[a[i]];`,4,''),official:1230,season:'2022 年美国公开赛|2022 US Open'});
+cout << a[a[i]];`,4,''),official:1230,season:'2022 年美国公开赛|2022 US Open',sample:'按顺序 `4 → 3 → 1 → 2`：牛 4 拜访 3（+2）、牛 3 拜访 1（+6）、牛 1 拜访 2（+8），最后牛 2 的目标 3 已离开（+0），总计 `2 + 6 + 8 = 16`。|In order `4 → 3 → 1 → 2`: cow 4 visits 3 (+2), cow 3 visits 1 (+6), cow 1 visits 2 (+8), and cow 2 finds 3 gone (+0), totaling `16`.'});

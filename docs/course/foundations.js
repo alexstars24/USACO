@@ -142,7 +142,7 @@ L('0.6','验证算法对所有输入正确|Verify an algorithm is always correct
  W(['第四个数|Fourth value','比较|Compare','新的最大值|New maximum'],[[7,'7 < 9',9],[12,'12 > 9',12],[9,'9 = 9',9]]),
  '因为 9 已经不小于前三个数里的任何一个：新数超过 9 就一定超过所有旧数；不超过 9 则 9 仍是最大。这个推理依赖一个前提：`best` 确实始终等于已看过的数的最大值。|Because 9 is already at least as large as every earlier number, any value above 9 beats them all, and any value at most 9 leaves 9 largest. This relies on one condition: `best` truly holds the maximum of all numbers seen so far.'),
  S('用循环不变量保证每一步都对|State what stays true at every step',
- '把上面这个前提明确写出来：**检查完前 `k` 个数后，`best` 一定是这 `k` 个数中的最大值**。验证它在起点和每一步更新后都成立：|State that guarantee explicitly: **after checking the first `k` numbers, `best` is the largest of those `k` numbers.** Verify it holds at the start and after every update:',
+ '把上面这个前提明确写出来：**检查完前 `k` 个数后，`best` 一定是这 `k` 个数中的最大值**。验证它在起点和每一步更新后都成立：|State that guarantee explicitly: **after checking the first `k` numbers, `best` is their maximum**. Verify it holds at the start and after every update:',
  W(['阶段|Point','理由|Reason'],[['第一个数|First number','只有它可选，所以它就是前 1 个数的最大值。|It is the only item seen, so it is the max of the first 1.'],['新数更大|New value is larger','新数大于旧 best，因而大于所有旧数，替换 best。|It beats the old best and thus every earlier item; replace best.'],['新数不更大|New value is no larger','旧 best 仍不小于所有旧数和新数，保留 best。|The old best is still at least every item seen; keep best.']]),
  '起点成立，且每个新数只会落入后两种情况之一，因此循环每结束一轮，这条性质都继续成立。|It starts true, and every new value falls into one of the two update cases, so the claim stays true after every iteration.'),
  S('把循环终点接回题目目标|Connect the end of the loop to the answer',

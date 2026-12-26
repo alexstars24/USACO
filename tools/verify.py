@@ -76,8 +76,21 @@ for l in lessons:
     q=l['quiz']
     check(0<=q['correct']<len(q['options']) and len(q['options'])>=2,name,'quiz')
     for s in [l['title'], q['ask'], *q['options'], q['explain']]: bilingual(name,s)
-    for page in l['pages']:
+    consec_prose=0
+    for pi, page in enumerate(l['pages']):
         for key in ('title','body','after'): bilingual(name,page[key])
+        zh_t, en_t = (page['title'].split('|') + [''])[:2]
+        check('?' not in en_t and '？' not in zh_t, f'{name}:{pi}', 'question-mark page title')
+        en_all = ((page['body'].split('|')[-1] if '|' in page['body'] else page['body']) + ' ' +
+                  (page['after'].split('|')[-1] if '|' in page['after'] else page['after'])).strip()
+        check(len(en_all.split()) <= 125, f'{name}:{pi}', f'page word count {len(en_all.split())}')
+        for sent in re.split(r'(?<=[.!?])\s+', en_all):
+            check(len(sent.split()) <= 38, f'{name}:{pi}', f'long sentence ({len(sent.split())}w): {sent[:70]}')
+        if not page.get('figure') and not page.get('pattern'):
+            consec_prose += 1
+            check(consec_prose < 2, f'{name}:{pi}', 'consecutive prose-only pages')
+        else:
+            consec_prose = 0
         pat=page.get('pattern')
         if pat:
             check(isinstance(pat.get('code'),str) and pat['code'].strip(),name,'bad pattern')
@@ -103,6 +116,20 @@ for term,definition,example,link in course['glossary']:
     if example:
         if int(link.split('.')[0])<11: run(example,'')
         else: check(any((p.get('figure') or {}).get('code')==example for l in lessons if l['id']==link for p in l['pages']),term,'example source')
+diag_ids=set()
+for sec in course['diagnosticSections']:
+    bilingual('diag '+sec['id'],sec['title'])
+    bilingual('diag '+sec['id'],sec['note'])
+    bilingual('diag '+sec['id'],sec['reviewTip'])
+    for q in sec['questions']:
+        qid=q['id']
+        check(qid not in diag_ids,'duplicate diagnostic',qid)
+        diag_ids.add(qid)
+        check(0<=q['correct']<len(q['options']) and len(q['options'])>=2,'diag options',qid)
+        for s in [q['prompt'],*q['options'],q['explain']]: bilingual('diag '+qid,s)
+        if q.get('code'):
+            out=run(q['code'],'','py')
+            check(out==str(q['output']),'diag code '+qid,(out,q['output']))
 exam_ids=[ident for p in course['papers'] for ident in p['ids']]
 check(len(set(exam_ids))==len(exam_ids),'mock overlap')
 check(set(exam_ids)=={t['id'] for t in tasks if t.get('exam')},'orphan mock')
@@ -148,8 +175,15 @@ for task in tasks:
         s=task.get('reflection',{}).get(field,'')
         check('|' in s,ident,'missing follow-up translation')
         bilingual(ident,s)
-    if task.get('division')=='Bronze':
-        check('|' in task.get('sample',''),ident,'missing sample explanation')
+    check('|' in task.get('sample',''),ident,'missing sample explanation')
+    for part in task['io'].split('|'):
+        check('- ' in part, ident, 'unbulleted io spec')
+    for h in task['hints']:
+        zh_h, en_h = (h.split('|') + [''])[:2]
+        check('?' not in en_h and '？' not in zh_h, ident, 'question-mark hint')
+    for part in task['explain'].split('|'):
+        for para in part.split('\n\n'):
+            check(not re.match(r'^\*\*[^*]+[?？]\*\*', para), ident, 'question-mark explain header')
     if task.get('mixed'):
         check(all(task.get(field) for field in ('official','sample')),ident,'missing mixed practice material')
         check(all(len(part.split('\n\n'))>=3 for part in task['explain'].split('|')),ident,'short explanation')

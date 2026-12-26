@@ -71,7 +71,7 @@ dialog:not(.drawer,.small):has(pre.source){width:min(830px,90vw)}
 .reflection{margin:4px 0 12px}.reflection summary{padding:4px 0;color:var(--text);font:16px/1.55 var(--serif)}
 .reflection p{font:16px/1.55 var(--serif);color:var(--muted);margin:4px 0 12px 13px}
 .result-links{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px}
-/* Explicit syntax pattern card, matching PyForge's editorial style. */
+/* Explicit syntax pattern card. */
 .syntax-card{margin:16px 0 18px;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-md);background:var(--bg-subtle);overflow:hidden}
 .syntax-card-label{padding:6px 14px 5px;font:600 11px/1.3 var(--sans);letter-spacing:0.05em;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--border)}
 .syntax-card-code{margin:0;padding:12px 15px;font:13.5px/1.6 var(--mono);color:var(--text);white-space:pre;overflow-x:auto;overflow-wrap:normal;background:var(--surface)}
@@ -93,3 +93,27 @@ dialog:not(.drawer,.small):has(pre.source){width:min(830px,90vw)}
 .hint-card-label{margin-bottom:5px;font:600 11.5px/1.3 var(--sans);letter-spacing:0.04em;text-transform:uppercase;color:var(--accent)}
 .hint-card p{margin:0;font:16px/1.6 var(--serif);color:var(--text)}
 .hint-card code{font-family:var(--font-mono);font-size:0.84em;padding:1.5px 5px;border-radius:4px;background:var(--code-bg);border:1px solid var(--border);color:var(--text)}
+/* Stewart-style pre-course diagnostic check. */
+.home-body .diag-entry{padding:17px 0;border-bottom:1px solid var(--line);border-radius:0;font:18px/1.35 var(--serif);color:var(--text)}
+.home-body .diag-entry:hover{background:none;color:var(--link)}
+.drawer .diag-entry{margin-bottom:4px;border-bottom:1px solid var(--line);border-radius:0;padding:11px 7px}
+.diag-body{max-width:780px}
+.diag-head p,.diag-section>p,.diag-summary p,.diag-tips{font:16.5px/1.65 var(--serif);color:var(--text-secondary)}
+.diag-head h1{margin-bottom:14px}
+.diag-section{margin-top:34px;padding-top:24px;border-top:1px solid var(--line)}
+.diag-section h2{margin:0 0 8px;font-size:22px}
+.diag-q{margin:20px 0 0;padding:18px 20px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.diag-q-prompt{margin:0 0 12px;font:16px/1.55 var(--serif);color:var(--text)}
+.diag-q .source{margin:0 0 14px;background:var(--code-bg)}
+.diag-options{display:flex;flex-wrap:wrap;gap:8px}
+.diag-options button{color:var(--muted);text-align:left;border:1px solid var(--strong);padding:8px 14px;border-radius:5px;font:14px var(--sans);background:var(--bg)}
+.diag-options button:hover{background:var(--hover)}
+.diag-options .correct,.diag-options .incorrect{border-color:currentColor}
+.diag-options .correct{color:var(--green);background:var(--green-soft)}
+.diag-options .incorrect{color:var(--red);background:var(--red-soft)}
+.diag-feedback p{margin:12px 0 0;font:15px/1.6 var(--serif)}
+.diag-feedback code,.diag-q-prompt code,.diag-tips code{font-family:var(--font-mono);font-size:0.86em;padding:1px 4px;border-radius:3px;background:var(--code-bg)}
+.diag-summary{margin-top:36px;padding:22px 24px;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;background:var(--surface)}
+.diag-summary h2{margin:0 0 10px;font-size:21px}
+.diag-tips{margin:12px 0 16px;font-size:15.5px}
+.diag-actions{margin-top:16px;flex-wrap:wrap}

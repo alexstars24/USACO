@@ -158,8 +158,9 @@ export function problem(m,exam=null,afterMock=null){
     }
     if(key==='hint'){
       reveal();d.hint=Math.max(d.hint||0,1);save();
-      const cards=m.hints.slice(0,d.hint).map((h,idx)=>`<div class="hint-card"><div class="hint-card-label">${t(`提示 ${idx+1}|Hint ${idx+1}`)}</div><p>${fmt(h)}</p></div>`).join('');
-      const dlg=modal('提示|Hint',cards+(d.hint<m.hints.length?`<button class="btn ghost" id="more">${t('下一条提示|Next hint')}</button>`:''));
+      const total=m.hints.length;
+      const cards=m.hints.slice(0,d.hint).map((h,idx)=>`<div class="hint-card"><div class="hint-card-label">${t(`提示 ${idx+1} / ${total}|Hint ${idx+1} of ${total}`)}</div><p>${fmt(h)}</p></div>`).join('');
+      const dlg=modal('提示|Hint',cards+(d.hint<total?`<button class="btn ghost" id="more">${t('下一条提示|Next hint')}</button>`:''));
       if($('#more',dlg))$('#more',dlg).onclick=()=>{d.hint++;help('hint')};
     }else if(key==='explain'){reveal();explanation(m)}
     else{

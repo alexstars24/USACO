@@ -1,27 +1,25 @@
-# USACO · Bronze to Gold
+# USACO Workbook
 
-[Open the workbook](https://alexstars24.github.io/USACO/) · [Course outline](https://alexstars24.github.io/USACO/#home)
-
-A self-paced programming course for desktop browsers. It starts after [PyForge Stage 1](https://alexstars24.github.io/PyForge/) or equivalent Python basics. The first visit opens lesson 0.1; returning visits resume the last lesson or problem. Choose **Language** for English or Simplified Chinese.
+A self-paced competitive programming workbook for desktop browsers. It assumes basic Python familiarity (variables, loops, lists, dictionaries, and functions). The first visit opens lesson 0.1; returning visits resume the last lesson or problem. Choose **Language** for English or Simplified Chinese. An optional **Diagnostic test** (right above Stage 0 in **Home** and **Course outline**) lets learners check their Python basics before starting.
 
 ## Course
 
-| Stage | Where to start | What you learn to do |
+| Stage | Start | What you learn to do |
 | --- | --- | --- |
-| 0 · Competition foundations | [0.1](https://alexstars24.github.io/USACO/#learn/0.1) | Read a statement, write a complete Python program, estimate the work and find counterexamples. |
-| 1 · Bronze → Silver | [1.1](https://alexstars24.github.io/USACO/#learn/1.1) | Simulate rules, search possibilities, count, sort, construct answers and explain why they work. Finish with unfamiliar Bronze problems. |
-| 2 · Switching to C++ | [11.1](https://alexstars24.github.io/USACO/#learn/11.1) | Rebuild familiar ideas in C++17, starting with a complete program. Learn to compile, debug and submit it. |
-| 3 · Silver → Gold | [13.1](https://alexstars24.github.io/USACO/#learn/13.1) | Solve larger problems with range sums, two pointers, binary search, graphs, trees, event processing and bit operations. Finish with unfamiliar Silver problems. |
+| 0 · Competition foundations | 0.1 | Read a statement, write a complete Python program, estimate the work and find counterexamples. |
+| 1 · Bronze (Python) | 1.1 | Simulate rules, search possibilities, count, sort, construct answers and explain why they work. Finish with unfamiliar Bronze problems. |
+| 2 · Switching to C++ | 11.1 | Rebuild familiar ideas in C++17, starting with a complete program. Learn to compile, debug and submit it. |
+| 3 · Silver (C++) | 13.1 | Solve larger problems with range sums, two pointers, binary search, graphs, trees, event processing and bit operations. Finish with unfamiliar Silver problems. |
 
 The 108 lessons are self-paced. If you already know a topic, try its **Exercise** first. Predict one result by hand before running your code. Once you pass, answer the question in **Tests** before opening the explanation beneath it.
 
 ## Choosing a problem
 
-- **Course** on [Home](https://alexstars24.github.io/USACO/#home) lists each exercise with its lesson. Open **Course outline** in the upper left while working to jump to another lesson or exercise. Some exercises are past USACO problems, such as Daisy Chains in [2.2](https://alexstars24.github.io/USACO/#learn/2.2).
-- [Extra problems](https://alexstars24.github.io/USACO/#practice) lists 30 Bronze and 24 Silver problems outside lessons and mocks. Every title opens a workbook editor. **Start here** suggests a problem without revealing its technique. **Resume** brings unfinished work to the top. **Official problem** opens the original statement and practice judge.
-- [Timed mock contests](https://alexstars24.github.io/USACO/#mock) reserves two complete papers per division. Try one, review your mistakes and save the other for a fresh attempt. The timer starts only after confirmation.
+- **Course** on **Home** lists each exercise with its lesson. Open **Course outline** in the upper left while working to jump to another lesson or exercise. Some exercises are past USACO problems, such as Daisy Chains in 2.2.
+- **Extra problems** lists 30 Bronze and 24 Silver problems outside lessons and mocks. Every title opens a workbook editor. **Start here** suggests a problem without revealing its technique. **Resume** brings unfinished work to the top. **Official problem** opens the original statement and practice judge.
+- **Timed mock contests** reserves two complete papers per division. Try one, review your mistakes and save the other for a fresh attempt. The timer starts only after confirmation.
 
-After [1.4](https://alexstars24.github.io/USACO/#learn/1.4), **Try an unseen problem** opens a problem from **Extra problems**. Both routes share the same draft and result. **Back to course** returns to the lesson or exercise you left. The last page of [0.9](https://alexstars24.github.io/USACO/#learn/0.9) links common difficulties to their lessons.
+After 1.4, **Try an unseen problem** opens a problem from **Extra problems**. Both routes share the same draft and result. **Back to course** returns to the lesson or exercise you left. The last page of 0.9 links common difficulties to their lessons.
 
 ## Using the workbook
 
@@ -68,7 +66,7 @@ Omit `--all` for a shorter runtime check. `--flows` exercises the editor, practi
 
 ## Files and credits
 
-- `docs/course/` holds the lessons, problems, scoring conditions, glossary and tests. `docs/js/` handles navigation, editors, workers and local judging. The reading layout and serif webfont follow PyForge.
+- `docs/course/` holds the lessons, problems, scoring conditions, glossary and tests. `docs/js/` handles navigation, editors, workers and local judging.
 - [CodeMirror 5.65.16](https://github.com/codemirror/codemirror5/tree/5.65.16) · [MIT license](docs/vendor/cm/LICENSE).
 - [Pyodide 0.27.5](https://github.com/pyodide/pyodide/tree/0.27.5) with Python 3.12.7 · [MPL 2.0](docs/vendor/python/LICENSE) · [Python license](docs/vendor/python/PSF-LICENSE).
 - [wasm-clang](https://github.com/binji/wasm-clang/tree/648c4a89997a351eef75cdaec3ef5b89d4937dec) · [Apache 2.0](docs/vendor/cpp/LICENSE) · [LLVM notices](docs/vendor/cpp/LICENSE.llvm). The bundled loader separates standard output from diagnostics, compiles without optimization for interactive runs and links the supplied compiler builtins.

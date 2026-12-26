@@ -13,7 +13,11 @@ while (x > 0) {
     cout << x % 2;
     x = x / 2;
 }`,'1011'),
- '程序从右往左取位，所以按取出顺序打印出 `1011`。正常书写要反过来。数字 0 则直接写成 `0`。|The program extracts from right to left. In extraction order it prints `1011`. Reverse that for the conventional spelling. Write the number zero simply as `0`.')
+ '程序从右往左取位，所以按取出顺序打印出 `1011`。正常书写要反过来。数字 0 则直接写成 `0`。|The program extracts from right to left. In extraction order it prints `1011`. Reverse that for the conventional spelling. Write the number zero simply as `0`.',
+ K(`while (x > 0) {
+    int bit = x % 2; // rightmost bit (0 or 1)
+    x /= 2;          // drop rightmost bit
+}`,'重复取模 2、整除 2 可从低位到高位依次拆出二进制的每一位。|Repeatedly take `x % 2` and `x /= 2` to extract binary bits from right to left.'))
 ],Q('二进制 1010 表示多少？|Which number does binary 1010 represent?', ['5','10','12'],1,'8+2=10。|8+2=10.'));
 
 L('19.2','读取指定的一位|Read one chosen bit',[
@@ -40,7 +44,7 @@ cout << bit;`,1),
 if (((x >> i) & 1) == 1) { ... } // true iff bit i is 1`,'先右移 `i` 位再按位与 `1` 即可取出第 `i` 位；`==` 优先级高于 `&`，括号不可省略。|Shift right by `i` and AND with `1` to read bit `i`; keep parentheses because `==` binds tighter than `&`.'))
 ],Q('整数 8 的二进制是 1000。哪一位为 1？|8 is binary 1000. Which bit is set?', ['0','3','4'],1,'最右是第 0 位，最左这个 1 是第 3 位。|Counting from bit zero at the right, the 1 is bit three.'),'bits');
 D('bits','哪些灯亮着？|Which lights are on?','一个非负整数的二进制位记录一排灯。第 i 位是 1 就表示第 i 盏灯亮着。按查询顺序回答每盏灯的状态。|The binary digits of a nonnegative integer describe a row of lights. Light i is on when bit i is 1. Answer queries about their states in order.',
- '先读 x（0 ≤ x < 2⁶²）、q（1 到 200000）。第二行有 q 个 0 到 61 的编号。按顺序输出 q 个用空格隔开的 0 或 1。|Read x (0 ≤ x < 2⁶²) and q (1 to 200000). The second line lists q indices from 0 to 61. Print q space-separated zeros or ones in order.',
+ '- 第 1 行读入 x（0 ≤ x < 2⁶²）和 q（1 ≤ q ≤ 200000）。\n- 第 2 行读入 q 个 0 到 61 的位编号。\n- 按查询顺序输出 q 个用空格分隔的 `0` 或 `1`。|- Line 1: x (0 ≤ x < 2⁶²) and q (1 ≤ q ≤ 200,000).\n- Line 2: q bit indices from 0 to 61.\n- Output: q space-separated `0`s or `1`s in query order.',
  [['22 4\n1 2 3 4','1 1 0 1'],['0 3\n0 1 61','0 0 0'],['1 2\n0 0','1 1'],['2305843009213693952 3\n61 60 0','1 0 0'],['4611686018427387903 3\n61 33 0','1 1 1']],
  ['由于 `x` 可达 `2⁶² - 1`、超出 32 位 `int` 范围，必须用 `long long` 读入并保存 `x`。|Since `x` can reach `2⁶² - 1` and exceed 32-bit `int`, read and store `x` in a `long long`.','对每个查询位 `i`，直接计算并输出 `((x >> i) & 1)`，无需改动原数 `x`。|For each queried index `i`, compute and print `((x >> i) & 1)` directly without modifying `x`.'],
  '用 `long long` 存 x。每次右移 i 位，原来的第 i 位现在处于最低位。与 1 做按位与即可。\n\n只对临时结果做运算，保留原 x 供下一次查询。每个查询 O(1)，总时间 O(q)。|Store x in `long long`. Shifting right i places moves the chosen bit to the lowest position. AND with one keeps it alone.\n\nUse a temporary result, leaving x unchanged for later queries. Each query costs O(1), for O(q) total time.',
@@ -51,7 +55,7 @@ for (int j = 0; j < q; j++) {
     int i;
     cin >> i;
     cout << ((x >> i) & 1) << " ";
-}`);
+}`,{sample:'22 的二进制是 `10110`（第 0 位起依次为 0, 1, 1, 0, 1），因此查询第 1、2、3、4 位依次输出 `1 1 0 1`。|22 is binary `10110` (bits 0..4 are 0, 1, 1, 0, 1), so queries 1, 2, 3, 4 print `1 1 0 1`.'});
 
 L('19.3','合并和切换状态|Combine or toggle bits',[
  S('按位与、按位或与按位异或的真值表|Truth table for AND, OR, and XOR',
@@ -85,7 +89,7 @@ for (int j = 0; j < q; j++) {
     cin >> i;
     state = state ^ (1LL << i);
 }
-cout << state;`);
+cout << state;`,{sample:'初始 `5` 的二进制是 `0101`。依次翻转第 1、0、1 位后变为 `0100`，即十进制 `4`。|Initial `5` is binary `0101`. Flipping bits 1, 0, and 1 leaves `0100`, which is `4`.'});
 
 L('19.4','用一个整数记录选了哪些项|Store a selection as one integer',[
  S('一项对应一位|One bit per item',
@@ -110,7 +114,7 @@ for (int mask = 0; mask < (1 << 3); mask++) {
 }`,'外层枚举 `0` 到 `(1 << n) - 1` 的全部 2ⁿ 个子集，内层用 `(mask >> i) & 1` 检查第 `i` 项是否被选。|The outer loop visits all 2ⁿ subsets from `0` to `(1 << n) - 1`; the inner check `(mask >> i) & 1` tests whether item `i` is selected.'))
 ],Q('若不允许空集，枚举的第一个 mask 应是多少？|If the empty set is excluded, which mask should come first?', ['0','1','2'],1,'只有 0 表示一项都没选。|Only zero represents no chosen items.'),'subsets');
 D('subsets','恰好达到目标|Hit the target','有 n 张正整数卡片。每张至多取一次，有多少种选择使数字之和正好等于 x？卡片按位置区分，允许一张都不选。|There are n positive integer cards. Use each at most once. How many selections have sum exactly x? Cards at different positions are distinct. Choosing none is allowed.',
- '读 n（1 到 20）、x（0 到 10¹²）和 n 个 1 到 10⁹ 的整数。输出选择数。|Read n (1 to 20), x (0 to 10¹²), then n integers from 1 to 10⁹. Print the count.',
+ '- 第 1 行读入 n（1 ≤ n ≤ 20）和目标和 x（0 ≤ x ≤ 10¹²）。\n- 第 2 行读入 n 个正整数卡片值（1 到 10⁹）。\n- 输出和恰好等于 x 的选择方案数。|- Line 1: n (1 ≤ n ≤ 20) and target sum x (0 ≤ x ≤ 10¹²).\n- Line 2: n positive card values (1 to 10⁹).\n- Output: the number of selections summing to x.',
  [['4 5\n2 3 3 5',3],['1 0\n4',1],['3 10\n1 2 3',0],['5 2\n1 1 1 1 1',10],['4 3000000000\n1000000000 1000000000 1000000000 1000000000',4]],
  ['用第 `i` 位对应第 `i` 张卡片是否被选，这样即使两张卡片数值相同，不同位置也对应不同的 `mask`。|Assign bit `i` to card `i` so even equal-valued cards at different positions produce distinct `mask` values.','从 `mask = 0` 枚举到 `(1 << n) - 1`（包含空集 `0`），每次重置 `long long sum = 0` 后累加选中的卡片值，若 `sum == x` 则计数加一。|Loop `mask` from `0` to `(1 << n) - 1` (including empty set `0`), reset `long long sum = 0` per mask, add chosen cards, and increment the count when `sum == x`.'],
  '每个位置占一位，因此即使数值相同，不同位置也对应不同选择。遍历所有 mask，为它单独算和，等于目标就加一。\n\n0 也要枚举，这样目标为 0 时空集会被算上。时间 O(n·2ⁿ)，空间 O(n)。|Give each position a bit, distinguishing even equal values. Visit every mask, compute its own sum from scratch and count matches.\n\nInclude mask 0 so the empty selection counts for target 0. Time O(n·2ⁿ), space O(n).',
@@ -127,11 +131,11 @@ for (int mask = 0; mask < (1 << n); mask++) {
     }
     if (sum == x) count++;
 }
-cout << count;`);
+cout << count;`,{sample:'卡片 `2, 3, 3, 5` 凑出 5 有 3 种选法：选第 1 与第 2 张（2+3）、第 1 与第 3 张（2+3），或只选第 4 张（5）。|Cards `2, 3, 3, 5` sum to 5 in 3 ways: `{card 1, card 2}`, `{card 1, card 3}`, or `{card 4}`.'});
 
 L('19.5','异或前缀和|XOR prefix sums',[
  S('把相同的部分消掉|Cancel a shared part',
- '前缀和用减法去掉多余的开头；异或满足 `x ^ x = 0`，因此再做一次异或就能把公共前缀成对消掉。下表展开 `(a ^ b ^ c ^ d) ^ (a ^ b)`。|Prefix sums subtract to remove an unwanted beginning; because `x ^ x = 0`, applying XOR a second time cancels the shared prefix in pairs. The table below expands `(a ^ b ^ c ^ d) ^ (a ^ b)`.',
+ '如果题目反复询问任意连续区间 `[l, r]` 的异或值，每次从头算太慢。普通前缀和用减法去掉多余的开头；异或满足 `x ^ x = 0`，因此再异或一次公共前缀就能把它成对消掉。下表展开 `(a ^ b ^ c ^ d) ^ (a ^ b)`：|Suppose a problem repeatedly asks for the XOR of contiguous ranges `[l, r]`. Regular prefix sums subtract away the unwanted prefix; because `x ^ x = 0`, applying XOR a second time cancels the shared prefix in pairs. Below, we expand `(a ^ b ^ c ^ d) ^ (a ^ b)`:',
  W(['步骤|Step','表达式|Expression'],[['展开|Expand','a ^ b ^ c ^ d ^ a ^ b'],['同类放一起|Regroup','a ^ a ^ b ^ b ^ c ^ d'],['成对抵消|Cancel pairs','c ^ d']]),
  '若 `p[i]` 是前 i 项的异或，那么第 l 至 r 项（从 1 编号）的异或就是 `p[r] ^ p[l-1]`。|If `p[i]` is the XOR of the first i items, the XOR from l through r (positions starting at 1) is `p[r] ^ p[l-1]`.',
  K(`vector<int> px(n + 1, 0);
@@ -147,7 +151,7 @@ for (int x : {3, 3, 5, 5}) {
  '别忘了空前缀也是 0。最后一个 0 可以与之前两个 0 分别配对。|The empty prefix is also zero. The final zero can pair with each of two earlier zeros.')
 ],Q('某个前缀异或值一共出现 4 次。用这 4 个前缀能得到几个异或为 0 的非空区间？|One prefix XOR occurs 4 times. How many nonempty ranges with XOR zero do these four prefixes give?', ['3','4','6'],2,'选两个不同前缀，早的是左边，晚的是右边。共有 3+2+1 对。|Choose two distinct prefixes, earlier on the left. There are 3+2+1 pairs.'),'xor-zero');
 D('xor-zero','异或为零|Zero XOR','给定一列非负整数，求有多少个非空连续区间的异或为 0。区间按左右端点区分。|Given nonnegative integers, count nonempty consecutive ranges with XOR zero. Distinguish ranges by their two endpoints.',
- '读 n（1 到 200000），再读 n 个整数（0 到 10⁹）。输出区间数。|Read n (1 to 200000), then n integers from 0 to 10⁹. Print the number of ranges.',
+ '- 第 1 行读入 n（1 ≤ n ≤ 200000）。\n- 第 2 行读入 n 个非负整数（0 到 10⁹）。\n- 输出异或和为 0 的非空连续区间总数。|- Line 1: n (1 ≤ n ≤ 200,000).\n- Line 2: n nonnegative integers (0 to 10⁹).\n- Output: the number of nonempty contiguous ranges with XOR zero.',
  [['4\n3 3 5 5',3],['1\n7',0],['1\n0',1],['3\n1 2 3',1],['4\n0 0 0 0',10],['5\n1 1 1 1 1',6],['70000\n'+'0 '.repeat(69999)+'0',2450035000]],
  ['区间 `[l, r]` 的异或为 0 等价于前缀异或满足 `px[r] == px[l - 1]`，因此只需统计此前出现过多少个与当前前缀相等的位置。|Range `[l, r]` has XOR zero iff `px[r] == px[l - 1]`, so at each step you only need the count of earlier equal prefixes.','用 `map<int, int> freq` 并先设 `freq[0] = 1` 表示空前缀；每读入 `x` 更新 `p ^= x`，先把 `freq[p]` 累加到 `long long` 答案中，再执行 `freq[p]++`。|Initialize `map<int, int> freq` with `freq[0] = 1` for the empty prefix; for each `x`, update `p ^= x`, add `freq[p]` to a `long long` answer, then increment `freq[p]`.'],
  '记录每个前缀的出现次数。先把空前缀 0 记一次。\n\n当前前缀为 p 时，之前每个相同的前缀都对应唯一一个以当前位置结尾的非空区间。先把次数加入答案，再把当前前缀计入。\n\n用 map 时总时间 O(n log n)。全为 0 时答案是 n(n+1)/2，因此用 `long long`。|Store frequencies of prefix values. Record one empty prefix zero first.\n\nAt current prefix p, every earlier copy defines one nonempty range ending here. Add its old frequency before counting this occurrence.\n\nA map gives O(n log n) total time. With all zeros the answer is n(n+1)/2, requiring `long long`.',
@@ -164,4 +168,4 @@ for (int i = 0; i < n; i++) {
     answer += freq[p];
     freq[p]++;
 }
-cout << answer;`);
+cout << answer;`,{sample:'在 `3 3 5 5` 中，异或为 0 的非空连续区间有 `[1, 2]`（`3^3`）、`[3, 4]`（`5^5`）和整段 `[1, 4]`，共 3 个。|In `3 3 5 5`, the nonempty ranges with XOR 0 are `[1, 2]`, `[3, 4]`, and `[1, 4]`—3 in total.'});

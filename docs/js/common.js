@@ -3,7 +3,7 @@ export {icon};
 export const $=(selector,root=document)=>root.querySelector(selector);
 export const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
 export const KEY='usaco.bronze.v1';
-export const fresh=()=>({version:1,pageLayout:3,lang:'en',dark:false,width:48,deck:36,done:{},pages:{},walks:{},quiz:{},drafts:{},exams:[],last:'learn/0.1',course:'',active:null,scroll:{},archive:{}});
+export const fresh=()=>({version:1,pageLayout:3,lang:'en',dark:false,width:48,deck:36,done:{},pages:{},walks:{},quiz:{},diagnostic:{},drafts:{},exams:[],last:'learn/0.1',course:'',active:null,scroll:{},archive:{}});
 // Zero-based insertion points in the preceding release. Repeated points add
 // multiple pages before the same old page. Quizzes follow the numbered pages.
 const layouts={

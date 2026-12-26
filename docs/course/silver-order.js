@@ -2,7 +2,7 @@ import {L,S,Q,T,W,K,X,D} from './cpp-model.js';
 const r=String.raw;
 L('14.1','把很大的坐标换成排名|Replace large coordinates with ranks',[
  S('坐标压缩：把大坐标映射为连续排名|Coordinate compression: map sparse values to ranks',
- '坐标是 90、10、10⁹、90。如果只需要判断左右次序，就用不上两个坐标之间的空位。先排序，只给不同的值编号。这叫**坐标压缩**。|Consider 90, 10, 10⁹ and 90. To compare left and right, we do not need the gaps between coordinates. Sort the values, then number only the distinct ones. This is **coordinate compression**.',
+ '当输入坐标高达 `10⁹`（如 `90, 10, 10⁹, 90`）时，直接用坐标当数组下标会爆内存。如果题目只关心大小顺序与是否相等，而不关心中间的空隙，就可以先排序，再把不同的值依次映射成连续排名 `0, 1, 2…`，这就是**坐标压缩**。|When input coordinates reach `10⁹` (such as `90, 10, 10⁹, 90`), indexing an array by raw coordinates runs out of memory. If you only need relative order and equality, sort the values and assign consecutive ranks `0, 1, 2…` to distinct values. This is **coordinate compression**.',
  W(['排序后|Sorted','新编号|Rank','理由|Reason'],[[10,0,'最小|Smallest'],[90,1,'下一个值|Next value'],[90,1,'重复|Duplicate'],['10⁹',2,'下一个值|Next value']]),
  '顺序和相等关系都保留了。原来 10 和 90 的距离是 80，编号之差却是 1。计算距离要保留原坐标。|Order and equality survive. The gap from 10 to 90 was 80, but their ranks differ by 1. Keep the original coordinates for distances.'),
  S('去重排序并按原顺序查排名|Deduplicate, sort, and look up ranks in input order',
@@ -28,21 +28,19 @@ auto rankOf = [&](int x) {
 ],Q('压缩后 2 和 3 对应的原坐标一定相差 1 吗？|Must original coordinates at ranks 2 and 3 be one unit apart?', ['一定|Yes','只知道它们之间没有其他输入坐标|We only know that no input coordinate lies between them'],1,'压缩去掉了空隙。|Compression discards gaps.'));
 
 L('14.2','尽量参加更多活动|Attend as many events as possible',[
- S('按结束时间排序，认识扫描线事件|Sort by finish time, and sweep-line events',
- '一个人参加活动，时间不能重叠，可以在一个结束时立刻参加另一个，目标是参加最多场。下表给出了一个反例：若按最早开始选 A（1 到 9），后面全被挡住；改选结束更早的 B、C、D 可参加三场。\n\n当题目改为统计同一时刻重叠的活动峰值时，还可以把每个半开区间 `[l, r)` 拆成两个**扫描线事件** `(l, +1)` 和 `(r, -1)`，按坐标排序后线性扫描。|One person attends non-overlapping events, where an event may start exactly when another ends, aiming for the largest count. Below is a counterexample to picking the earliest start: A (1 to 9) blocks everything else, whereas choosing earlier finishes B, C, and D yields three events.\n\nWhen a problem instead asks for maximum simultaneous overlap, split each half-open interval `[l, r)` into two **sweep-line events** `(l, +1)` and `(r, -1)`, sort by position, and sweep once.',
+ S('按结束时间贪心排序|Sort intervals by earliest finish time',
+ '一个人要从多场活动中参加尽量多的场次，时间不能重叠（一场结束时可立刻开始下一场）。凭直觉选“最早开始”并不对：下表里如果先选开始最早的 A（1 到 9），整段都被挡住；改选结束最早的 B、C、D 反而能参加三场。|Suppose you want to attend as many non-overlapping events as possible, where one event may start right when another ends. Picking the earliest start fails: in the table below, A (1 to 9) blocks everything else, while picking earlier finishes B, C, and D yields three events.',
  T(['活动|Event','开始|Start','结束|End'],[['A',1,9],['B',2,4],['C',4,6],['D',6,8]]),
- '选 A 只有一场，选 B、C、D 有三场。第一次选择后，能否继续参加别的活动取决于结束时刻。|A gives just one event. B, C and D give three. After the first choice, the finish time determines which events can still fit.',
- K(`vector<pair<int, int>> ev;
-for (auto [l, r] : intervals) {
-    ev.push_back({l, +1});
-    ev.push_back({r, -1});
-}
-sort(ev.begin(), ev.end()); // ties: -1 before +1
-int active = 0, peak = 0;
-for (auto [pos, delta] : ev) {
-    active += delta;
-    peak = max(peak, active);
-}`,'半开区间 `[l, r)` 在相接处先处理 `-1` 再处理 `+1`，默认数对升序正好满足；适合统计最大重叠数或覆盖总长。|For half-open `[l, r)`, `-1` sorts before `+1` on ties automatically; ideal for peak overlap or union length.')),
+ '关键在于结束时刻越早，留给后面活动的可用时间就越多。下一页我们严格证明为什么每次选“结束最早”一定最优。|Finishing earlier leaves the most remaining time for later events. Next, we prove why always picking the earliest finish is optimal.',
+ K(`// intervals as {finish, start}
+sort(events.begin(), events.end());
+int freeAt = 0, count = 0;
+for (auto [finish, start] : events) {
+    if (start >= freeAt) {
+        count++;
+        freeAt = finish;
+    }
+}`,'把结束时刻放在 `pair` 第一位升序排序；每遇到开始时刻 `>= freeAt` 的活动就立刻接受并更新 `freeAt`。|Put finish time first in each `pair` and sort ascending; accept every event with `start >= freeAt` and update `freeAt`.')),
  S('交换论证与自定义排序比较器|Exchange argument and custom sort comparator',
  '取一个场数最多的安排。把它的第一场换成所有活动中结束最早的那场。新的结束时间只会提前或相同，所以后面的每一场都还能参加。\n\n因此至少有一个最优安排以我们的选择开头。删去来不及参加的活动，剩下的又是同一个问题。这是**交换论证**。排序时既可以把结束时刻放到 `pair` 第一位，也可以给 `sort` 传入自定义 lambda 比较器。|Take a schedule with as many events as possible. Replace its first event by the one finishing earliest overall. Its finish time stays the same or gets earlier, so every later event still fits.\n\nThus some optimal schedule starts with our choice. Discard events we can no longer attend, leaving the same problem on fewer events. This is an **exchange argument**. To sort by finish time, either place finish first in a `pair` or pass a custom lambda comparator to `sort`.',
  X(`vector<pair<int,int>> events = {{9,1},{4,2},{6,4}};
@@ -78,7 +76,7 @@ for (auto [e, s] : a) {
         freeAt = e;
     }
 }
-cout << count;`);
+cout << count;`,{sample:'可以依次安排 `[0, 4)`、`[4, 7)`、`[7, 10)`，互不重叠且最多 3 场。|Bookings `[0, 4)`, `[4, 7)`, and `[7, 10)` do not overlap, giving a maximum of 3.'});
 
 L('14.3','从两端排除选择|Rule out choices from both ends',[
  S('有序数组上的相向双指针|Opposing two pointers on a sorted array',
@@ -126,7 +124,7 @@ while (l < r) {
         l++;
     } else r--;
 }
-cout << count;`);
+cout << count;`,{sample:'排序后为 `[2, 3, 3, 5, 7]`，总重不超过 8 的无序配对有 `(2,3)`、`(2,3)`、`(2,5)`、`(3,3)`、`(3,5)`、`(3,5)`，共 6 对。|Sorted weights `[2, 3, 3, 5, 7]` yield 6 pairs summing to at most 8: `(2,3)`, `(2,3)`, `(2,5)`, `(3,3)`, `(3,5)`, and `(3,5)`.'});
 
 L('14.4','让两端向同一个方向移动|Move both ends forward',[
  S('用同向滑动窗口维护最长合法区间|Maintain the longest valid stretch with a sliding window',
@@ -177,7 +175,7 @@ for (int r = 0; r < n; r++) {
     }
     best = max(best, r - l + 1);
 }
-cout << best;`);
+cout << best;`,{sample:'子段 `3 5 5 3`（长度 4）只包含颜色 3 和 5，是至多 2 种颜色的最长连续段。|The segment `3 5 5 3` has length 4 and uses only colors 3 and 5, the longest with at most 2 colors.'});
 
 L('14.5','输入按组给出时|When input comes in groups',[
  S('按批次处理压缩输入|Process grouped counts in batches',
@@ -198,7 +196,7 @@ while (l < r) {
     if (a[r].second == 0) r--;
 }`,'每步扣除 `min(cntL, cntR)` 至少耗尽一组，至多循环 n 次；若结束时 `l == r`，组内剩余项两两配对。|Consuming `min(cntL, cntR)` exhausts at least one group per step (at most n steps); if `l == r` remains, pair items within that group.')),
  S('最大配最小的最优配对规则|Why largest-with-smallest minimizes the slowest pair',
- '下一题要让最慢的一对尽量快。对 `[1, 2, 6, 9]`，三种配法的最慢时间分别是：`(1,9)+(2,6)` 得 10，`(1,6)+(2,9)` 得 11，`(1,2)+(6,9)` 得 15。\n\n由 14.2 的交换论证可知：若最大值 `M` 与 `a` 配、最小值 `m` 与 `b` 配，改配成 `(M, m)` 和 `(a, b)` 后，两个新和都不超过原来的 `M + a`，因此把两端配对永远不会变差。|The next problem minimizes the slowest pair. For `[1, 2, 6, 9]`, the three pairings give slowest times 10 for `(1,9)+(2,6)`, 11 for `(1,6)+(2,9)`, and 15 for `(1,2)+(6,9)`.\n\nBy the exchange argument from 14.2, if the maximum `M` is paired with `a` and the minimum `m` with `b`, swapping to `(M, m)` and `(a, b)` makes both new sums at most `M + a`, so pairing opposite ends is always optimal.')
+ '下一题要让最慢的一对尽量快。对 `[1, 2, 6, 9]`，三种配法的最慢时间分别是：`(1,9)+(2,6)` 得 10，`(1,6)+(2,9)` 得 11，`(1,2)+(6,9)` 得 15。\n\n由 14.2 的交换论证可知：若最大值 `M` 与 `a` 配、最小值 `m` 与 `b` 配，改配成 `(M, m)` 和 `(a, b)` 后，两个新和都不超过 `M + a`，因此把两端配对永远不会变差。|The next problem minimizes the slowest pair. For `[1, 2, 6, 9]`, the three pairings give slowest times 10 for `(1,9)+(2,6)`, 11 for `(1,6)+(2,9)`, and 15 for `(1,2)+(6,9)`.\n\nBy 14.2’s exchange argument, suppose max `M` pairs with `a` and min `m` pairs with `b`. Swapping to `(M, m)` and `(a, b)` keeps both sums at most `M + a`, so pairing opposite ends is always optimal.')
 ],Q('同一组剩 8 个对象，只在组内配对，有几对？|Eight items remain in a single group. How many pairs within it?', ['4','8','16'],0,'一对消耗两个。|Each pair consumes two.'),'paired');
 D('paired','Paired Up','每头奶牛有一个挤奶用时。全部两两配对，每对的用时为两头牛用时之和。所有对同时开始。最早多久可以全部结束？|Each cow has a milking time. Pair all cows. A pair takes the sum of its two times. All pairs start simultaneously. Find the earliest possible finish for the entire group.',
  '- 第一行：组数 n（1 ≤ n ≤ 100000）。\n- 接下来 n 行：每行两个整数 x、y（1 ≤ y ≤ 10⁹），表示有 x 头用时为 y 的奶牛；总头数为正偶数且不超过 10⁹。\n- 输出：一个整数，表示全部完成的最早时间。\n- 说明：原题文件为 `pairup.in`、`pairup.out`。|- Line 1: number of groups n (1 ≤ n ≤ 100000).\n- Next n lines: x and y (1 ≤ y ≤ 10⁹) meaning x cows each take y time; total cows are positive, even, and at most 10⁹.\n- Output: the minimum total finish time.\n- Note: archived files are `pairup.in` and `pairup.out`.',
@@ -223,4 +221,4 @@ if (l == r) best = max(best, 2 * a[l].first);
 cout << best;`,{syntax:X(`int copies, value;
 cin >> copies >> value;
 pair<int,int> row = {value, copies};
-cout << row.second;`,4,'4 29'),official:738,season:'2017 年美国公开赛|2017 US Open'});
+cout << row.second;`,4,'4 29'),official:738,season:'2017 年美国公开赛|2017 US Open',sample:'6 头牛的用时为 `2, 4, 4, 4, 8, 8`。配成 `(2,8)`、`(4,8)`、`(4,4)`，三对分别耗时 10、12、8，最早全部结束时刻为 12。|The six milking times are `2, 4, 4, 4, 8, 8`. Pairing `(2,8)`, `(4,8)`, and `(4,4)` takes 10, 12, and 8, finishing at 12.'});

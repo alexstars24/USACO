@@ -2,6 +2,7 @@ import {$,$$,t,fmt,prose,esc,icon,action,retry,modal,ext,state,save,status,downl
 import {chapters,lessons,tasks,extraProblems,byLesson,byTask,sourceURL,stages,papers} from '../course/index.js';
 import {divisionPicker} from './contest.js';
 import {restoreBackup} from './backup.js';
+import {diagnosticStats} from './diagnostic.js';
 const item=(link,label,side='',cls='')=>`<a class="listitem ${cls}" href="#${link}">${label}${side?`<span>${side}</span>`:''}</a>`;
 function lessonItem(id){
   const l=byLesson(id);if(!l)return '';
@@ -26,7 +27,10 @@ function curriculum(){
     if(!id)return rows;
     return `<details><summary>${id}. ${fmt(name)}</summary>${rows}</details>`;
   });
-  return stages.map((label,i)=>{
+  const {answered,correct,total}=diagnosticStats();
+  const diagSide=answered===total&&correct===total?icon('check',15):answered?`${correct}/${total}`:t('可选|Optional');
+  const diagRow=item('diagnostic',t('前置基础自检|Diagnostic test'),diagSide,'diag-entry');
+  return diagRow+stages.map((label,i)=>{
     const list=chapters.filter(c=>c.stage===i).map(c=>chapterLinks[c.id]).join('');
     return `<details class="stage"><summary>${fmt(label)}</summary>${list}</details>`;
   }).join('');

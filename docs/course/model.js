@@ -1,9 +1,9 @@
 // Chapters, lessons and tasks have stable keys, independent of the selected language.
 export const stages=[
  '阶段 0 · 竞赛基础|Stage 0 · Competition foundations',
- '阶段 1 · Bronze → Silver|Stage 1 · Bronze → Silver',
+ '阶段 1 · Bronze（Python）|Stage 1 · Bronze (Python)',
  '阶段 2 · 转向 C++|Stage 2 · Switching to C++',
- '阶段 3 · Silver → Gold|Stage 3 · Silver → Gold'
+ '阶段 3 · Silver（C++）|Stage 3 · Silver (C++)'
 ];
 export const stageOf=ch=>ch===0?0:ch<=10?1:ch<=12?2:3;
 export const chapters=[

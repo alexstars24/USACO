@@ -40,11 +40,11 @@ for (int i = 0; i < m; i++) {
     sent[a]++;
     received[b]++;
 }
-for (int i = 1; i <= n; i++) cout << received[i] << " " << sent[i] << "\n";`);
+for (int i = 1; i <= n; i++) cout << received[i] << " " << sent[i] << "\n";`,{sample:'1 号发出 2 条（给 2、3）收到 0 条；2 号收到 1 条（来自 1）发出 1 条（给 3）；3 号收到 2 条发出 0 条。|Person 1 receives 0 and sends 2; person 2 receives 1 and sends 1; person 3 receives 2 and sends 0.'});
 
 L('16.2','沿道路寻找所有能到达的镇|Reach every possible town',[
  S('深度优先搜索（DFS）的遍历过程|How depth-first search (DFS) explores a graph',
- '从 1 出发，遇到新镇就记下，稍后检查它的邻居。每次优先取最后记下的镇。这样会先沿一条路向深处找，这种搜索叫**深度优先搜索**，简称 DFS。\n\n用三个镇做例子，1、2、3 互相有路。第 4 个镇独立。|Start at 1. When you discover a town, put it aside to check its neighbors later. Always take the most recently added town first. This explores deeper along a route and is a form of **depth-first search**, or DFS.\n\nSuppose 1, 2 and 3 all have roads to one another. Town 4 stands alone.',
+ '现在要从 1 号镇出发，找出所有沿道路能到达的镇。做法很直接：每发现一个新镇就放进待查清单，每次取出**最后加入**的镇并检查它的邻居。这样会先沿一条路往深处走到底再回头，叫做**深度优先搜索（DFS）**。\n\n以下面 4 个镇为例：1、2、3 两两相连，4 号镇独立。|Our goal is to start at town 1 and find every town reachable by roads. Keep a to-do list of discovered towns, and always take the **most recently added** town to inspect its neighbors. This explores deep along one branch before backtracking and is called **depth-first search (DFS)**.\n\nExample: towns 1, 2, and 3 are all linked to each other, while town 4 stands alone.',
  W(['取出|Take','新发现|New','待检查，右端先取|Pending, last first'],[['—',1,'1'],[1,'2, 3','2, 3'],[3,'—','2'],[2,'—','空|Empty']]),
  '3 找到 2 时，2 已经在等待。发现时立即标记，就不会重复加入。|By the time 3 sees 2, town 2 is already waiting. Mark a town when discovered so you never add it twice.'),
  S('用向量当栈|Use a vector as a stack',
@@ -152,7 +152,7 @@ for (int s = 1; s <= n; s++) {
         }
     }
 }
-cout << groups - 1;`);
+cout << groups - 1;`,{sample:'原有三个连通分量 `{1, 2, 4}`、`{3, 5}` 和 `{6}`，至少需要新增 2 条道路将它们全部连通。|There are three components (`{1, 2, 4}`, `{3, 5}`, and `{6}`), so at least 2 new roads are needed.'});
 
 L('16.4','用广度优先搜索求最少边数|Fewest edges with breadth-first search',[
  S('先走一步，再走两步|One step before two',
@@ -238,7 +238,7 @@ while (!q.empty()) {
         }
     }
 }
-for (int i = 1; i <= n; i++) cout << dist[i] << " ";`);
+for (int i = 1; i <= n; i++) cout << dist[i] << " ";`,{sample:'1 和 5 在第 0 分钟收到通知，2 和 4 在第 1 分钟，3 在第 2 分钟；孤立的 6 号永远收不到，输出 `-1`。|Towns 1 and 5 hear at minute 0, towns 2 and 4 at minute 1, and town 3 at minute 2; isolated town 6 gets `-1`.'});
 
 L('16.5','网格中的连通块和周长|Regions and perimeters on a grid',[
  S('用四方向偏移数组做网格 Flood Fill|Grid flood fill with 4-direction offsets',
@@ -314,11 +314,11 @@ for (int i = 0; i < n; i++) {
     }
 }
 cout << best << " " << edge;`,{syntax:X(`vector<string> a = {"xx.", ".x."};
-cout << a[0][2];`,'.',''),official:895,season:'2019 年 1 月|January 2019'});
+cout << a[0][2];`,'.',''),official:895,season:'2019 年 1 月|January 2019',sample:'右侧一块与左侧两块都含相邻 `#`；最大的连通块在右侧（由 4 格折线形 `#` 组成），面积 4、周长 10。|The largest connected ice region on the right has 4 cells (area 4) and 10 exposed sides (perimeter 10).'});
 
 L('16.6','二分图判定与双色染色|Bipartite check and two-coloring',[
  S('一条边会强制一个决定|An edge forces an opposite color',
- '每条边两端都必须在不同组。先随便把起点放进 0 组，邻居就只能在 1 组。邻居的邻居又必须是 0。能以两种颜色满足所有边的图叫**二分图**。|Every edge must join different groups. Put a starting vertex in group 0. Its neighbors must be in group 1, and their neighbors in group 0 again. A graph that allows such a two-coloring is **bipartite**.',
+ '现在要把图中的所有顶点分成 0、1 两组，要求每条边的两端都落在**不同组**。能完成这种双色划分的图叫做**二分图（bipartite graph）**。\n\n一旦把起点 1 放进 0 组，它的邻居就只能进 1 组，邻居的邻居又必须回 0 组。下面跟踪三角形 `1–2–3–1` 如何露出矛盾：|Goal: assign every vertex to group 0 or group 1 so every edge connects two **different** groups. A graph that allows this two-coloring is **bipartite**.\n\nOnce you place start vertex 1 in group 0, its neighbors are forced into group 1, and their neighbors back into group 0. Watch how a triangle `1–2–3–1` exposes a conflict:',
  W(['检查的边|Edge','要求|Requirement','结果|Result'],[['1–2','1: 0','2: 1'],['2–3','2: 1','3: 0'],['3–1','3: 0','冲突：1 已是 0|Conflict: 1 is already 0']]),
  '把第一种颜色反过来，只会让整组顶点同时换色。相同的两端仍然相同，冲突不会消失。|Reversing the first color only flips every color in that component. Equal endpoints stay equal, so the conflict remains.'),
  S('双色染色模板与冲突校验|Two-coloring pattern and conflict check',
@@ -381,4 +381,4 @@ for (int s = 1; s <= n; s++) {
         }
     }
 }
-cout << "YES";`);
+cout << "YES";`,{sample:'把 1、2 分入 A 组，3、4 分入 B 组，三条要求（1–2 同组、2–3 不同组、3–4 同组）全部满足。|Putting 1 and 2 on team A and 3 and 4 on team B satisfies all three rules (`S 1 2`, `D 2 3`, `S 3 4`).'});

@@ -45,7 +45,7 @@ for (auto [t, delta] : change) {
     active += delta;
     last = t;
 }
-cout << answer;`);
+cout << answer;`,{sample:'三台机器分别在 `[2, 6)`、`[4, 9)`、`[8, 10)` 运行；至少 2 台同时工作的时段是 `[4, 6)`（长 2）和 `[8, 9)`（长 1），总时长为 3。|At least 2 machines run simultaneously on `[4, 6)` (length 2) and `[8, 9)` (length 1), totaling 3.'});
 
 L('18.2','从有序集合中取出一项|Take one item from an ordered collection',[
  S('相同的票价仍是两张票|Equal prices can mean separate tickets',
@@ -75,7 +75,7 @@ if (it != ms.begin()) {
 }`,'务必使用成员函数 `ms.lower_bound` / `ms.upper_bound`（O(log n)）；先检查 `it != ms.begin()` 再 `--it`。|Use member `ms.lower_bound` / `ms.upper_bound` (O(log n)); always verify `it != ms.begin()` before `--it`.'))
 ],Q('票价 `[2, 2, 5]`，预算为 1，`upper_bound(1)` 返回哪里？|With tickets `[2, 2, 5]` and budget 1, where is `upper_bound(1)`?', ['begin()','end()','第二张 2|Second 2'],0,'第一张已经超过预算。|The first ticket is already too expensive.'),'tickets');
 D('tickets','按顺序售票|Selling tickets in order','顾客按给定顺序各买一张票，总选自己买得起的最贵票。若没有合适票，顾客空手离开。每张票只能卖一次。|Customers arrive in order. Each buys the most expensive ticket within budget, or leaves without one. Each ticket can be sold once.',
- '读 n、q（各 1 到 200000），接下来两行分别给出 n 个票价和 q 个预算，均为 1 到 10⁹ 的整数。依次输出每人的成交价，买不到输出 −1，每人一行。|Read n, q (1 to 200000). The next two lines give n ticket prices and q budgets, all integers from 1 to 10⁹. Print the price paid or −1 if none, one customer per line.',
+ '- 第 1 行读入 n、q（1 ≤ n, q ≤ 200000）。\n- 第 2 行读入 n 个票价，第 3 行读入 q 个顾客预算（均为 1 到 10⁹ 的整数）。\n- 输出 q 行，依次为每位顾客买到的最高票价；买不到则输出 `-1`。|- Line 1: n and q (1 ≤ n, q ≤ 200,000).\n- Line 2: n ticket prices; Line 3: q customer budgets (all integers from 1 to 10⁹).\n- Output: q lines, each showing the price paid or `-1` if no ticket fits.',
  [['4 5\n4 4 9 2\n3 4 7 8 10','2\n4\n4\n-1\n9'],['1 2\n2\n2 2','2\n-1'],['2 3\n5 9\n4 6 9','-1\n5\n9'],['3 3\n4 1 2\n10 9 8','4\n2\n1'],['2 2\n3 5\n2 2','-1\n-1']],
  ['用 `multiset<int>` 存所有剩余票价，既保留重复票价，又能以 O(log n) 查找并删除。|Store remaining ticket prices in a `multiset<int>` to preserve duplicates and support O(log n) lookup and deletion.','对预算 `b` 调用 `tickets.upper_bound(b)`：若结果等于 `tickets.begin()` 则无票可买输出 `-1`，否则 `--it` 读取 `*it` 并调用 `tickets.erase(it)`。|Call `tickets.upper_bound(b)`: if it equals `tickets.begin()`, print `-1`; otherwise decrement `--it`, print `*it`, and remove that copy with `tickets.erase(it)`.'],
  '用 multiset 保存剩余票。第一张超预算的票之前都是能买的，所以向前一步正好得到最高可接受价格。若返回开头，打印 −1。\n\n按位置删除刚卖出的那一张，其他同价票仍在。按顺序处理，时间 O((n+q) log(n+1))。|Store unsold tickets in a multiset. Everything before the first over-budget ticket fits, so the previous position gives the highest affordable price. If the iterator equals begin, print −1.\n\nErase the specific ticket sold, leaving other copies. Process customers in order in O((n+q) log(n+1)) time.',
@@ -97,7 +97,7 @@ for (int i = 0; i < q; i++) {
         cout << *it << "\n";
         tickets.erase(it);
     }
-}`);
+}`,{sample:'预算 3 买走 2；预算 4 买走第一张 4；预算 7 买走第二张 4；预算 8 买不起剩下的 9 输出 `-1`；预算 10 买走 9。|Budget 3 buys 2; 4 buys one 4; 7 buys the other 4; 8 cannot afford 9 (`-1`); 10 buys 9.'});
 
 L('18.3','每次只取最优先的一项|Take the highest-priority item',[
  S('不再按加入顺序取出|A different removal order',
@@ -175,7 +175,7 @@ for (int t : times) {
 }
 cout << answer;`,{syntax:X(`vector<pair<int,int>> a;
 a.push_back({2, 8});
-cout << a[0].second;`,8,''),official:714,season:'2017 年 2 月|February 2017'});
+cout << a[0].second;`,8,''),official:714,season:'2017 年 2 月|February 2017',sample:'三只鸡在时刻 2、5、9 可用，分别配牛 `[2, 2]`、`[1, 5]`、`[8, 10]`，全部 3 对都能配成。|Chickens at times 2, 5, and 9 pair with cows `[2, 2]`, `[1, 5]`, and `[8, 10]`, giving 3 pairs.'});
 
 L('18.5','把两个方法接起来|Combine a simulation with a search',[
  S('固定一个规模，先手算结束时刻|Fix the capacity and trace finish times',
@@ -192,7 +192,17 @@ for (int d : {4, 7, 2}) {
     freeAt.push(t + d);
 }
 cout << freeAt.top();`,6),
- '单调性保证可行的容量 k 构成一段连续后缀，因此结合第 15 章的二分查找即可求出最小可行容量。|This monotonicity guarantees that feasible capacities k form a suffix, so combining the heap simulation with Chapter 15’s binary search finds the minimum k.')
+ '单调性保证可行的容量 k 构成一段连续后缀，因此结合第 15 章的二分查找即可求出最小可行容量。|This monotonicity guarantees that feasible capacities k form a suffix, so combining the heap simulation with Chapter 15’s binary search finds the minimum k.',
+ K(`bool fits(int k) {
+    priority_queue<int, vector<int>, greater<int>> pq;
+    for (int i = 0; i < k; i++) pq.push(0);
+    for (int dur : d) {
+        int end = pq.top() + dur; pq.pop();
+        if (end > limit) return false;
+        pq.push(end);
+    }
+    return true;
+}`,'用小根堆模拟容量 `k` 下的最早空闲时刻，再对外层容量 `k` 做二分查找。|Simulate earliest free slots for capacity `k` with a min-heap, then binary-search on `k`.'))
 ],Q('两台机器从时刻 0 开始空闲。任务时长依次为 4、7、2、5，总交给最先空闲的机器。时刻 10 前能全部完成吗？|Two machines start free at time 0. Assign jobs of lengths 4, 7, 2 and 5 in order to the first free machine. Can they finish by time 10?', ['够|Yes','不够|No'],1,'最后一个任务在 11 才结束。|The last task finishes at 11.'),'dance');
 D('dance','Cow Dance Show','奶牛按固定顺序登台，每头表演指定时长。舞台同时容纳 k 头。开始时让前 k 头登台，此后每空一个位置就让下一头立即登台。所有表演须在 t 时刻或之前结束。最小的 k 是多少？|Cows perform in a fixed order for specified durations. A stage holds k cows. Start the first k together, then start the next cow whenever a place opens. All performances must finish by time t. Find the smallest k.',
  '- 第 1 行读入 n、t（1 ≤ n ≤ 10000，1 ≤ t ≤ 10⁶）。\n- 接下来 n 行每行一个 1 到 100000 的表演时长；保证 k=n 可行。\n- 输出最小容量 k；原题文件为 `cowdance.in`、`cowdance.out`。|- Line 1: n and t (1 ≤ n ≤ 10,000, 1 ≤ t ≤ 10⁶).\n- Next n lines: one duration (1 to 100,000) per line; k=n is guaranteed to fit.\n- Output: minimum stage size k. Archived files: `cowdance.in`, `cowdance.out`.',
@@ -222,4 +232,4 @@ cout << hi;`,{helpers:`bool fits(const vector<int>& d, int k, int t) {
 }`,syntax:X(`vector<int> a = {3, 1, 5};
 int total = 0;
 for (int d : a) total += d;
-cout << total;`,9,''),official:690,season:'2017 年 1 月|January 2017'});
+cout << total;`,9,''),official:690,season:'2017 年 1 月|January 2017',sample:'`k = 2` 时最后一头牛在时刻 11 才结束（超限 10）；`k = 3` 时前 3 头先上台，时刻 2 空位给时长 5 的第 4 头，时刻 7 全部完成，故最小 `k = 3`。|With `k = 2` the show finishes at 11 (> 10); with `k = 3`, cow 4 replaces cow 3 at time 2 and everyone finishes by 7, so `k = 3`.'});

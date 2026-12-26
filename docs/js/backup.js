@@ -28,6 +28,7 @@ export function restoreBackup(json){
   if(!['usaco-workbook','usaco-bronze'].includes(app)||!record(s)||s.version!==1||s.active||!['zh','en'].includes(s.lang)||
     typeof s.dark!=='boolean'||!optional(s,['width','deck'],Number.isFinite)||
     s.walks!==undefined&&!entries(s.walks,x=>integer(x)&&x>=1)||!entries(s.quiz,integer)||!entries(s.pages,integer)||!entries(s.done,b=>typeof b==='boolean')||
+    !optional(s,['diagnostic'],x=>entries(x,integer))||
     !entries(s.scroll,Number.isFinite)||!entries(s.drafts,draftData)||
     !entries(s.archive,a=>record(a)&&optional(a,['used'],x=>typeof x==='boolean')&&optional(a,['note'],text)&&optional(a,['result'],x=>[0,1,2,3].includes(x)))||
     !Array.isArray(s.exams)||!s.exams.every(sessionData)||!text(s.last))throw Error('Invalid backup');

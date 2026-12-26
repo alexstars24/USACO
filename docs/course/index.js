@@ -19,6 +19,7 @@ import './silver-practice.js';
 import './silver-library.js';
 export * from './model.js';
 export * from './library.js';
+export {diagnosticSections} from './diagnostic.js';
 export {scoring} from './scoring.js';
 import {december} from './silver-dec24.js';
 import {first} from './silver-first26.js';

@@ -54,7 +54,24 @@ export function workbench({id,m,exam,afterMock,lang='py',nextSteps='',playground
     $('.output-body').scrollTop=0;
   }
   action(bench,'panel',name=>{showPanel(name);if(name==='input-pane')stdin.focus()});
-  const cm=window.CodeMirror($('#editor'),{value:d.code,mode:cpp?'text/x-c++src':{name:'python',version:3},indentUnit:4,tabSize:4,matchBrackets:true,autoCloseBrackets:true,indentWithTabs:false,lineNumbers:true,lineWrapping:false,ariaLabel:t(`${language} 编辑器|${language} editor`),extraKeys:{Tab:cm=>cm.somethingSelected()?cm.indentSelection('add'):cm.execCommand('insertSoftTab'),'Shift-Tab':'indentLess','Ctrl-Enter':()=>start(false),'Cmd-Enter':()=>start(false),'Shift-Enter':()=>start(!!m),Esc:()=>run.focus()}});
+  const toggleComment=editor=>{
+    const prefix=cpp?'//':'#', from=editor.getCursor('start').line, to=editor.getCursor('end').line;
+    const lines=[];for(let i=from;i<=to;i++)lines.push(editor.getLine(i));
+    const nonEmpty=lines.filter(s=>s.trim());
+    const re=cpp?/^\s*\/\//:/^\s*#/;
+    const uncomment=nonEmpty.length>0&&nonEmpty.every(s=>re.test(s));
+    editor.operation(()=>{
+      for(let i=from;i<=to;i++){
+        const line=editor.getLine(i);
+        if(!line.trim())continue;
+        const next=uncomment
+          ?line.replace(cpp?/^(\s*)\/\/ ?/: /^(\s*)# ?/,'$1')
+          :line.replace(/^(\s*)/,'$1'+prefix+' ');
+        editor.replaceRange(next,{line:i,ch:0},{line:i,ch:line.length});
+      }
+    });
+  };
+  const cm=window.CodeMirror($('#editor'),{value:d.code,mode:cpp?'text/x-c++src':{name:'python',version:3},indentUnit:4,tabSize:4,matchBrackets:true,autoCloseBrackets:true,indentWithTabs:false,lineNumbers:true,lineWrapping:false,ariaLabel:t(`${language} 编辑器|${language} editor`),extraKeys:{Tab:cm=>cm.somethingSelected()?cm.indentSelection('add'):cm.execCommand('insertSoftTab'),'Shift-Tab':'indentLess','Ctrl-/':toggleComment,'Cmd-/':toggleComment,'Ctrl-Enter':()=>start(false),'Cmd-Enter':()=>start(false),'Shift-Enter':()=>start(!!m),Esc:()=>run.focus()}});
   const observer=new ResizeObserver(()=>cm.refresh());observer.observe($('#editor'));
   bench.addEventListener('click',e=>{
     const where=e.target.closest('button.where');

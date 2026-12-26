@@ -39,7 +39,7 @@ L('7.3','沿网格走最短路|Count the fewest grid steps',[
  W(['步数|Steps','位置|Position','x + y','奇偶性|Parity'],[[0,'(1, 4)',5,'奇|Odd'],[1,'(2, 4)',6,'偶|Even'],[2,'(1, 4)',5,'奇|Odd']]),
  '起点 `(1, 4)` 的和为 5（奇），终点 `(5, 2)` 的和为 7（奇），因此总步数必须是偶数——6 步可行，7 步不可能到达。|Both start `(1, 4)` (sum 5) and end `(5, 2)` (sum 7) are odd, so any valid path needs an even number of steps: 6 works, 7 is impossible.'),
  S('恰好走 k 步可达的充要条件|Exact condition for reaching in k steps',
- '在无障碍的网格上，从起点恰好走 `k` 步到达终点，当且仅当同时满足两个条件：\n- 步数够多：`k >= dist`。\n- 多余步数是偶数：`(k - dist) % 2 == 0`（每多 2 步可以多走一次“往返”消耗掉）。|On an open grid, reaching the target in exactly `k` steps is possible if and only if:\n- `k >= dist` (enough steps), and\n- `(k - dist) % 2 == 0` (extra steps can be burned in 2-step back-and-forth pairs).',
+ '在无障碍的网格上，从起点恰好走 `k` 步到达终点，需要同时满足两个条件：\n- 步数够多：`k >= dist`。\n- 多余步数是偶数：`(k - dist) % 2 == 0`（每多 2 步可走一次往返抵消）。|On an open grid, reaching the target in exactly `k` steps requires two conditions:\n- `k >= dist` (enough steps).\n- `(k - dist) % 2 == 0` (extra steps cancel in 2-step round trips).',
  T(['步数 k|Steps k','能否恰好到达|Reachable?'],[[5,'否：少于最短步数 6|No: fewer than dist = 6'],[6,'能：正好最短路|Yes: shortest path'],[7,'否：多出 1 步（奇数）|No: 1 extra step (odd)'],[8,'能：多走 1 次往返|Yes: add one 2-step detour']]),
  '注意：若题目允许原地停留或斜向移动，奇偶限制会改变，需重新按当题移动规则判断。|Note that waiting in place or moving diagonally changes the parity rule, so always verify the problem’s allowed moves.')
 ],Q('无障碍，每步水平或竖直走一格。从 (0,0) 到 (2,1) 能恰好走 4 步吗？|With unit horizontal or vertical moves, can you reach (2,1) from (0,0) in exactly four steps?', ['能|Yes','不能|No'],1,'最短距离 3，多出的 1 步改变奇偶性。|Distance 3 leaves one extra step, changing parity.'),'route');
@@ -107,7 +107,8 @@ L('8.4','保持原顺序挑选字符|Keep relative order when choosing letters',
  S('按组号还原各组子序列|Reconstruct each group from its labels',
  '给定原串 `s` 与每个位置的组号 `labels`，按组号过滤并保持原顺序追加字符，就能还原出每一组的子序列。|Given `s` and per-position `labels`, filter indices matching each group number in order to reconstruct its subsequence.',
  C('s = "ABABAB"\nlabels = [1, 2, 1, 2, 1, 2]\nfor group in [1, 2]:\n    letters = []\n    for i in range(len(s)):\n        if labels[i] == group:\n            letters.append(s[i])\n    print("".join(letters))','','AAA\nBBB'),
- '每轮只收集当前组号对应的字符，跳过其他位置，得到两组 `AAA` 和 `BBB`。|Each pass collects only the characters with the current group label, producing `AAA` and `BBB`.'),
+ '每轮只收集当前组号对应的字符，跳过其他位置，得到两组 `AAA` 和 `BBB`。|Each pass collects only the characters with the current group label, producing `AAA` and `BBB`.',
+ K('def is_subseq(target, s):\n    j = 0\n    for ch in s:\n        if j < len(target) and ch == target[j]:\n            j += 1\n    return j == len(target)','双指针按原顺序贪心匹配：每遇到下一个目标字符就推进 `j`，O(len(s)) 判定子序列。|Greedy two-pointer subsequence check in O(len(s)): advance `j` on each matching character.')),
  S('分开验证“每组合法”与“组数不超限”|Check group validity and group count separately',
  '在接下来的真题中，要求每一组子序列都由**完全相同的两半**拼成（例如 `XYXY` 合法，而 `XYYX` 两半顺序不同不合法）。看例子 `ABACBC` 配标签 `1 2 1 2 2 2`：|In the next problem, every group must consist of **two identical halves** (`XYXY` works; `XYYX` does not). Check `ABACBC` labeled `1 2 1 2 2 2`:',
  W(['标签|Label','读出的字符|Letters','两半|Halves'],[[1,'AA','A / A（合法|valid）'],[2,'BCBC','BC / BC（合法|valid）']]),
@@ -166,7 +167,8 @@ L('9.3','把快程序和简单程序对照|Compare a fast method with a simple o
  C('def slow(a):\n    total = 0\n    for i in range(len(a)):\n        for j in range(i):\n            if a[i] + a[j] == 7:\n                total += 1\n    return total\n\ndef trial(a):\n    seen = set()\n    total = 0\n    for x in a:\n        if 7 - x in seen:\n            total += 1\n        seen.add(x)\n    return total\n\nfor a in [[2], [2, 5], [2, 2, 5]]:\n    if slow(a) != trial(a):\n        print(a, slow(a), trial(a))\n        break','','[2, 2, 5] 2 1')),
  S('根据首个反例定位并修复，再补全边界测试|Fix from the first counterexample and add edge tests',
  '在 `[2, 2, 5]` 上，5 前面有两个 2，但集合只能记“存在”，导致 `trial` 少算了 1 对；换成频数字典即可修复。修复后再补充关键边界用例继续核对：|On `[2, 2, 5]`, two 2s precede 5, but a set only tracks presence and undercounts by 1; switching to a frequency dictionary fixes it. Always add targeted edge tests afterward:',
- T(['测试|Test','检验的边界|Edge case checked'],[['[2, 5, 2]','重复值分布在两侧|Duplicates on both sides'],['[7, 0]','包含 0 的配对|Zero complement'],['[1]','无解/单元素输入|No valid pair / single item']]))
+ T(['测试|Test','检验的边界|Edge case checked'],[['[2, 5, 2]','重复值分布在两侧|Duplicates on both sides'],['[7, 0]','包含 0 的配对|Zero complement'],['[1]','无解/单元素输入|No valid pair / single item']]),'',
+ K('for tc in small_tests:\n    if slow(tc) != fast(tc):\n        print("Mismatch:", tc, slow(tc), fast(tc))\n        break','对拍模板：用易验证的暴力解 `slow` 批量检验优化解 `fast`，发现首个反例立刻停止排查。|Stress-test template: compare a simple `slow` reference against `fast` on small cases and stop at the first mismatch.'))
 ],Q('两程序不同，能直接断定快的错了吗？|If the programs differ, must the fast one be wrong?', ['能|Yes','不能|No'],1,'先手算核实。简单程序也可能把题意理解错。|Check by hand first. Even the simple method could misread the task.'));
 
 L('9.4','换一个顺序做加法|Count each item’s contribution',[

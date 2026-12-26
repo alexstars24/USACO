@@ -2,7 +2,7 @@ import {extra} from './extra-model.js';
 
 extra(572, "2015 年 12 月|December 2015",
   "队列中每头牛的品种为 1、2 或 3。每次询问一个连续区间，按品种顺序统计各有多少头。|Each cow has breed 1, 2 or 3. For each consecutive interval count the cows of each breed in that order.",
-  "读 N Q（各 1 到 10⁵），N 行品种，再读 Q 行 a b（1 ≤ a ≤ b ≤ N）。每行输出三个空格分隔的计数，包含两端。 本站使用标准输入输出，原题文件为 `bcount.in` 和 `bcount.out`。|Read N Q (each 1–10⁵), one breed per line for N cows, then Q pairs a b (1 ≤ a ≤ b ≤ N). Print three space-separated counts per inclusive interval. Use standard streams here. Original files: `bcount.in` and `bcount.out`.",
+  "- 输入：第 1 行 `N Q`，接下来 `N` 行每行一个品种（1、2 或 3），再接下来 `Q` 行每行 `a b`（闭区间）\n- 范围：1 ≤ N, Q ≤ 10⁵，1 ≤ a ≤ b ≤ N\n- 输出：`Q` 行，每行三个空格分隔的计数（依次对应品种 1、2、3）\n- 说明：本站使用标准输入输出；原题文件为 `bcount.in` 和 `bcount.out`|- Input: line 1 has `N Q`, next `N` lines each have a breed (`1`, `2`, or `3`), then `Q` lines each have inclusive range `a b`\n- Constraints: 1 ≤ N, Q ≤ 10⁵, 1 ≤ a ≤ b ≤ N\n- Output: `Q` lines, each with three space-separated counts (breeds 1, 2, 3)\n- Note: use standard streams here; original files are `bcount.in` and `bcount.out`",
   [
     ["4 2\n1\n3\n1\n2\n2 4\n1 3","1 1 1\n2 0 1"],
     ["1 1\n2\n1 1","0 1 0"],
@@ -36,7 +36,7 @@ while(q--){
 
 extra(835, "2018 年美国公开赛|US Open 2018",
   "牛逐头到达，全部到达后才开始服务。若已有排队数不超过自己的耐心值，牛就一定加入，否则离开。可以安排到达顺序。求最少入队数。|Cows arrive individually before service starts. A cow joins exactly when the current line length is at most its patience. Otherwise it leaves. Choose an arrival order minimizing the final line length.",
-  "读 N（1 到 10⁵），再读一行 N 个耐心值（0 到 10⁹）。输出最小值。 本站使用标准输入输出，原题文件为 `lemonade.in` 和 `lemonade.out`。|Read N (1–10⁵), then N patience values from 0 to 10⁹ on one line. Print the minimum. Use standard streams here. Original files: `lemonade.in` and `lemonade.out`.",
+  "- 输入：第 1 行 `N`，第 2 行 `N` 个耐心值\n- 范围：1 ≤ N ≤ 10⁵，每个耐心值在 0 到 10⁹\n- 输出：一个整数，表示最少入队数\n- 说明：本站使用标准输入输出；原题文件为 `lemonade.in` 和 `lemonade.out`|- Input: line 1 has `N`; line 2 has `N` patience values\n- Constraints: 1 ≤ N ≤ 10⁵; each patience value is in 0..10⁹\n- Output: one integer, the minimum final line length\n- Note: use standard streams here; original files are `lemonade.in` and `lemonade.out`",
   [
     ["4\n0 2 0 1","2"],
     ["1\n0","1"],
@@ -66,7 +66,7 @@ cout << waiting;`);
 
 extra(666, "2016 年 12 月|December 2016",
   "数轴上有 N 个位置不同的草捆。对每个闭区间，统计落在里面的草捆数。|N haybales occupy distinct points along a line. Count the bales in each closed interval.",
-  "先读 N Q（各 1 到 10⁵），再读一行 N 个坐标。随后 Q 行 A B，A ≤ B。所有坐标在 0 到 10⁹。每行输出一个计数。 本站使用标准输入输出，原题文件为 `haybales.in` 和 `haybales.out`。|Read N Q (each 1–10⁵), one row of N coordinates, then Q pairs A B with A ≤ B. Coordinates range from 0 to 10⁹. Print one count per query. Use standard streams here. Original files: `haybales.in` and `haybales.out`.",
+  "- 输入：第 1 行 `N Q`，第 2 行 `N` 个互异坐标，接下来 `Q` 行每行闭区间 `A B`\n- 范围：1 ≤ N, Q ≤ 10⁵，所有坐标与 `A ≤ B` 均在 0 到 10⁹\n- 输出：`Q` 行，每行输出该闭区间内的草捆数\n- 说明：本站使用标准输入输出；原题文件为 `haybales.in` 和 `haybales.out`|- Input: line 1 has `N Q`; line 2 has `N` distinct coordinates; next `Q` lines have inclusive intervals `A B`\n- Constraints: 1 ≤ N, Q ≤ 10⁵; all coordinates and `A ≤ B` are in 0..10⁹\n- Output: `Q` lines, one haybale count per query\n- Note: use standard streams here; original files are `haybales.in` and `haybales.out`",
   [
     ["3 2\n8 1 4\n4 8\n5 7","2\n0"],
     ["1 1\n0\n0 0","1"],
@@ -97,7 +97,7 @@ while(q--){
 
 extra(944, "2019 年美国公开赛|US Open 2019",
   "牛之间有双向联系。直接或间接相连的牛属于同一个群体。用边平行于坐标轴的矩形完整圈住至少一个群体，边上也算，宽或高可为零。求最小周长。|Undirected links join cows into groups by direct or indirect contact. Enclose at least one whole group in an axis-aligned rectangle. Boundary points count, and zero width or height is allowed. Minimize perimeter.",
-  "读 N M（2 ≤ N ≤ 10⁵，1 ≤ M < 10⁵），N 行不同坐标 x y（0 到 10⁸），M 行不同的联系 a b，编号从 1 开始，每头至少有一条联系。输出周长。 本站使用标准输入输出，原题文件为 `fenceplan.in` 和 `fenceplan.out`。|Read N M (2 ≤ N ≤ 10⁵, 1 ≤ M < 10⁵), N distinct points x y in 0–10⁸, then M different linked pairs a b (1-based). Every cow has a link. Print the perimeter. Use standard streams here. Original files: `fenceplan.in` and `fenceplan.out`.",
+  "- 输入：第 1 行 `N M`，接下来 `N` 行不同坐标 `x y`，再接下来 `M` 行不同联系 `a b`（1 起始，每头牛至少有一条联系）\n- 范围：2 ≤ N ≤ 10⁵，1 ≤ M < 10⁵，0 ≤ x, y ≤ 10⁸\n- 输出：一个整数，表示最小周长\n- 说明：本站使用标准输入输出；原题文件为 `fenceplan.in` 和 `fenceplan.out`|- Input: line 1 has `N M`, next `N` lines have distinct points `x y`, then `M` lines have distinct 1-based links `a b` (every cow has at least one link)\n- Constraints: 2 ≤ N ≤ 10⁵, 1 ≤ M < 10⁵, 0 ≤ x, y ≤ 10⁸\n- Output: one integer, the minimum perimeter\n- Note: use standard streams here; original files are `fenceplan.in` and `fenceplan.out`",
   [
     ["4 2\n0 0\n4 3\n9 1\n9 3\n1 2\n3 4","4"],
     ["2 1\n1 1\n1 2\n1 2","2"],
@@ -146,7 +146,7 @@ cout << best;`);
 
 extra(691, "2017 年 1 月|January 2017",
   "已知对手的完整手势序列。H 胜 S，S 胜 P，P 胜 H。你可以任选初始手势，在两局之间最多换一次。最多赢几局？|You know the opponent’s entire sequence. H beats S, S beats P and P beats H. Choose an initial gesture and change it at most once between games. Maximize wins.",
-  "读 N（1 到 10⁵），再读 N 行手势，每行 H、P 或 S。输出最多胜局。 本站使用标准输入输出，原题文件为 `hps.in` 和 `hps.out`。|Read N (1–10⁵) then N gestures H, P or S, one per line. Print the maximum wins. Use standard streams here. Original files: `hps.in` and `hps.out`.",
+  "- 输入：第 1 行 `N`，接下来 `N` 行每行一个手势（`H`、`P` 或 `S`）\n- 范围：1 ≤ N ≤ 10⁵\n- 输出：一个整数，表示最多胜局数\n- 说明：本站使用标准输入输出；原题文件为 `hps.in` 和 `hps.out`|- Input: line 1 has `N`, followed by `N` lines each with one gesture (`H`, `P`, or `S`)\n- Constraints: 1 ≤ N ≤ 10⁵\n- Output: one integer, the maximum wins\n- Note: use standard streams here; original files are `hps.in` and `hps.out`",
   [
     ["4\nH\nH\nP\nS","3"],
     ["1\nS","1"],
@@ -184,7 +184,7 @@ cout << ans;`);
 
 extra(764, "2017 年 12 月|December 2017",
   "初始每个位置站一头牛。每轮所有牛同时从当前位置 i 移到 aᵢ，同一位置可有多头牛。无论进行多少轮，始终有牛的位置有几个？|Initially every position contains one cow. Each round all cows move simultaneously from their current position i to aᵢ. Cows can share positions. How many positions remain occupied after every possible number of rounds?",
-  "读 N（1 到 10⁵），再读一行 N 个目的地（1 到 N）。输出位置数。 本站使用标准输入输出，原题文件为 `shuffle.in` 和 `shuffle.out`。|Read N (1–10⁵), then N destinations in 1 through N. Print one count. Use standard streams here. Original files: `shuffle.in` and `shuffle.out`.",
+  "- 输入：第 1 行 `N`，第 2 行 `N` 个目的地 `a₁..aₙ`（1 到 `N`）\n- 范围：1 ≤ N ≤ 10⁵\n- 输出：一个整数，表示始终有牛的位置数\n- 说明：本站使用标准输入输出；原题文件为 `shuffle.in` 和 `shuffle.out`|- Input: line 1 has `N`; line 2 has `N` destinations `a₁..aₙ` in `1..N`\n- Constraints: 1 ≤ N ≤ 10⁵\n- Output: one integer, the number of positions always occupied\n- Note: use standard streams here; original files are `shuffle.in` and `shuffle.out`",
   [
     ["4\n2 3 2 1","2"],
     ["1\n1","1"],
@@ -220,7 +220,7 @@ cout << left;`);
 
 extra(894, "2019 年 1 月|January 2019",
   "N 块地由 N−1 条双向路连成树。每块地种一种草。相距一条或两条路的地块必须不同。最少需要几种草？|N fields form a tree with N−1 undirected roads. Plant one grass type per field. Fields one or two roads apart must differ. Minimize the number of types.",
-  "读 N（1 到 10⁵），再读 N−1 行边的两个端点，编号 1 到 N。输出最少种类数。 本站使用标准输入输出，原题文件为 `planting.in` 和 `planting.out`。|Read N (1–10⁵), then N−1 pairs of endpoints numbered 1 to N. Print the minimum number of types. Use standard streams here. Original files: `planting.in` and `planting.out`.",
+  "- 输入：第 1 行 `N`，接下来 `N−1` 行每行一条边的两个端点（1 到 `N`）\n- 范围：1 ≤ N ≤ 10⁵\n- 输出：一个整数，表示最少需要的草种类数\n- 说明：本站使用标准输入输出；原题文件为 `planting.in` 和 `planting.out`|- Input: line 1 has `N`, followed by `N−1` lines each giving two endpoints in `1..N`\n- Constraints: 1 ≤ N ≤ 10⁵\n- Output: one integer, the minimum number of grass types\n- Note: use standard streams here; original files are `planting.in` and `planting.out`",
   [
     ["4\n1 2\n1 3\n1 4","4"],
     ["1","1"],
@@ -251,7 +251,7 @@ cout << best+1;`);
 
 extra(594, "2016 年 1 月|January 2016",
   "数轴上有一组草捆。你可选至多 K 个中心，每个中心 x 覆盖从 x−R 到 x+R 的所有草捆，含两端。求覆盖全部草捆的最小非负整数半径 R。|Choose at most K centers on a number line. A center x covers every bale from x−R through x+R inclusive. Find the smallest nonnegative integer radius R covering all bales.",
-  "读 N K（1 ≤ N ≤ 50000，1 ≤ K ≤ 10），再读 N 行互异坐标（0 到 10⁹）。输出 R。 本站使用标准输入输出，原题文件为 `angry.in` 和 `angry.out`。|Read N K (1 ≤ N ≤ 50,000, 1 ≤ K ≤ 10), then N distinct coordinates from 0 to 10⁹, one per line. Print R. Use standard streams here. Original files: `angry.in` and `angry.out`.",
+  "- 输入：第 1 行 `N K`，接下来 `N` 行每行一个互异坐标\n- 范围：1 ≤ N ≤ 50,000，1 ≤ K ≤ 10，坐标在 0 到 10⁹\n- 输出：一个整数，表示最小非负整数半径 `R`\n- 说明：本站使用标准输入输出；原题文件为 `angry.in` 和 `angry.out`|- Input: line 1 has `N K`, followed by `N` lines each with a distinct coordinate\n- Constraints: 1 ≤ N ≤ 50,000, 1 ≤ K ≤ 10; coordinates are in 0..10⁹\n- Output: one integer, the smallest nonnegative integer radius `R`\n- Note: use standard streams here; original files are `angry.in` and `angry.out`",
   [
     ["4 2\n1\n5\n9\n12","2"],
     ["1 1\n4","0"],
@@ -291,7 +291,7 @@ cout << lo;`);
 
 extra(919, "2019 年 2 月|February 2019",
   "在平面上涂 N 个边平行于坐标轴的矩形，每涂一次给该区域加一层。求恰好被涂 K 层的面积。|Paint N axis-aligned rectangles. Each adds one coat throughout its area. Find the area with exactly K coats.",
-  "读 N K（1 ≤ K ≤ N ≤ 10⁵），再读 N 行 x₁ y₁ x₂ y₂，给出左下角与右上角，坐标为 0 到 1000 的整数，面积为正。输出面积。 本站使用标准输入输出，原题文件为 `paintbarn.in` 和 `paintbarn.out`。|Read N K (1 ≤ K ≤ N ≤ 10⁵). Each rectangle gives its lower-left and upper-right coordinates x₁ y₁ x₂ y₂ from 0 to 1000 with positive area. Print the area. Use standard streams here. Original files: `paintbarn.in` and `paintbarn.out`.",
+  "- 输入：第 1 行 `N K`，接下来 `N` 行每行 `x₁ y₁ x₂ y₂`（左下角与右上角，面积为正）\n- 范围：1 ≤ K ≤ N ≤ 10⁵，所有坐标为 0 到 1000 的整数\n- 输出：一个整数，表示恰好被涂 `K` 层的面积\n- 说明：本站使用标准输入输出；原题文件为 `paintbarn.in` 和 `paintbarn.out`|- Input: line 1 has `N K`, followed by `N` lines each giving lower-left and upper-right corners `x₁ y₁ x₂ y₂` (positive area)\n- Constraints: 1 ≤ K ≤ N ≤ 10⁵; integer coordinates in 0..1000\n- Output: one integer, the area with exactly `K` coats\n- Note: use standard streams here; original files are `paintbarn.in` and `paintbarn.out`",
   [
     ["2 2\n0 0 3 2\n1 1 4 4","2"],
     ["1 1\n999 999 1000 1000","1"],
@@ -329,7 +329,7 @@ cout << area;`);
 
 extra(860, "2018 年 12 月|December 2018",
   "棋盘有 N 行、10 列，0 是空格，1 到 9 代表颜色。每一轮同时消去所有大小至少 K 的同色非零连通块，只能上下左右相连。之后各列向下落紧。重复到无法消除。|A board has N rows and 10 columns. Zero means empty. Digits 1–9 are colors. Simultaneously remove all same-color nonzero groups of at least K cells connected through sides. Let each column fall, and repeat until stable.",
-  "读 N K（1 ≤ N ≤ 100，1 ≤ K ≤ 10N）和从上到下的 N 行数字，初始无悬空格。输出最终 N 行。 本站使用标准输入输出，原题文件为 `mooyomooyo.in` 和 `mooyomooyo.out`。|Read N K (1 ≤ N ≤ 100, 1 ≤ K ≤ 10N), then N rows of digits from top to bottom, already settled. Print the final N rows. Use standard streams here. Original files: `mooyomooyo.in` and `mooyomooyo.out`.",
+  "- 输入：第 1 行 `N K`，接下来从上到下 `N` 行长度为 10 的数字串（初始已落紧）\n- 范围：1 ≤ N ≤ 100，1 ≤ K ≤ 10N\n- 输出：最终稳定的 `N` 行棋盘\n- 说明：本站使用标准输入输出；原题文件为 `mooyomooyo.in` 和 `mooyomooyo.out`|- Input: line 1 has `N K`, followed by `N` rows of 10 digits from top to bottom (already settled)\n- Constraints: 1 ≤ N ≤ 100, 1 ≤ K ≤ 10N\n- Output: the final `N` rows of the board\n- Note: use standard streams here; original files are `mooyomooyo.in` and `mooyomooyo.out`",
   [
     ["2 2\n1200000000\n1100000000","0000000000\n0200000000"],
     ["1 1\n1000000000","0000000000"],
@@ -386,7 +386,7 @@ for(auto &row:grid) cout << row << '\n';`);
 
 extra(643, "2016 年美国公开赛|US Open 2016",
   "可把部分钻石放入两个展示柜，每颗最多用一次。同一柜中任意两颗的大小差不能超过 K。最多展示多少颗？|Choose diamonds for two displays, using each at most once. Within each display no two sizes may differ by more than K. Maximize the total displayed.",
-  "读 N K（1 ≤ N ≤ 50000，0 ≤ K ≤ 10⁹），再读 N 行大小，均为不超过 10⁹ 的正整数。输出最大总数。 本站使用标准输入输出，原题文件为 `diamond.in` 和 `diamond.out`。|Read N K (1 ≤ N ≤ 50,000, 0 ≤ K ≤ 10⁹), then N positive sizes up to 10⁹, one per line. Print the maximum. Use standard streams here. Original files: `diamond.in` and `diamond.out`.",
+  "- 输入：第 1 行 `N K`，接下来 `N` 行每行一颗钻石的大小\n- 范围：1 ≤ N ≤ 50,000，0 ≤ K ≤ 10⁹，钻石大小为 1 到 10⁹ 的整数\n- 输出：一个整数，表示最多可展示的钻石总数\n- 说明：本站使用标准输入输出；原题文件为 `diamond.in` 和 `diamond.out`|- Input: line 1 has `N K`, followed by `N` lines each with one diamond size\n- Constraints: 1 ≤ N ≤ 50,000, 0 ≤ K ≤ 10⁹; positive sizes up to 10⁹\n- Output: one integer, the maximum total displayed\n- Note: use standard streams here; original files are `diamond.in` and `diamond.out`",
   [
     ["5 1\n1\n2\n4\n5\n9","4"],
     ["1 0\n3","1"],
@@ -421,7 +421,7 @@ cout << ans;`);
 
 extra(896, "2019 年 1 月|January 2019",
   "每座山是底边在 x 轴、两腰与底边成 45 度的三角形。若山峰落在另一座山内部或边界上，就看不见。数可见的山峰。|Mountains are triangles based on the x-axis with 45-degree base angles. A peak inside or on another mountain is hidden. Count visible peaks.",
-  "读 N（1 到 10⁵），再读 N 行互异山峰坐标 x y（0 ≤ x ≤ 10⁹，1 ≤ y ≤ 10⁹）。输出数量。 本站使用标准输入输出，原题文件为 `mountains.in` 和 `mountains.out`。|Read N (1–10⁵) then N distinct peaks x y (0 ≤ x ≤ 10⁹, 1 ≤ y ≤ 10⁹). Print the count. Use standard streams here. Original files: `mountains.in` and `mountains.out`.",
+  "- 输入：第 1 行 `N`，接下来 `N` 行每行一座山的山峰坐标 `x y`（互异）\n- 范围：1 ≤ N ≤ 10⁵，0 ≤ x ≤ 10⁹，1 ≤ y ≤ 10⁹\n- 输出：一个整数，表示可见山峰的数量\n- 说明：本站使用标准输入输出；原题文件为 `mountains.in` 和 `mountains.out`|- Input: line 1 has `N`, followed by `N` lines each with a distinct peak `x y`\n- Constraints: 1 ≤ N ≤ 10⁵, 0 ≤ x ≤ 10⁹, 1 ≤ y ≤ 10⁹\n- Output: one integer, the number of visible peaks\n- Note: use standard streams here; original files are `mountains.in` and `mountains.out`",
   [
     ["3\n4 4\n2 2\n8 3","2"],
     ["1\n0 2","1"],
@@ -458,7 +458,7 @@ cout << visible;`);
 
 extra(859, "2018 年 12 月|December 2018",
   "一块草地同时只能接待一头牛，中途不能打断。空闲时，从已经到达的牛中选输入顺序最靠前的，包括恰好此刻到达的牛。求从到达到开始吃草的最长等待时间。|One cow eats at a time without interruption. Whenever the pasture is free, choose the earliest in input order among cows already present, including arrivals at that exact time. Find the maximum wait before starting.",
-  "读 N（1 到 10⁵），再按优先顺序读 N 行到达时刻和用时，均为正整数，分别不超过 10⁹、10⁴。输出最长等待时间。 本站使用标准输入输出，原题文件为 `convention2.in` 和 `convention2.out`。|Read N (1–10⁵), then N arrival times and durations in priority order, one pair per line. Values are positive and at most 10⁹ and 10⁴ respectively. Print the longest wait. Use standard streams here. Original files: `convention2.in` and `convention2.out`.",
+  "- 输入：第 1 行 `N`，接下来按优先顺序给出 `N` 行到达时刻与吃草用时\n- 范围：1 ≤ N ≤ 10⁵，到达时刻为 1 到 10⁹，用时为 1 到 10⁴\n- 输出：一个整数，表示最长等待时间\n- 说明：本站使用标准输入输出；原题文件为 `convention2.in` 和 `convention2.out`|- Input: line 1 has `N`, followed by `N` lines in priority order giving arrival time and duration\n- Constraints: 1 ≤ N ≤ 10⁵; arrival times in 1..10⁹, durations in 1..10⁴\n- Output: one integer, the longest waiting time\n- Note: use standard streams here; original files are `convention2.in` and `convention2.out`",
   [
     ["3\n5 2\n1 4\n2 1","5"],
     ["1\n7 4","0"],
@@ -497,7 +497,7 @@ cout << answer;`);
 
 extra(1038, "2020 年美国公开赛|US Open 2020",
   "数轴上有 M 段互不相交的草地。在其中 N 个不同的整数位置各放一头牛。最大化最近两头牛的距离，端点也可用。|Place N cows at distinct integer positions in M disjoint grass intervals on a line. Endpoints are allowed. Maximize the distance between the closest pair.",
-  "读 N M（2 ≤ N ≤ 10⁵，1 ≤ M ≤ 10⁵），再读 M 行 a b（0 ≤ a ≤ b ≤ 10¹⁸）。保证可放下。输出最大距离。 本站使用标准输入输出，原题文件为 `socdist.in` 和 `socdist.out`。|Read N M (2 ≤ N ≤ 10⁵, 1 ≤ M ≤ 10⁵), then M pairs a b (0 ≤ a ≤ b ≤ 10¹⁸). Placement is guaranteed. Print the greatest minimum distance. Use standard streams here. Original files: `socdist.in` and `socdist.out`.",
+  "- 输入：第 1 行 `N M`，接下来 `M` 行每行一段草地 `a b`（保证可放下 `N` 头牛）\n- 范围：2 ≤ N ≤ 10⁵，1 ≤ M ≤ 10⁵，0 ≤ a ≤ b ≤ 10¹⁸\n- 输出：一个整数，表示最近两头牛的最大距离\n- 说明：本站使用标准输入输出；原题文件为 `socdist.in` 和 `socdist.out`|- Input: line 1 has `N M`, followed by `M` lines each with an interval `a b` (placement is guaranteed)\n- Constraints: 2 ≤ N ≤ 10⁵, 1 ≤ M ≤ 10⁵, 0 ≤ a ≤ b ≤ 10¹⁸\n- Output: one integer, the greatest minimum distance\n- Note: use standard streams here; original files are `socdist.in` and `socdist.out`",
   [
     ["3 2\n0 2\n6 9","3"],
     ["2 1\n4 5","1"],
@@ -540,7 +540,7 @@ cout << lo;`);
 
 extra(968, "2019 年 12 月|December 2019",
   "农场由双向路连成树，每个农场只有 H 或 G 一种牛。每位访客沿两点间的唯一路径行走，若沿途含想要的品种就满意，起终点都算。|Farms form a tree. Each has one breed, H or G. A visitor follows the unique path between two farms and is satisfied if it contains the desired breed, endpoints included.",
-  "读 N M（各 1 到 10⁵）、长度 N 的品种串和 N−1 行道路端点。编号从 1 开始。随后 M 行 a b c 表示从 a 到 b 想见品种 c。按顺序输出连续 M 位，满意为 1，否则 0。 本站使用标准输入输出，原题文件为 `milkvisits.in` 和 `milkvisits.out`。|Read N M (each 1–10⁵), the N breeds as a string, then N−1 roads with 1-based endpoints. Each of M queries a b c requests breed c between a and b. Print one unspaced string with 1 for satisfied and 0 otherwise. Use standard streams here. Original files: `milkvisits.in` and `milkvisits.out`.",
+  "- 输入：第 1 行 `N M`，第 2 行长度为 `N` 的品种串，接着 `N−1` 行道路端点（1 起始），再接着 `M` 行询问 `a b c`\n- 范围：1 ≤ N, M ≤ 10⁵\n- 输出：一行连续 `M` 个 `0`/`1` 字符（满意为 `1`，否则为 `0`）\n- 说明：本站使用标准输入输出；原题文件为 `milkvisits.in` 和 `milkvisits.out`|- Input: line 1 has `N M`; line 2 has the length-`N` breed string; next `N−1` lines give 1-based road endpoints; final `M` lines give queries `a b c`\n- Constraints: 1 ≤ N, M ≤ 10⁵\n- Output: one unspaced string of `M` characters (`1` if satisfied, `0` otherwise)\n- Note: use standard streams here; original files are `milkvisits.in` and `milkvisits.out`",
   [
     ["3 3\nHHG\n1 2\n2 3\n1 2 G\n1 3 G\n3 3 G","011"],
     ["1 2\nG\n1 1 H\n1 1 G","01"],
@@ -590,7 +590,7 @@ while(m--){
 
 extra(992, "2020 年 1 月|January 2020",
   "牛 i 起初在位置 pᵢ。每次可用一条通道交换其两端的牛。要让每头牛回到自己的编号位置，使使用过的最窄通道尽可能宽。|Cow i starts at position pᵢ. Each move swaps the occupants at the ends of one passage. Return every cow to its own numbered position while maximizing the narrowest passage used.",
-  "读 N M（各不超过 10⁵），排列 p（1 到 N），再读 M 行 a b w 表示双向通道及宽度（1 到 10⁹）。保证可排序。输出最优宽度，已排好则输出 −1。 本站使用标准输入输出，原题文件为 `wormsort.in` 和 `wormsort.out`。|Read N M (each up to 10⁵), permutation p of 1 through N, then M undirected passages a b w of width 1–10⁹. Sorting is possible. Print the optimal width, or −1 if already sorted. Use standard streams here. Original files: `wormsort.in` and `wormsort.out`.",
+  "- 输入：第 1 行 `N M`，第 2 行 `1..N` 的排列 `p`，接下来 `M` 行每行双向通道 `a b w`（保证可排序）\n- 范围：1 ≤ N, M ≤ 10⁵，1 ≤ w ≤ 10⁹\n- 输出：一个整数，表示最大最窄宽度；若已排好序则输出 `-1`\n- 说明：本站使用标准输入输出；原题文件为 `wormsort.in` 和 `wormsort.out`|- Input: line 1 has `N M`; line 2 has permutation `p` of `1..N`; next `M` lines give undirected passages `a b w` (sorting is guaranteed possible)\n- Constraints: 1 ≤ N, M ≤ 10⁵, 1 ≤ w ≤ 10⁹\n- Output: one integer, the optimal width, or `-1` if already sorted\n- Note: use standard streams here; original files are `wormsort.in` and `wormsort.out`",
   [
     ["3 3\n3 2 1\n1 2 7\n2 3 6\n1 3 4","6"],
     ["2 1\n1 2\n1 2 9","-1"],
@@ -651,7 +651,7 @@ cout << lo;`);
 
 extra(1015, "2020 年 2 月|February 2020",
   "从平面上的点中选三个顶点，使三角形有一条水平边和一条竖直边。求所有这种三角形的面积之和的两倍，对 10⁹+7 取余。|Choose triples of points forming triangles with a horizontal side and a vertical side. Sum twice their areas modulo 10⁹+7.",
-  "读 N（3 到 10⁵），再读 N 行不同整数坐标 x y，各坐标在 −10000 到 10000。输出一个整数。 本站使用标准输入输出，原题文件为 `triangles.in` 和 `triangles.out`。|Read N (3–10⁵) and N distinct integer points x y with coordinates from −10,000 to 10,000. Print one integer. Use standard streams here. Original files: `triangles.in` and `triangles.out`.",
+  "- 输入：第 1 行 `N`，接下来 `N` 行每行一个互异整数点 `x y`\n- 范围：3 ≤ N ≤ 10⁵，−10,000 ≤ x, y ≤ 10,000\n- 输出：一个整数，表示所有合法三角形两倍面积之和对 `10⁹+7` 取余的结果\n- 说明：本站使用标准输入输出；原题文件为 `triangles.in` 和 `triangles.out`|- Input: line 1 has `N`, followed by `N` lines each with a distinct integer point `x y`\n- Constraints: 3 ≤ N ≤ 10⁵, −10,000 ≤ x, y ≤ 10,000\n- Output: one integer, the sum of twice the areas modulo `10⁹+7`\n- Note: use standard streams here; original files are `triangles.in` and `triangles.out`",
   [
     ["4\n0 0\n2 0\n0 3\n2 3","24"],
     ["3\n0 0\n1 1\n2 2","0"],
@@ -699,7 +699,7 @@ cout << answer;`);
 
 extra(1159, "2021 年 12 月|December 2021",
   "有 N 块地和 M 条双向路。最多新建两条路，使 1 与 N 连通。连接 i 与 j 花费 (i−j)²。求最低总费用。|Given N fields and M undirected roads, add at most two roads to connect 1 to N. A new road between i and j costs (i−j)². Minimize total cost.",
-  "读 T（1 到 20）。每组读 N M（1 ≤ N ≤ 10⁵，0 ≤ M ≤ 10⁵），再读 M 行不同边的端点。所有组 N+M 合计 ≤ 5×10⁵。每组输出一行。|Read T (1–20). Each case has N M (1 ≤ N ≤ 10⁵, 0 ≤ M ≤ 10⁵), then M distinct endpoint pairs. Total N+M ≤ 500,000. Print one cost per case.",
+  "- 输入：第 1 行 `T`；每组先读 `N M`，再读 `M` 行不同边的两个端点（1 起始）\n- 范围：1 ≤ T ≤ 20，1 ≤ N ≤ 10⁵，0 ≤ M ≤ 10⁵，所有组 `N + M ≤ 500,000`\n- 输出：`T` 行，每行输出该组的最低总费用|- Input: line 1 has `T`; each case has `N M` followed by `M` distinct 1-based road pairs\n- Constraints: 1 ≤ T ≤ 20, 1 ≤ N ≤ 10⁵, 0 ≤ M ≤ 10⁵, total `N + M ≤ 500,000`\n- Output: `T` lines, one minimum cost per case",
   [
     ["1\n5 0","8"],
     ["1\n3 1\n1 3","0"],
@@ -758,7 +758,7 @@ while(tests--){
 
 extra(1303, "2023 年 2 月|February 2023",
   "已知同一头牛可以按时到达所有事件。每头候选牛另有一条确切的行踪记录。牛的速度最多每单位时间走一个单位的直线距离。有多少头牛无法兼顾自己的记录和全部事件？|One cow could attend all events on time. Each candidate cow also has a verified sighting. Travel speed is at most one distance unit per time unit in the plane. How many cows could not fit their sighting into the event schedule?",
-  "读 G N（各 1 到 10⁵），接着 G 行事件、N 行行踪，每行 x y t，坐标在 −10⁹ 到 10⁹，时间在 0 到 10⁹。输出排除的牛数。|Read G N (each 1–10⁵), then G events and N sightings, each given as x y t. Coordinates range from −10⁹ to 10⁹ and times from 0 to 10⁹. Print the number excluded.",
+  "- 输入：第 1 行 `G N`，接着 `G` 行事件、再 `N` 行行踪，每行 `x y t`\n- 范围：1 ≤ G, N ≤ 10⁵，−10⁹ ≤ x, y ≤ 10⁹，0 ≤ t ≤ 10⁹\n- 输出：一个整数，表示被排除的牛数|- Input: line 1 has `G N`, followed by `G` events and `N` sightings, each as `x y t`\n- Constraints: 1 ≤ G, N ≤ 10⁵, −10⁹ ≤ x, y ≤ 10⁹, 0 ≤ t ≤ 10⁹\n- Output: one integer, the number of excluded cows",
   [
     ["2 2\n0 0 0\n4 0 4\n2 0 2\n2 1 2","1"],
     ["1 1\n0 0 7\n0 0 7","0"],
@@ -797,7 +797,7 @@ cout << excluded;`);
 
 extra(1063, "2020 年 12 月|December 2020",
   "用一个边平行于坐标轴的矩形选出其中全部点。不同矩形若选出相同的点，只算一种。求可以选出的点集数，包括空集。|Select all points inside an axis-aligned rectangle. Rectangles selecting the same points count once. Count possible subsets, including the empty set.",
-  "读 N（1 到 2500）和 N 行坐标 x y（0 到 10⁹）。所有横坐标互异，纵坐标也互异。输出总数。|Read N (1–2500) then N points x y in 0–10⁹. All x coordinates are distinct and so are all y coordinates. Print the count.",
+  "- 输入：第 1 行 `N`，接下来 `N` 行每行一个点 `x y`（所有 `x` 互异，所有 `y` 互异）\n- 范围：1 ≤ N ≤ 2500，0 ≤ x, y ≤ 10⁹\n- 输出：一个整数，表示可选出的不同点集总数（含空集）|- Input: line 1 has `N`, followed by `N` lines each with a point `x y` (all `x` distinct, all `y` distinct)\n- Constraints: 1 ≤ N ≤ 2500, 0 ≤ x, y ≤ 10⁹\n- Output: one integer, the number of distinct selectable subsets (including empty)",
   [
     ["3\n1 1\n2 2\n3 3","7"],
     ["1\n0 0","2"],
@@ -843,7 +843,7 @@ cout << answer;`);
 
 extra(1302, "2023 年 2 月|February 2023",
   "每份饼干耗时 C，每份松饼耗时 M，一次只做一份。每次升级把一种耗时减一，不能减到零。所有订单共用升级后的耗时，每单独立计时。求使每单都不超时的最少升级次数。|A cookie takes C time and a muffin M. Bake one item at a time. Each upgrade reduces either time by one, keeping both positive. All orders share the upgraded times but have separate deadlines. Minimize upgrades so every order fits.",
-  "读 T（1 到 100）。每组读 N C M，再读 N 行 a b c：要 a 份饼干、b 份松饼，用时至多 c。N ≤ 100，C、M、a、b 在 1 到 10⁹，a+b ≤ c ≤ 2×10¹⁸。每组输出一行。|Read T (1–100). Each case gives N C M then N orders a b c requiring a cookies and b muffins in at most c time. N ≤ 100. C, M, a and b are 1–10⁹, and a+b ≤ c ≤ 2×10¹⁸. Print one minimum per case.",
+  "- 输入：第 1 行 `T`；每组先读 `N C M`，再读 `N` 行订单 `a b c`（需要 `a` 份饼干、`b` 份松饼，限用时 `c`）\n- 范围：1 ≤ T ≤ 100，1 ≤ N ≤ 100，1 ≤ C, M, a, b ≤ 10⁹，a + b ≤ c ≤ 2×10¹⁸\n- 输出：`T` 行，每行输出该组的最少升级次数|- Input: line 1 has `T`; each case has `N C M` followed by `N` orders `a b c` (`a` cookies, `b` muffins, deadline `c`)\n- Constraints: 1 ≤ T ≤ 100, 1 ≤ N ≤ 100, 1 ≤ C, M, a, b ≤ 10⁹, a + b ≤ c ≤ 2×10¹⁸\n- Output: `T` lines, one minimum upgrade count per case",
   [
     ["1\n2 3 3\n2 1 7\n1 2 7","2"],
     ["1\n1 1 1\n1 1 2","0"],
@@ -893,7 +893,7 @@ while(tests--){
 
 extra(1327, "2023 年美国公开赛|US Open 2023",
   "每队由长度 C 的 G、H 字符串表示。两队的差异是对应位置字母不同的个数。对每队求它与任意另一队之间的最大差异。|Each team is a string of C letters G and H. Difference counts positions where two strings disagree. For each team find its greatest difference from another team.",
-  "读 C N（1 ≤ C ≤ 18，2 ≤ N ≤ 10⁵），再读 N 行队伍。按输入顺序每行输出一个整数。|Read C N (1 ≤ C ≤ 18, 2 ≤ N ≤ 10⁵), then one team per line. Print one answer per team in input order.",
+  "- 输入：第 1 行 `C N`，接下来 `N` 行每行一个长度为 `C` 的 `G`/`H` 字符串\n- 范围：1 ≤ C ≤ 18，2 ≤ N ≤ 10⁵\n- 输出：`N` 行，按输入顺序输出每队的最大差异值|- Input: line 1 has `C N`, followed by `N` lines each with a length-`C` string of `G` and `H`\n- Constraints: 1 ≤ C ≤ 18, 2 ≤ N ≤ 10⁵\n- Output: `N` lines, one maximum difference per team in input order",
   [
     ["3 3\nGGG\nGGH\nHHH","3\n2\n3"],
     ["1 2\nG\nG","0\n0"],
@@ -937,7 +937,7 @@ for(int mask:team) cout << c-dist[mask^(states-1)] << '\n';`);
 
 extra(1350, "2023 年 12 月|December 2023",
   "把牛叠成至多 M 座塔。每头牛最多参与一次。相邻两头中，下方至少要重 K。求最多能用多少头牛。|Build at most M towers. Each cow may appear once. Each cow supporting another must weigh at least K more than the cow immediately above. Maximize the number used.",
-  "读 N M K（1 ≤ N ≤ 2×10⁵），再读 N 行互异重量 w 和数量 a。M、K、w、a 均为 1 到 10⁹ 的整数。输出总头数。|Read N M K (1 ≤ N ≤ 200,000), then N distinct weights with counts as pairs w a. M, K, w and a are integers from 1 to 10⁹. Print the total.",
+  "- 输入：第 1 行 `N M K`，接下来 `N` 行每行互异重量 `w` 和数量 `a`\n- 范围：1 ≤ N ≤ 200,000，1 ≤ M, K, w, a ≤ 10⁹\n- 输出：一个整数，表示最多能使用的牛总数|- Input: line 1 has `N M K`, followed by `N` lines each giving distinct weight `w` and count `a`\n- Constraints: 1 ≤ N ≤ 200,000, 1 ≤ M, K, w, a ≤ 10⁹\n- Output: one integer, the maximum total cows used",
   [
     ["3 2 3\n8 2\n6 2\n5 2","4"],
     ["1 3 1\n7 9","3"],
@@ -976,7 +976,7 @@ cout << answer;`);
 
 extra(1471, "2025 年 1 月|January 2025",
   "每步任选一项加一或减一。目标是让所有数除以 M 的余数相同，目标余数可以自选。求最少步数。|Add or subtract one from a single entry per move. Make all entries agree modulo M. You choose their common residue. Find the minimum number of moves.",
-  "读 T（1 到 10）。每组读 N M，然后一行 N 个 0 到 10⁹ 的数。1 ≤ N ≤ 2×10⁵，1 ≤ M ≤ 10⁹，N 合计 ≤ 5×10⁵。每组输出一行。|Read T (1–10). For each case read N M and a row of N numbers in 0–10⁹. Limits: 1 ≤ N ≤ 200,000, 1 ≤ M ≤ 10⁹, total N ≤ 500,000. Print one answer per case.",
+  "- 输入：第 1 行 `T`；每组先读 `N M`，再读一行 `N` 个整数\n- 范围：1 ≤ T ≤ 10，1 ≤ N ≤ 200,000（各组 `N` 合计 ≤ 500,000），1 ≤ M ≤ 10⁹，数组元素在 0 到 10⁹\n- 输出：`T` 行，每行输出该组的最少步数|- Input: line 1 has `T`; each case has `N M` followed by `N` integers on one line\n- Constraints: 1 ≤ T ≤ 10, 1 ≤ N ≤ 200,000 (total `N ≤ 500,000`), 1 ≤ M ≤ 10⁹, values in 0..10⁹\n- Output: `T` lines, one minimum move count per case",
   [
     ["1\n3 10\n9 0 1","2"],
     ["1\n1 1\n7","0"],

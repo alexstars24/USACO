@@ -38,13 +38,13 @@ for (int i = 0; i < q; i++) {
     int a = lower_bound(scores.begin(), scores.end(), l) - scores.begin();
     int b = upper_bound(scores.begin(), scores.end(), r) - scores.begin();
     cout << p[b] - p[a] << "\n";
-}`);
+}`,{sample:'区间 `[3, 5]` 包含 `3, 3, 5`（和为 11）；`[2, 2]` 内没有分数（0）；`[0, 8]` 包含全部 5 个分数（和为 20）。|Interval `[3, 5]` holds `3, 3, 5` (sum 11); `[2, 2]` is empty (0); `[0, 8]` holds all five scores (sum 20).' });
 
 L('15.2','每次只保留一半|Keep only half each time',[
  S('找第一个真的位置|Find the first true position',
  '对 `[2, 3, 5, 8, 9, 12]` 找第一项 ≥ 7。每个位置只回答是或否，得到 `否 否 否 是 是 是`。一旦为真，往后就都是真。这个性质叫**单调性**。|Find the first value ≥ 7 in `[2, 3, 5, 8, 9, 12]`. Each position answers yes or no: `no no no yes yes yes`. Once true, every later answer stays true. This property is **monotonicity**.',
  T(['下标|Index','−1','0 1 2','3 4 5','6'],[['答案|Answer','假定否|Assume no','× × ×','✓ ✓ ✓','假定是|Assume yes']]),
- '用 lo 记录一个已知的否，用 hi 记录一个已知的是。起初把区间外的 −1 和 6 当作这样的标记。永远不读取这两个位置。|Keep a known no at lo and a known yes at hi. Start with imaginary positions −1 and 6 outside the vector. Never read those two positions.'),
+ '用 `lo` 保存一个已知为“否”的位置，`hi` 保存一个已知为“是”的位置。初始设在数组外侧的 `−1` 和 `6`（即 `a.size()`）：即使第 0 项已经满足条件，`−1` 仍保持为“否”；即使全部元素都不满足，`6` 仍保持为“是”。程序永远不会读取这两个哨兵位置。|Keep a known “no” at `lo` and a known “yes” at `hi`. Start outside the array at `−1` and `6` (`a.size()`): `−1` stays “no” even if index 0 already qualifies, and `6` stays “yes” even if nothing qualifies. Never read those two sentinel positions.'),
  S('每次比较中点将范围减半|Halve the search range at the midpoint',
  '取中间的整数下标 mid。若它为否，左边也都为否，可令 lo=mid。若它为是，可能就是答案，所以让 hi=mid 保留它。|Pick an integer index mid in the middle. If it says no, everything to its left also says no: set lo=mid. If yes, it might be the answer, so keep it by setting hi=mid.',
  W(['lo, hi','mid','比较|Test','新的范围|New bounds'],[['−1, 6',2,'5 < 7','2, 6'],['2, 6',4,'9 ≥ 7','2, 4'],['2, 4',3,'8 ≥ 7','2, 3']]),
@@ -119,7 +119,7 @@ cout << hi;`,{helpers:`bool enough(const vector<int>& a, long long k, long long 
         if (total >= k) return true;
     }
     return false;
-}`});
+}`,sample:'第 9 分钟时三台机器分别完成 `9/2=4`、`9/3=3`、`9/7=1` 个零件，共 8 个；第 8 分钟只有 `4+2+1=7` 个，不够。|At minute 9 the machines have finished `4 + 3 + 1 = 8` parts; at minute 8 they only have `4 + 2 + 1 = 7`.'});
 
 L('15.4','找最后一个可行值|Find the last possible value',[
  S('最大化可行答案的单调方向|Monotone direction for the maximum feasible answer',
@@ -172,7 +172,7 @@ cout << lo;`,{helpers:`bool fits(const vector<int>& a, int k, int d) {
         }
     }
     return used >= k;
-}`});
+}`,sample:'选位置 `1, 4, 8`（或 `1, 4, 9`），相邻间距至少为 3；间距 4 时从 1 出发只能再选 8（最多放 2 个）。|Choosing `1, 4, 8` (or `1, 4, 9`) gives minimum gap 3; at gap 4, at most two sensors fit.'});
 
 L('15.5','先验证判断方法|Test the decision before the search',[
  S('两个错误不要一起查|Separate two possible errors',
@@ -180,7 +180,11 @@ L('15.5','先验证判断方法|Test the decision before the search',[
  T(['猜测|Guess',5,6,7],[['手算|By hand','×','✓','✓'],['程序|Program','×','×','✓']]),
  '这里应先检查“刚好等于限制”这一种情况。若判断都对，再检查二分的起点、终点和返回值。|Check equality at the limit first. If all decisions agree, inspect the search bounds and the value you return.'),
  S('用双约束样例测试判定逻辑|Test decision logic with dual-constraint cases',
- '下一题中，每辆车在车上最后一名乘客到达时立即出发，因此车上第一位乘客等得最久，同时每辆车还受座位数 `c` 和等待上限 `w` 两个条件限制。\n\n写完判定函数后，分别构造两组小样例验证两个分支：一组由座位数 `c` 迫使新开一辆车，另一组由时间差超过 `w` 迫使新开一辆车。|In the next problem, each bus departs as soon as its last passenger arrives, so its first passenger waits longest, and every bus is constrained by both seat capacity `c` and wait limit `w`.\n\nAfter writing the check function, test both branches separately: build one small case where seat capacity `c` forces a new bus, and another where exceeding wait limit `w` forces a new bus.')
+ '下一题中，每辆车在车上最后一名乘客到达时立即出发，因此车上第一位乘客等得最久，同时每辆车还受座位数 `c` 和等待上限 `w` 两个条件限制。\n\n写完判定函数后，分别构造两组小样例验证两个分支：一组由座位数 `c` 迫使新开一辆车，另一组由时间差超过 `w` 迫使新开一辆车。|In the next problem, each bus departs as soon as its last passenger arrives, so its first passenger waits longest, and every bus is constrained by both seat capacity `c` and wait limit `w`.\n\nAfter writing the check function, test both branches separately: build one small case where seat capacity `c` forces a new bus, and another where exceeding wait limit `w` forces a new bus.',null,'',
+ K(`// Verify decision check before writing binary search:
+// 1. Test answer - 1 -> should be false (for min)
+// 2. Test answer     -> should be true
+// 3. Test each constraint branch (capacity vs limit) separately`,'先把判定函数 `ok(mid)` 在临界值两侧测准，再套二分查找模板。|Verify `ok(mid)` on both sides of the threshold before wrapping it in binary search.'))
 ],Q('某最小值问题的判断函数对 4、5、6 依次返回真、假、真。该怎么办？|A proposed minimum search reports yes, no, yes at 4, 5, 6. What next?', ['直接搜索|Search anyway','先检查单调性和判断函数|Check monotonicity and the decision procedure first'],1,'中间的否无法排除它左边的全部候选。|The middle no cannot rule out every smaller choice.'),'convention');
 D('convention','Convention','n 头牛在不同或相同的时刻到达。有 m 辆车，每辆最多载 c 头，每辆最多出发一次。车在车上最后一头牛到达时出发。安排所有牛乘车，使任何一头牛等待的最长时间尽量短。|There are n cows arriving at possibly equal times and m buses with c seats each. Each bus can depart once, as soon as its last passenger arrives. Transport every cow while minimizing the longest wait experienced by any cow.',
  '- 第一行：三个整数 n、m、c（1 ≤ n, m ≤ 100000，1 ≤ c ≤ n，mc ≥ n）。\n- 第二行：n 个整数到达时刻（0 到 10⁹）。\n- 输出：一个整数，表示可达到的最小最长等待时间。\n- 说明：原题文件为 `convention.in`、`convention.out`。|- Line 1: three integers n, m, c (1 ≤ n, m ≤ 100000, 1 ≤ c ≤ n, mc ≥ n).\n- Line 2: n integer arrival times (0 to 10⁹).\n- Output: the minimum possible longest wait time.\n- Note: archived files are `convention.in` and `convention.out`.',
@@ -206,4 +210,4 @@ cout << hi;`,{helpers:`int buses(const vector<int>& a, int c, int w) {
         count++;
     }
     return count;
-}`,syntax:X('vector<int> v = {6, 3, 5};\nsort(v.begin(), v.end());\ncout << v[2] - v[0];',3),official:858,season:'2018 年 12 月|December 2018'});
+}`,syntax:X('vector<int> v = {6, 3, 5};\nsort(v.begin(), v.end());\ncout << v[2] - v[0];',3),official:858,season:'2018 年 12 月|December 2018',sample:'到达时刻排序为 `1, 2, 3, 6, 8, 9`。第一辆车载 `{1, 2, 3}`（最长等 2），第二辆车载 `{6, 8, 9}`（最长等 3），整体最长等待为 3。|Sorted arrivals are `1, 2, 3, 6, 8, 9`. Bus 1 takes `{1, 2, 3}` (max wait 2) and bus 2 takes `{6, 8, 9}` (max wait 3), giving overall max wait 3.'});

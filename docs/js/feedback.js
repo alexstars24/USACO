@@ -14,6 +14,10 @@ const errors={
   IndentationError:'同一个代码块内的行要对齐。每一层缩进固定用 4 个空格。|Statements in the same block must line up. Use 4 spaces for each indentation level.',
   ZeroDivisionError:'除数是零。检查哪组输入会让分母或取模右边的数变成 0。|Division or modulo by zero. Check which input makes the divisor 0.',
   RecursionError:'函数连续调用自身太多次。检查终止条件（base case）以及每次调用是否确实向它靠近。|Too many nested recursive calls. Check your base case and make sure every call moves closer to it.',
+  UnboundLocalError:'函数里修改了同名变量，Python 把它当成了尚未赋值的局部变量。把需要的数据作为参数传入、通过 `return` 返回，或者不要在函数内重新给外层变量赋值。|Python treated this variable as an unassigned local because the function assigns to it. Pass values as parameters and return the result instead of reassigning an outer variable.',
+  AttributeError:'这个对象没有你调用的方法或属性。检查变量类型和方法名拼写（Python 列表末尾追加是 `.append()`，长度用 `len(a)`）。|This object does not have that method or attribute. Check the variable’s type and method name (in Python, append with `.append()` and get length with `len(a)`).',
+  OverflowError:'数值超出了可表示范围。检查是否有过大的指数或浮点运算。|A numeric result grew too large to represent. Check for huge exponents or floating-point overflow.',
+  MemoryError:'程序申请的内存超过浏览器限制。检查是否创建了过大的列表（例如长度达到 10⁸ 以上）。|The program ran out of memory. Check whether you allocated an oversized list (such as length 10⁸ or more).',
 };
 
 function diagnose(r){
@@ -34,6 +38,30 @@ function diagnose(r){
       return '圆括号 `(` 和 `)` 没有配对。检查 `if (...)` 或 `for (...)` 里的括号是否闭合。|Unmatched parentheses `(` and `)`. Check whether `if (...)` or `for (...)` is missing a `)`.';
     if(/redefinition of|redeclaration of/.test(msg))
       return '同一个作用域里重复声明了同名变量或函数。给已有变量改值时，直接写 `x = ...`，不要再写类型名。|A variable or function with the same name was declared twice in the same scope. To update an existing variable, write `x = ...` without repeating its type.';
+    if(/no matching function for call to ['"]?(max|min)['"]?/.test(msg))
+      return '`max()` 和 `min()` 要求两个参数类型完全一致（例如不能把 `int` 和 `long long` 混在一起）。把两边统一成同一种类型，如 `max<long long>(a, b)` 或都声明为 `long long`。|`max()` and `min()` require both arguments to have the exact same type (you cannot mix `int` and `long long`). Match both types or write `max<long long>(a, b)`.';
+    if(/no member named '([^']+)'/.test(msg)){
+      const mem=msg.match(/no member named '([^']+)'/)[1];
+      return `这个对象没有成员 \`${mem}\`。检查方法名拼写与容器类型（例如 \`vector\` 追加用 \`push_back\`，长度用 \`size()\`，\`queue\` 取队首用 \`front()\`，\`priority_queue\` 用 \`top()\`）。|This object has no member \`${mem}\`. Check spelling and container type (\`vector\` uses \`push_back\`/\`size()\`, \`queue\` uses \`front()\`, \`priority_queue\` uses \`top()\`).`;
+    }
+    if(/file not found/.test(msg))
+      return '找不到 `#include` 指定的头文件。检查头文件名拼写，并只使用标准 C++ 头文件（如 `<iostream>`、`<vector>`、`<algorithm>`）。|The `#include` header was not found. Check spelling and stick to standard C++ headers such as `<iostream>`, `<vector>`, and `<algorithm>`.';
+    if(/cannot convert|no viable conversion/.test(msg))
+      return '类型无法自动转换。检查赋值、函数参数或容器元素类型是否匹配（例如 `char` 用单引号 `\'A\'`，`string` 用双引号 `"A"`）。|Types cannot convert automatically. Check assignments, arguments, and element types (single quotes `\'A\'` for `char`, double quotes `"A"` for `string`).';
+  }
+  if(r.error==='RuntimeError'){
+    if(/out_of_range/.test(msg))
+      return '访问了越界的下标。检查所有 `a[i]`、`s[i]` 访问前是否满足 `0 <= i < size()`。|Out-of-bounds index access. Verify `0 <= i < size()` before reading `a[i]` or `s[i]`.';
+    if(/bad_alloc/.test(msg))
+      return '内存分配失败。检查是否声明了过大的 `vector`（例如二维数组尺寸过大）。|Memory allocation failed. Check whether a `vector` size is far too large.';
+    if(/unreachable|divide by zero|integer/i.test(msg))
+      return '程序触发了运行时异常。常见原因：数组/vector 越界、整数除以 0、对空容器调用 `top()`/`back()`/`front()`，或有返回值的函数漏写 `return`。|Runtime trap triggered. Common causes: out-of-bounds indexing, integer division by zero, calling `top()`/`back()`/`front()` on an empty container, or a missing `return` in a non-void function.';
+  }
+  if(r.error==='AttributeError'){
+    if(/'NoneType' object/.test(msg))
+      return '对 `None` 调用了方法。常见原因是把原地修改的方法赋给了变量（例如 `a = a.sort()` 或 `a = a.append(x)` 会得到 `None`），或函数忘了写 `return`。|You called a method on `None`. Common causes: assigning an in-place method (`a = a.sort()` or `a = a.append(x)` returns `None`), or forgetting `return` in a function.';
+    if(/has no attribute 'push_back'/.test(msg))
+      return 'Python 列表在末尾添加元素用 `.append(x)`，而不是 C++ 的 `.push_back(x)`。|Python lists append with `.append(x)`, not C++’s `.push_back(x)`.';
   }
   if(r.error==='NameError'){
     const m=msg.match(/name '([^']+)' is not defined/);

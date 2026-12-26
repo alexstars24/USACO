@@ -39,11 +39,11 @@ for (int t = 0; t < q; t++) {
     int l, r;
     cin >> l >> r;
     cout << p[r] - p[l - 1] << "\n";
-}`);
+}`,{sample:'第 1–3 项之和为 `3 + (−2) + 7 = 8`，第 2–4 项为 `(−2) + 7 + (−4) = 1`，第 5 项单独为 `2`。|Items 1–3 sum to `3 + (−2) + 7 = 8`, items 2–4 sum to `(−2) + 7 + (−4) = 1`, and item 5 alone is `2`.'});
 
 L('13.2','前缀和同余与整除区间|Matching prefix remainders',[
  S('同余前缀相减可被整除|Equal remainders cancel in a difference',
- '3 加 5 的和是 8。后来总和变成 20。新加入的部分是 12，可以被 4 整除。换成 9 和 21 也可以，因为 `9 = 2×4 + 1`，`21 = 5×4 + 1`。相减后两个 1 抵消。|After 3 and 5 the total is 8. Later it reaches 20. The new part totals 12, divisible by 4. The same happens for 9 and 21: `9 = 2×4 + 1` and `21 = 5×4 + 1`. The two ones cancel in the difference.',
+ '如果题目要求在数组里找出一段连续区间，使其总和能被 4（或任意 `k`）整除，枚举所有起止点需要 `O(n²)`，大数据会超时。\n\n换个角度看两个前缀和 `p[l]` 与 `p[r]` 的差：例如 `9 = 2×4 + 1`、`21 = 5×4 + 1`，两者除以 4 的余数都是 `1`，相减时多余的 `1` 互相抵消，差 `21 − 9 = 12` 正好能被 4 整除。|Suppose you need a contiguous range whose sum is divisible by 4 (or any `k`), without checking all `O(n²)` pairs.\n\nLook at the difference between two prefix sums `p[l]` and `p[r]`: `9 = 2×4 + 1` and `21 = 5×4 + 1` share remainder `1` mod 4. When you subtract them, the two `1`s cancel, leaving `21 − 9 = 12`, a multiple of 4.',
  T(['前缀和|Prefix sums','除以 4 的余数|Remainders mod 4','差|Difference'],[['9, 21','1, 1','12'],['9, 22','1, 2','13']]),
  '不同的余数相差 1 到 3，消不掉。因此两段前缀的差是 4 的倍数，当且仅当它们的余数相同。|Distinct remainders differ by 1 to 3 in magnitude, so they cannot cancel. A difference is divisible by 4 exactly when the remainders match.'),
  S('记录每个余数最早出现的位置|Record the first position of each remainder',
@@ -87,7 +87,7 @@ for (int i = 1; i <= n; i++) {
 }
 cout << best;`,{syntax:X(`int value = 0;
 cin >> value;
-cout << value % 5;`,3,'18'),official:595,season:'2016 年 1 月|January 2016'});
+cout << value % 5;`,3,'18'),official:595,season:'2016 年 1 月|January 2016',sample:'连续段 `3, 4, 7` 之和为 14（7 的倍数），长度 3 是最长合法连续段。|The contiguous group `3, 4, 7` sums to 14 (a multiple of 7), giving maximum length 3.'});
 
 L('13.3','把前缀扩展到矩形|Extend a prefix to a rectangle',[
  S('先逐行累加，再逐列累加|Sum across rows, then down columns',
@@ -139,7 +139,7 @@ for (int t = 0; t < q; t++) {
     int a, b, c, d;
     cin >> a >> b >> c >> d;
     cout << p[c][d] - p[a-1][d] - p[c][b-1] + p[a-1][b-1] << "\n";
-}`);
+}`,{sample:'子矩形 `(2,2)–(2,3)` 含第 2 行后两格 `TT`（2 棵树）；整张图 `(1,1)–(2,3)` 共 4 棵树；`(1,2)–(1,2)` 是 `.`（0 棵树）。|Rectangle `(2,2)–(2,3)` covers `TT` (2 trees); the full grid `(1,1)–(2,3)` has 4 trees; `(1,2)–(1,2)` is `.` (0 trees).' });
 
 L('13.4','一次改动一整段|Change a whole interval at once',[
  S('用差分标记区间的起止|Mark interval starts and ends with a difference array',
@@ -187,11 +187,11 @@ for (int i = 1; i <= n; i++) {
         when = i;
     }
 }
-cout << best << " " << when;`);
+cout << best << " " << when;`,{sample:'时段 1–5 的值班人数依次为 `0, 3, 3, 5, 2`，最大人数 5 最早出现在第 4 时段。|Staff counts on slots 1–5 are `0, 3, 3, 5, 2`; the peak of 5 first occurs at slot 4.'});
 
 L('13.5','用四个角记录一块区域|Mark a rectangle with four corners',[
  S('将单行差分推广到矩形四角|Extend row differences to four corners',
- '矩形覆盖第 1、2 行，第 2、3 列。只看一行，需要在第 2 列写 +1，在第 4 列写 −1。每一行都写一遍仍然太慢。\n\n把每个列标记看作沿行号持续的一次变化，到第 3 行时同时取消这两个标记，于是整个矩形只需修改四个角。|Cover rows 1 and 2, columns 2 and 3. One row needs +1 at column 2 and −1 at column 4, and repeating that on every row is still too slow.\n\nTreat each column mark as lasting down the rows and cancel both marks at row 3, so the whole rectangle needs only four corner updates.',
+ '如果要在二维网格上反复给成千上万个矩形区域各加 1，逐格修改每个矩形需要 `O(hw)`，很快会超时。以覆盖第 1–2 行、第 2–3 列的矩形为例：单看一行是在第 2 列记 `+1`、第 4 列记 `−1`，但逐行写仍不够快。\n\n把这两个列标记看作从第 1 行向下一直生效，到第 3 行时同时写相反的标记取消它们，整个矩形就只需改四个角。|Updating thousands of rectangles on a 2D grid cell by cell takes `O(hw)` each and times out. For a rectangle on rows 1–2, columns 2–3, one row needs `+1` at column 2 and `−1` at column 4, yet repeating that on every row is still too slow.\n\nInstead, let those two column marks apply from row 1 downward and cancel both at row 3, so each rectangle updates only four corners.',
  T(['位置|Row','列 2|Column 2','列 4|Column 4'],[['行 1 开始|Start at row 1','+1','−1'],['行 3 取消|Cancel at row 3','−1','+1']]),
  '右下角要加 1，因为取消的是一个 −1。|The bottom-right mark is +1 because it cancels a −1.'),
  S('二维差分模板与两遍还原|2D difference pattern and two-pass recovery',
@@ -250,4 +250,4 @@ for (int y = 0; y < h; y++) {
         if (layers == k) answer++;
     }
 }
-cout << answer;`);
+cout << answer;`,{sample:'两块矩形的重叠区域为格线 `1..3` × `1..2`，包含 2 块恰好刷了 2 层的单位瓷砖。|The two rectangles overlap on grid lines `1..3` × `1..2`, giving 2 unit tiles with exactly 2 coats.'});
